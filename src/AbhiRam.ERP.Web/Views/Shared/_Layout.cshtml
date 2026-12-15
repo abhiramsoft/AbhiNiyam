@@ -2,6 +2,10 @@
     var nav = Nav.Build(CurrentUser);
     var path = Context.Request.Path.Value ?? "/";
     var title = ViewData["Title"] as string ?? "AbhiNiyam";
+    var displayName = User.FindFirst("full_name")?.Value is { Length: > 0 } fn ? fn : CurrentUser.UserName.Split('@')[0];
+    var initials = string.Concat(displayName.Split(new[] { ' ', '.', '_' }, StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+    if (initials.Length == 0) initials = "?";
+    var role = User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).FirstOrDefault() ?? "Member";
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -16,6 +20,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+<script>if (localStorage.getItem('erp-nav-min') === '1') document.body.classList.add('nav-min');</script>
 <div class="erp-shell">
     <aside class="erp-sidebar" id="sidebar">
         <a class="erp-brand" href="/">
@@ -23,13 +28,15 @@
             <span><strong>AbhiNiyam</strong><small>Abhi Ram Software Solutions</small></span>
         </a>
         <nav class="erp-nav">
-            <a class="erp-nav-link @(path == "/" ? "active" : "")" href="/"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+            <a class="erp-nav-link @(path == "/" ? "active" : "")" href="/" title="Dashboard"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+            @{ string? lastGroup = null; }
             @foreach (var s in nav)
             {
-                var open = s.Items.Any(i => path.StartsWith(i.Url, StringComparison.OrdinalIgnoreCase) && i.Url != "/");
+                if (s.Group != lastGroup) { lastGroup = s.Group; <div class="erp-nav-group">@s.Group</div> }
+                var open = s.Items.Any(i => i.Url != "/" && (path.Equals(i.Url, StringComparison.OrdinalIgnoreCase) || path.StartsWith(i.Url + "/", StringComparison.OrdinalIgnoreCase)));
                 var id = "nav-" + s.Title.Replace(" ", "");
                 <div class="erp-nav-section">
-                    <button class="erp-nav-toggle @(open ? "" : "collapsed")" data-bs-toggle="collapse" data-bs-target="#@id" aria-expanded="@(open ? "true" : "false")">
+                    <button class="erp-nav-toggle @(open ? "has-active" : "collapsed")" data-bs-toggle="collapse" data-bs-target="#@id" aria-expanded="@(open ? "true" : "false")" title="@s.Title">
                         <i class="bi bi-@s.Icon"></i><span>@s.Title</span><i class="bi bi-chevron-down ms-auto chev"></i>
                     </button>
                     <div class="collapse @(open ? "show" : "")" id="@id">
@@ -41,34 +48,41 @@
                 </div>
             }
         </nav>
-        <div class="erp-sidebar-foot">Innovation, Trust, and Experience.</div>
+        <div class="erp-sidebar-foot">
+            <span>Innovation, Trust, and Experience.</span>
+            <button type="button" class="erp-collapse-btn d-none d-lg-grid" id="navMinToggle" title="Collapse sidebar" aria-label="Collapse sidebar"><i class="bi bi-layout-sidebar"></i></button>
+        </div>
     </aside>
     <div class="erp-main">
         <header class="erp-topbar">
             <button class="btn btn-icon d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Menu"><i class="bi bi-list"></i></button>
             <form class="erp-search" action="/Search" method="get" role="search">
                 <i class="bi bi-search"></i>
-                <input name="q" type="search" placeholder="Search people, projects, tasks, invoices, documents…" aria-label="Search" value="@Context.Request.Query["q"]" />
+                <input id="erpSearch" name="q" type="search" placeholder="Search people, projects, tasks, documents" aria-label="Search" value="@Context.Request.Query["q"]" />
+                <kbd>Ctrl K</kbd>
             </form>
-            <div class="ms-auto d-flex align-items-center gap-2">
+            <div class="erp-top-actions ms-auto">
                 <div class="dropdown">
-                    <button class="btn btn-brand btn-sm dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-plus-lg"></i> Quick action</button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <button class="btn btn-brand btn-sm" data-bs-toggle="dropdown"><i class="bi bi-plus-lg"></i><span class="d-none d-sm-inline ms-1">New</span></button>
+                    <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" href="/Timesheets"><i class="bi bi-stopwatch me-2"></i>Log time</a></li>
-                        <li><a class="dropdown-item" href="/WorkItems/Create"><i class="bi bi-check2-square me-2"></i>New task</a></li>
-                        <li><a class="dropdown-item" href="/Leave/Apply"><i class="bi bi-calendar-plus me-2"></i>Apply for leave</a></li>
-                        <li><a class="dropdown-item" href="/m/ExpenseClaim/Create"><i class="bi bi-wallet2 me-2"></i>New expense claim</a></li>
-                        @if (CurrentUser.Has("Recruitment.Create")) { <li><a class="dropdown-item" href="/OfferLetters/Create"><i class="bi bi-file-earmark-text me-2"></i>New offer letter</a></li> }
-                        @if (CurrentUser.Has("Finance.Create")) { <li><a class="dropdown-item" href="/m/Invoice/Create"><i class="bi bi-receipt me-2"></i>New invoice</a></li> }
+                        <li><a class="dropdown-item" href="/WorkItems/Create"><i class="bi bi-check2-square me-2"></i>Task</a></li>
+                        <li><a class="dropdown-item" href="/Leave/Apply"><i class="bi bi-calendar-plus me-2"></i>Leave request</a></li>
+                        <li><a class="dropdown-item" href="/m/ExpenseClaim/Create"><i class="bi bi-wallet2 me-2"></i>Expense claim</a></li>
+                        @if (CurrentUser.Has("Recruitment.Create")) { <li><a class="dropdown-item" href="/OfferLetters/Create"><i class="bi bi-file-earmark-text me-2"></i>Offer letter</a></li> }
+                        @if (CurrentUser.Has("Finance.Create")) { <li><a class="dropdown-item" href="/m/Invoice/Create"><i class="bi bi-receipt me-2"></i>Invoice</a></li> }
                     </ul>
                 </div>
                 @await Component.InvokeAsync("Notifications")
                 <div class="dropdown">
                     <button class="btn erp-user dropdown-toggle" data-bs-toggle="dropdown">
-                        <span class="erp-avatar">@(CurrentUser.UserName.Length > 0 ? CurrentUser.UserName[..1].ToUpper() : "?")</span>
-                        <span class="d-none d-md-inline">@CurrentUser.UserName</span>
+                        <span class="erp-avatar">@initials</span>
+                        <span class="who d-none d-md-block"><b>@displayName</b><small>@role</small></span>
+                        <i class="bi bi-chevron-down small text-muted d-none d-md-inline"></i>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li class="px-3 py-2 small text-muted">Signed in as<br /><b class="text-body">@CurrentUser.UserName</b></li>
+                        <li><hr class="dropdown-divider" /></li>
                         <li><a class="dropdown-item" href="/Account/Profile"><i class="bi bi-person me-2"></i>Profile and password</a></li>
                         <li><a class="dropdown-item" href="/Account/Mfa"><i class="bi bi-shield-lock me-2"></i>Two-step sign-in</a></li>
                         <li><hr class="dropdown-divider" /></li>
