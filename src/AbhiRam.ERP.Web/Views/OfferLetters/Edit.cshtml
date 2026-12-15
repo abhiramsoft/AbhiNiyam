@@ -1,0 +1,105 @@
+@model AbhiRam.ERP.Domain.HR.OfferLetter
+@using AbhiRam.ERP.Domain.HR
+@{
+    ViewData["Title"] = Model.Id == 0 ? "New offer letter" : "Edit " + Model.Number;
+    var kinds = new[] { (PayLineKind.Earning, "Earnings", "Stipend, basic salary, HRA, allowances", "pill-green"), (PayLineKind.Deduction, "Deductions", "PF, professional tax, TDS, other deductions from pay", "pill-red"), (PayLineKind.EmployerContribution, "Employer contributions", "Paid by the company on top of pay (counts in CTC, not in net pay)", "pill-blue") };
+    var idx = 0;
+}
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / <a href="/OfferLetters">Offer letters</a></div><h1>@ViewData["Title"]</h1>
+    <div class="sub">Placeholders like <code>{{CandidateName}}</code> and <code>{{NetMonthly}}</code> are filled in automatically when the letter is viewed or printed.</div></div></div>
+<form method="post" action="/OfferLetters/Save" id="olForm">@Html.AntiForgeryToken()
+<input type="hidden" asp-for="Id" /><input type="hidden" asp-for="OfferId" /><input type="hidden" asp-for="EmployeeId" /><input type="hidden" asp-for="Number" />
+<div asp-validation-summary="All" class="text-danger mb-2"></div>
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="card mb-3"><div class="card-header">Candidate and role</div><div class="card-body row g-3">
+            <div class="col-md-6"><label class="form-label">Candidate name</label><input asp-for="CandidateName" class="form-control" required /></div>
+            <div class="col-md-6"><label class="form-label">Candidate email</label><input asp-for="CandidateEmail" class="form-control" /></div>
+            <div class="col-12"><label class="form-label">Candidate address</label><input asp-for="CandidateAddress" class="form-control" /></div>
+            <div class="col-md-5"><label class="form-label">Designation</label><input asp-for="Designation" class="form-control" required /></div>
+            <div class="col-md-4"><label class="form-label">Employment type</label><select asp-for="EmploymentType" asp-items="Lookups.Enum<EmploymentType>(Model.EmploymentType)" class="form-select"></select></div>
+            <div class="col-md-3"><label class="form-label">Currency</label><select asp-for="Currency" class="form-select"><option>INR</option><option>USD</option></select></div>
+            <div class="col-md-3"><label class="form-label">Letter date</label><input asp-for="LetterDate" type="date" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label">Joining date</label><input asp-for="JoiningDate" type="date" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label">Duration (months)</label><input asp-for="DurationMonths" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label">Probation (months)</label><input asp-for="ProbationMonths" class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label">Work location</label><input asp-for="WorkLocation" class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label">Reporting to</label><input asp-for="ReportingTo" class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label">Initial project</label><input asp-for="InitialProject" class="form-control" list="projList" /><datalist id="projList"><option>CareConnect</option><option>VisionCare</option><option>Government AMS</option></datalist></div>
+        </div></div>
+        <div class="card mb-3"><div class="card-header">Salary / stipend summary (per month)</div><div class="card-body pay-editor">
+            @foreach (var (kind, title, hint, pill) in kinds)
+            {
+                <div class="mb-3" data-kind="@((int)kind)">
+                    <div class="d-flex justify-content-between align-items-center mb-1"><span><span class="pill @pill me-2">@title</span><small class="text-muted">@hint</small></span>
+                        <button type="button" class="btn btn-sm btn-soft add-line" data-kind="@((int)kind)"><i class="bi bi-plus"></i> Add line</button></div>
+                    <table class="table table-sm mb-0"><tbody class="lines">
+                    @foreach (var line in Model.Lines.Where(x => x.Kind == kind))
+                    {
+                        <tr><td><input type="hidden" name="Lines[@idx].Kind" value="@((int)kind)" /><input name="Lines[@idx].Name" value="@line.Name" class="form-control form-control-sm" placeholder="Component name" /></td>
+                            <td style="width:180px"><input name="Lines[@idx].MonthlyAmount" value="@line.MonthlyAmount.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" type="number" step="0.01" min="0" class="form-control form-control-sm text-end amt" /></td>
+                            <td style="width:40px"><button type="button" class="btn btn-sm btn-icon text-danger del-line"><i class="bi bi-trash"></i></button></td></tr>
+                        idx++;
+                    }
+                    </tbody></table>
+                </div>
+            }
+            <div class="small text-muted">Statutory deductions (PF, ESI, professional tax, TDS) depend on current rules and the person's situation. Enter the amounts your CA confirms; nothing here is calculated from hard-coded rates.</div>
+        </div></div>
+        <div class="card"><div class="card-header d-flex justify-content-between align-items-center"><span>Letter text</span>
+            <div class="dropdown"><button type="button" class="btn btn-sm btn-soft dropdown-toggle" data-bs-toggle="dropdown">Insert placeholder</button><ul class="dropdown-menu dropdown-menu-end">
+                @foreach (var p in new[] { "CandidateName", "CompanyName", "Designation", "JoiningDate", "LetterDate", "DurationMonths", "ProbationMonths", "InitialProject", "ReportingTo", "WorkLocation", "MonthlyEarnings", "MonthlyDeductions", "NetMonthly", "AnnualCtc" })
+                { <li><a class="dropdown-item ins" href="#" data-p="@p">{{@p}}</a></li> }
+            </ul></div></div>
+            <div class="card-body"><textarea asp-for="Body" class="form-control font-monospace" rows="16" id="bodyText" style="font-size:.85rem"></textarea>
+                <div class="d-flex gap-2 mt-2"><button type="button" class="btn btn-sm btn-outline-secondary" id="tplIntern">Reset to internship template</button><button type="button" class="btn btn-sm btn-outline-secondary" id="tplEmp">Reset to employment template</button></div></div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card position-sticky" style="top:80px"><div class="card-header">Pay summary</div><div class="card-body">
+            <div class="sum-box">
+                <div class="row-line"><span>Monthly earnings</span><strong id="sE">0</strong></div>
+                <div class="row-line text-danger"><span>Less deductions</span><strong id="sD">0</strong></div>
+                <div class="row-line total"><span>Net monthly (take-home)</span><span id="sN">0</span></div>
+                <div class="row-line mt-2 text-muted"><span>Employer contributions / month</span><span id="sC">0</span></div>
+                <div class="row-line"><span>Annual cost to company</span><strong id="sA">0</strong></div>
+            </div>
+            <div class="mt-3"><label class="form-label">Signatory name</label><input asp-for="SignatoryName" class="form-control mb-2" /><label class="form-label">Signatory title</label><input asp-for="SignatoryTitle" class="form-control" /></div>
+            <div class="d-grid gap-2 mt-3">
+                <button class="btn btn-brand" name="next" value="view"><i class="bi bi-eye me-1"></i>Save and preview letter</button>
+                <button class="btn btn-outline-secondary" name="next" value="edit"><i class="bi bi-save me-1"></i>Save and keep editing</button>
+            </div>
+        </div></div>
+    </div>
+</div>
+</form>
+<template id="tpl-intern">@OfferLetter.InternTemplate</template>
+<template id="tpl-emp">@OfferLetter.EmployeeTemplate</template>
+@section Scripts {
+<script>
+(function () {
+    const form = document.getElementById('olForm');
+    const fmt = v => (document.querySelector('[name=Currency]').value === 'USD' ? 'USD ' : '₹') + Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function renumber() { form.querySelectorAll('.lines tr').forEach((tr, i) => tr.querySelectorAll('input').forEach(inp => inp.name = inp.name.replace(/Lines\[\d+\]/, `Lines[${i}]`))); }
+    function sum() {
+        const t = { 1: 0, 2: 0, 3: 0 };
+        form.querySelectorAll('[data-kind] .lines tr').forEach(tr => { const k = tr.querySelector('[name$=".Kind"]').value; t[k] += parseFloat(tr.querySelector('.amt').value || 0); });
+        sE.textContent = fmt(t[1]); sD.textContent = fmt(t[2]); sN.textContent = fmt(t[1] - t[2]); sC.textContent = fmt(t[3]); sA.textContent = fmt((t[1] + t[3]) * 12);
+    }
+    form.addEventListener('input', sum);
+    form.addEventListener('click', e => {
+        const add = e.target.closest('.add-line'), del = e.target.closest('.del-line');
+        if (add) { const k = add.dataset.kind; const body = form.querySelector(`[data-kind="${k}"] .lines`);
+            body.insertAdjacentHTML('beforeend', `<tr><td><input type="hidden" name="Lines[0].Kind" value="${k}" /><input name="Lines[0].Name" class="form-control form-control-sm" placeholder="Component name" /></td><td style="width:180px"><input name="Lines[0].MonthlyAmount" value="0" type="number" step="0.01" min="0" class="form-control form-control-sm text-end amt" /></td><td style="width:40px"><button type="button" class="btn btn-sm btn-icon text-danger del-line"><i class="bi bi-trash"></i></button></td></tr>`);
+            renumber(); body.lastElementChild.querySelector('input:not([type=hidden])').focus(); }
+        if (del) { del.closest('tr').remove(); renumber(); sum(); }
+    });
+    const body = document.getElementById('bodyText');
+    document.querySelectorAll('.ins').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const p = `{{${a.dataset.p}}}`; const s = body.selectionStart; body.setRangeText(p, s, body.selectionEnd, 'end'); body.focus(); }));
+    tplIntern.onclick = () => { if (confirm('Replace the letter text with the internship template?')) body.value = document.getElementById('tpl-intern').content.textContent.trim(); };
+    tplEmp.onclick = () => { if (confirm('Replace the letter text with the employment template?')) body.value = document.getElementById('tpl-emp').content.textContent.trim(); };
+    form.addEventListener('submit', renumber);
+    renumber(); sum();
+})();
+</script>
+}

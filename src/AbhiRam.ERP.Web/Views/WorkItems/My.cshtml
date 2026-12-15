@@ -1,0 +1,28 @@
+@model MyTasksVm
+@{ ViewData["Title"] = "My tasks"; var today = DateOnly.FromDateTime(DateTime.UtcNow); }
+<div class="page-head">
+    <div><div class="crumbs"><a href="/">Home</a> / My work</div><h1><i class="bi bi-check2-square me-2 text-primary"></i>My tasks</h1><div class="sub">Your daily plan. Log time against a task from your timesheet.</div></div>
+    <div class="d-flex gap-2">
+        <div class="btn-group">
+            @foreach (var (k, label) in new[] { ("today", "Today"), ("week", "Next 7 days"), ("open", "All open"), ("done", "Completed") })
+            { <a class="btn btn-outline-secondary @(Model.View == k ? "active" : "")" href="/WorkItems/My?view=@k">@label</a> }
+        </div>
+        <a class="btn btn-brand" href="/WorkItems/Create"><i class="bi bi-plus-lg me-1"></i>New task</a>
+    </div>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover js-grid mb-0">
+    <thead><tr><th>ID</th><th>Task</th><th>Project</th><th>Start</th><th>Due</th><th>Priority</th><th>Status</th><th class="num">Hours</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var w in Model.Items)
+    {
+        <tr>
+            <td class="text-muted small">@w.Key</td><td><a href="/WorkItems/Details/@w.Id" class="fw-semibold">@w.Title</a></td><td>@w.Project?.Name</td>
+            <td data-order="@(w.StartDate?.ToString("yyyyMMdd"))">@w.StartDate?.ToString("dd MMM")</td>
+            <td data-order="@(w.DueDate?.ToString("yyyyMMdd"))" class="@(w.IsOpen && w.DueDate < today ? "text-danger fw-semibold" : "")">@w.DueDate?.ToString("dd MMM")</td>
+            <td><span class="pill @UiHelpers.PillClass(w.Priority)">@w.Priority</span></td>
+            <td><span class="pill @UiHelpers.PillClass(w.Status)">@EntityMeta.Format(w.Status)</span></td>
+            <td class="num">@w.ActualHours.ToString("0.##") / @w.EstimatedHours.ToString("0.##")</td>
+            <td class="text-end text-nowrap"><a class="btn btn-sm btn-soft" href="/Timesheets?task=@w.Id"><i class="bi bi-stopwatch"></i> Log time</a></td>
+        </tr>
+    }
+    </tbody></table></div></div>

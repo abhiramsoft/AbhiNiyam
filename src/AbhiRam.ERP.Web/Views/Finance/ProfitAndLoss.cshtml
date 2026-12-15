@@ -1,0 +1,21 @@
+@model (List<AbhiRam.ERP.Application.Services.ReportService.AccountBalance> Revenue, List<AbhiRam.ERP.Application.Services.ReportService.AccountBalance> Expense, decimal Net)
+@{ ViewData["Title"] = "Profit and loss"; var per = (PeriodVm)ViewBag.Period; var months = (List<AbhiRam.ERP.Application.Services.ReportService.MonthPoint>)ViewBag.Months; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Finance</div><h1><i class="bi bi-graph-up me-2 text-primary"></i>Profit and loss</h1><div class="sub">@per.From.ToString("dd MMM yyyy") to @per.To.ToString("dd MMM yyyy") · @per.BaseCurrency</div></div><partial name="_Period" model="per" /></div>
+<div class="row g-3">
+    <div class="col-lg-6"><div class="card"><div class="table-responsive"><table class="table mb-0">
+        <tr><th colspan="2" class="bg-light">Revenue</th></tr>
+        @foreach (var r in Model.Revenue) { <tr><td>@r.Account.DisplayName</td><td class="num">@r.Balance.ToString("N2")</td></tr> }
+        <tr><th>Total revenue</th><th class="num">@Model.Revenue.Sum(r => r.Balance).ToString("N2")</th></tr>
+        <tr><th colspan="2" class="bg-light">Expenses</th></tr>
+        @foreach (var r in Model.Expense) { <tr><td>@r.Account.DisplayName</td><td class="num">@r.Balance.ToString("N2")</td></tr> }
+        <tr><th>Total expenses</th><th class="num">@Model.Expense.Sum(r => r.Balance).ToString("N2")</th></tr>
+        <tr class="@(Model.Net >= 0 ? "table-success" : "table-danger")"><th>Net @(Model.Net >= 0 ? "profit" : "loss")</th><th class="num">@Model.Net.ToString("N2")</th></tr>
+    </table></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">By month</div><div class="card-body"><canvas id="pl" height="200"></canvas></div></div></div>
+</div>
+@section Scripts {<script>
+new Chart(document.getElementById('pl'), { type: 'line', data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(months.Select(m => m.Month.ToString("MMM yy")))), datasets: [
+  { label: 'Revenue', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(months.Select(m => m.Revenue))), borderColor: '#007BFF', backgroundColor: 'rgba(0,123,255,.12)', fill: true, tension: .35 },
+  { label: 'Expenses', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(months.Select(m => m.Expense))), borderColor: '#FF6F00', backgroundColor: 'rgba(255,111,0,.10)', fill: true, tension: .35 }] },
+  options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } } });
+</script>}

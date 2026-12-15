@@ -1,0 +1,19 @@
+@model List<AbhiRam.ERP.Application.Services.ReportService.CapRow>
+@{ ViewData["Title"] = "Cap table"; var hist = (List<AbhiRam.ERP.Domain.Governance.ShareholdingEntry>)ViewBag.History; var names = (Dictionary<long, string>)ViewBag.Names; var asOf = (DateOnly)ViewBag.AsOf; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Governance</div><h1><i class="bi bi-pie-chart-fill me-2 text-primary"></i>Cap table</h1><div class="sub">As of @asOf.ToString("dd MMM yyyy"). Built only from recorded allotments and transfers; nothing is assumed.</div></div>
+    <div class="d-flex gap-2"><form method="get" class="d-flex gap-2"><input type="date" name="asOf" value="@asOf.ToString("yyyy-MM-dd")" class="form-control" /><button class="btn btn-outline-secondary">Show</button></form><a class="btn btn-brand text-nowrap" href="/m/ShareholdingEntry/Create"><i class="bi bi-plus-lg me-1"></i>Record allotment</a></div></div>
+<div class="row g-3">
+    <div class="col-lg-7"><div class="card"><div class="table-responsive"><table class="table mb-0">
+        <thead><tr><th>Shareholder</th><th class="num">Shares</th><th class="num">Holding</th><th class="num">Paid-up value</th></tr></thead><tbody>
+        @foreach (var r in Model) { <tr><td class="fw-semibold">@r.Holder.FullName @if (r.Holder.IsDirector) { <span class="pill pill-purple ms-1">Director</span> }</td><td class="num">@r.Shares.ToString("N0")</td><td class="num"><strong>@r.Percent.ToString("0.##")%</strong></td><td class="num">@r.PaidUp.ToString("N2")</td></tr> }
+        @if (Model.Count == 0) { <tr><td colspan="4" class="text-muted text-center py-4">No allotments recorded yet.</td></tr> }
+        </tbody><tfoot><tr><th>Total</th><th class="num">@Model.Sum(r => r.Shares).ToString("N0")</th><th class="num">100%</th><th class="num">@Model.Sum(r => r.PaidUp).ToString("N2")</th></tr></tfoot></table></div></div></div>
+    <div class="col-lg-5"><div class="card h-100"><div class="card-body"><canvas id="cap" height="240"></canvas></div></div></div>
+</div>
+<div class="card mt-3"><div class="card-header">History</div><div class="table-responsive"><table class="table table-sm mb-0">
+    <thead><tr><th>Date</th><th>Shareholder</th><th>Type</th><th class="num">Shares</th><th class="num">Face value</th><th>Notes</th></tr></thead><tbody>
+    @foreach (var e in hist) { <tr><td>@e.EntryDate.ToString("dd MMM yyyy")</td><td>@names.GetValueOrDefault(e.ShareholderId)</td><td>@EntityMeta.Format(e.EntryType)</td><td class="num">@e.SignedShares.ToString("N0")</td><td class="num">@e.FaceValue</td><td class="small">@e.Notes</td></tr> }
+    </tbody></table></div></div>
+@section Scripts {<script>
+new Chart(document.getElementById('cap'), { type: 'doughnut', data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(r => r.Holder.FullName))), datasets: [{ data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(r => r.Percent))), backgroundColor: ['#007BFF', '#FF6F00', '#4A4A4A', '#80bdff', '#ffb380', '#9aa0a6'] }] }, options: { cutout: '60%', plugins: { legend: { position: 'bottom' } } } });
+</script>}

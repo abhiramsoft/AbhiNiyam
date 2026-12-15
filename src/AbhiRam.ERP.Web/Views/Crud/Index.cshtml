@@ -1,0 +1,57 @@
+@model CrudListVm
+@{
+    ViewData["Title"] = Model.Entry.Title;
+    var e = Model.Entry;
+}
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a href="/">Home</a> / @e.Section</div>
+        <h1><i class="bi bi-@e.Icon me-2 text-primary"></i>@e.Title</h1>
+        <div class="sub">@e.Description</div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (Model.CanExport) { <a class="btn btn-outline-secondary" href="/m/@e.Key/Export"><i class="bi bi-file-earmark-excel me-1"></i>Export to Excel</a> }
+        @if (Model.CanCreate) { <a class="btn btn-brand" href="/m/@e.Key/Create"><i class="bi bi-plus-lg me-1"></i>New @e.Singular</a> }
+    </div>
+</div>
+<div class="card">
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty"><i class="bi bi-@e.Icon"></i><h5>No @e.Title.ToLower() yet</h5><p>@e.Description.</p>
+            @if (Model.CanCreate) { <a class="btn btn-brand" href="/m/@e.Key/Create"><i class="bi bi-plus-lg me-1"></i>Create the first @e.Singular</a> }</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover js-grid">
+                <thead><tr>
+                    @foreach (var c in Model.Columns) { <th class="@(c.Kind == "number" ? "num" : "")">@c.Label</th> }
+                    @foreach (var c in Model.Computed) { <th class="num">@c.Label</th> }
+                    <th></th>
+                </tr></thead>
+                <tbody>
+                @foreach (var r in Model.Rows)
+                {
+                    <tr>
+                        @foreach (var c in Model.Columns)
+                        {
+                            var v = c.Prop.GetValue(r);
+                            <td class="@(c.Kind == "number" ? "num" : "")" data-order="@(v is DateOnly d ? d.ToString("yyyyMMdd") : v is decimal m ? m.ToString(System.Globalization.CultureInfo.InvariantCulture) : null)">
+                                @if (c.LookupType is { } lt && v is long id) { @(Model.Lookups[lt].TryGetValue(id, out var n) ? n : "") }
+                                else if (c.Kind == "enum") { <span class="pill @UiHelpers.PillClass(v)">@EntityMeta.Format(v)</span> }
+                                else if (c.Kind == "bool") { if (v is true) { <i class="bi bi-check-circle-fill text-success"></i> } }
+                                else { @EntityMeta.Format(v) }
+                            </td>
+                        }
+                        @foreach (var c in Model.Computed) { <td class="num">@EntityMeta.Format(c.Prop.GetValue(r))</td> }
+                        <td class="text-end text-nowrap">
+                            @if (e.Workflow is not null) { <a class="btn btn-sm btn-soft" href="/Workflow/@e.Workflow/@r.Id"><i class="bi bi-diagram-3"></i> Workflow</a> }
+                            <a class="btn btn-sm btn-outline-secondary" href="/m/@e.Key/Edit/@r.Id">@(Model.CanEdit ? "Open" : "View")</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

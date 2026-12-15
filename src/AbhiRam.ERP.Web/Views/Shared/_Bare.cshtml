@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · AbhiNiyam ERP</title>
+    <link rel="stylesheet" href="~/lib/inter/inter.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="erp-auth">
+    <div class="erp-auth-art">
+        <div>
+            <span class="erp-logo lg">AR</span>
+            <h1>AbhiNiyam</h1>
+            <p class="lead">The operating system of Abhi Ram Software Solutions: people, projects, products, money and governance in one place.</p>
+            <ul class="erp-auth-points">
+                <li><i class="bi bi-kanban"></i>Tasks and timesheets for every project</li>
+                <li><i class="bi bi-cash-coin"></i>Stipends, payroll and approvals</li>
+                <li><i class="bi bi-bank"></i>Books in INR, reporting in USD</li>
+                <li><i class="bi bi-shield-check"></i>Every change audited</li>
+            </ul>
+            <p class="small opacity-75 mt-4">Innovation, Trust, and Experience.</p>
+        </div>
+    </div>
+    <div class="erp-auth-form">
+        @if (TempData["error"] is string err) { <div class="alert alert-danger">@err</div> }
+        @if (TempData["ok"] is string ok) { <div class="alert alert-success">@ok</div> }
+        @RenderBody()
+    </div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

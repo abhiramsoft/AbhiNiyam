@@ -1,0 +1,17 @@
+@model AbhiRam.ERP.Domain.Payroll.PayrollRunLine
+@{ var run = (AbhiRam.ERP.Domain.Payroll.PayrollRun)ViewBag.Run; var co = (AbhiRam.ERP.Domain.Organization.Company?)ViewBag.Company; ViewData["Title"] = "Payslip " + run.Month.ToString("MMM yyyy"); }
+<div class="d-flex justify-content-end gap-2 mb-3 d-print-none"><button class="btn btn-brand" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print or save as PDF</button></div>
+<div class="letter">
+    <div class="lh"><div><div class="co">@co?.LegalName</div><div class="small text-muted">@co?.RegisteredAddress</div></div><div class="tag">@co?.Tagline</div></div>
+    <h5 class="text-center mb-3">@(Model.IsStipend ? "Stipend statement" : "Payslip") for @run.Month.ToString("MMMM yyyy")</h5>
+    <table class="pay"><tbody>
+        <tr><th>Name</th><td>@Model.Employee?.FullName</td><th>Employee ID</th><td>@Model.Employee?.EmployeeCode</td></tr>
+        <tr><th>Days payable</th><td>@Model.PayableDays of @Model.DaysInMonth</td><th>Paid on</th><td>@(Model.PaidOn?.ToString("dd MMM yyyy") ?? "Pending")</td></tr>
+    </tbody></table>
+    <table class="pay"><thead><tr><th>Earnings</th><th class="text-end">Amount</th><th>Deductions</th><th class="text-end">Amount</th></tr></thead><tbody>
+        <tr><td>@(Model.IsStipend ? "Stipend" : "Gross salary") (monthly @Model.MonthlyAmount.ToString("N0"))</td><td class="text-end">@Model.GrossPay.ToString("N2")</td><td>@(Model.DeductionDetail ?? "None")</td><td class="text-end">@Model.Deductions.ToString("N2")</td></tr>
+        @if (Model.Adjustment != 0) { <tr><td>Adjustment: @Model.AdjustmentReason</td><td class="text-end">@Model.Adjustment.ToString("N2")</td><td></td><td></td></tr> }
+        <tr><th>Net pay</th><th class="text-end" colspan="3">@Model.Currency @Model.NetPay.ToString("N2")</th></tr>
+    </tbody></table>
+    <p class="small text-muted mt-4">This is a system-generated statement from AbhiNiyam and does not need a signature. Bank reference: @(Model.BankReference ?? "-")</p>
+</div>

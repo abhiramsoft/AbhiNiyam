@@ -1,0 +1,11 @@
+@model List<AbhiRam.ERP.Domain.Platform.LoginHistory>
+@{ ViewData["Title"] = "Login history"; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Administration</div><h1><i class="bi bi-box-arrow-in-right me-2 text-primary"></i>Login history</h1><div class="sub">Successful and failed sign-ins (latest 500).</div></div></div>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover js-grid mb-0">
+    <thead><tr><th>When</th><th>User</th><th>Result</th><th>IP address</th><th>Browser</th></tr></thead><tbody>
+    @foreach (var l in Model)
+    {
+        <tr><td data-order="@l.AtUtc.Ticks">@Time.Local(l.AtUtc).ToString("dd MMM yyyy h:mm tt")</td><td>@l.UserName</td>
+            <td>@if (l.Succeeded) { <span class="pill pill-green">Signed in</span> } else { <span class="pill pill-red">@(l.FailureReason ?? "Failed")</span> }</td><td>@l.IpAddress</td><td class="small text-truncate" style="max-width:300px">@l.UserAgent</td></tr>
+    }
+    </tbody></table></div></div>

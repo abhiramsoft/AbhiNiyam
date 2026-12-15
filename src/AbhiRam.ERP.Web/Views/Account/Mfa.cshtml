@@ -1,0 +1,23 @@
+@{ ViewData["Title"] = "Two-step sign-in"; }
+<div class="page-head"><div><h1>Two-step sign-in</h1><div class="sub">Protect your account with a code from an authenticator app (Microsoft Authenticator, Google Authenticator, 1Password).</div></div></div>
+<div class="card" style="max-width:720px"><div class="card-body">
+@if ((bool)ViewBag.Enabled)
+{
+    <p><span class="pill pill-green"><i class="bi bi-check-circle"></i> On</span> You are asked for a code each time you sign in.</p>
+    <form method="post">@Html.AntiForgeryToken()<input type="hidden" name="disable" value="true" /><button class="btn btn-outline-danger" data-confirm="Turn off two-step sign-in?">Turn off</button></form>
+}
+else
+{
+    <ol class="vstack gap-2">
+        <li>Scan this QR code with your authenticator app, or type the key <code class="fs-6">@ViewBag.Key</code>.</li>
+        <li><div id="qr" class="my-2"></div></li>
+        <li>Enter the 6-digit code the app shows:</li>
+    </ol>
+    <form method="post" class="d-flex gap-2" style="max-width:360px">@Html.AntiForgeryToken()
+        <input class="form-control" name="code" inputmode="numeric" autocomplete="one-time-code" required /><button class="btn btn-brand">Turn on</button></form>
+}
+</div></div>
+@section Scripts {
+<script src="~/lib/qrcodejs/qrcode.min.js"></script>
+<script>if (document.getElementById('qr') && window.QRCode) new QRCode(document.getElementById('qr'), { text: @Json.Serialize((string)ViewBag.Uri), width: 170, height: 170 });</script>
+}

@@ -1,0 +1,49 @@
+@model List<AbhiRam.ERP.Domain.Documents.Document>
+@using AbhiRam.ERP.Domain.Documents
+@{ ViewData["Title"] = "Document library"; var cat = ViewBag.Category as DocumentCategory?; var counts = (Dictionary<DocumentCategory, int>)ViewBag.Counts; var today = (DateOnly)ViewBag.Today;
+   string Size(long b) => b > 1048576 ? $"{b / 1048576.0:0.#} MB" : $"{b / 1024.0:0} KB";
+   string Icon(string f) => System.IO.Path.GetExtension(f).ToLower() switch { ".pdf" => "file-earmark-pdf text-danger", ".docx" or ".doc" => "file-earmark-word text-primary", ".xlsx" or ".csv" => "file-earmark-excel text-success", ".pptx" => "file-earmark-ppt text-warning", ".png" or ".jpg" or ".jpeg" => "file-earmark-image text-info", _ => "file-earmark" }; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Documents</div><h1><i class="bi bi-folder2-open me-2 text-primary"></i>Document library</h1><div class="sub">Agreements, registrations, policies and records with version history. Up to 20 MB per file.</div></div>
+    <div class="d-flex gap-2"><a class="btn btn-soft" href="/OfferLetters"><i class="bi bi-file-earmark-text me-1"></i>Offer letters</a>
+        @if (CurrentUser.Has("Documents.Create")) { <button class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#upload"><i class="bi bi-cloud-upload me-1"></i>Upload</button> }</div></div>
+<div class="row g-3">
+    <div class="col-lg-3"><div class="card"><div class="list-group list-group-flush list-tight">
+        <a class="list-group-item list-group-item-action d-flex justify-content-between @(cat is null ? "active" : "")" href="/Documents">All documents <span>@counts.Values.Sum()</span></a>
+        <a class="list-group-item list-group-item-action d-flex justify-content-between" href="/OfferLetters"><span><i class="bi bi-file-earmark-text me-2"></i>Offer letters</span><i class="bi bi-arrow-right"></i></a>
+        @foreach (var c in Enum.GetValues<DocumentCategory>()) { <a class="list-group-item list-group-item-action d-flex justify-content-between @(cat == c ? "active" : "")" href="/Documents?category=@c">@EntityMeta.Format(c) <span>@counts.GetValueOrDefault(c)</span></a> }
+    </div></div></div>
+    <div class="col-lg-9">
+        <form method="get" class="mb-2"><input type="hidden" name="category" value="@cat" /><input name="q" value="@ViewBag.Q" class="form-control" placeholder="Search titles and file names" /></form>
+        <div class="card"><div class="list-group list-group-flush list-tight">
+        @foreach (var d in Model)
+        {
+            <div class="list-group-item d-flex align-items-center gap-3">
+                <i class="bi bi-@Icon(d.FileName) fs-3"></i>
+                <div class="flex-grow-1"><a class="fw-semibold" href="/Documents/Download/@d.Id">@d.Title</a> <span class="pill">v@d.Version</span> @if (d.IsConfidential) { <span class="sensitive-badge"><i class="bi bi-lock"></i> Confidential</span> }
+                    @if (d.ExpiresOn is { } ex) { <span class="pill @(ex < today ? "pill-red" : ex < today.AddDays(30) ? "pill-orange" : "")">expires @ex.ToString("dd MMM yyyy")</span> }
+                    <div class="small text-muted">@EntityMeta.Format(d.Category) · @d.FileName · @Size(d.SizeBytes) · @Time.Local(d.CreatedAtUtc).ToString("dd MMM yyyy")</div></div>
+                <div class="text-nowrap">
+                    @if (d.Version > 1) { <a class="btn btn-sm btn-outline-secondary" href="/Documents/History/@d.Id">History</a> }
+                    @if (CurrentUser.Has("Documents.Create")) { <button class="btn btn-sm btn-soft" data-bs-toggle="modal" data-bs-target="#upload" data-prev="@d.Id" data-title="@d.Title">New version</button> }
+                    @if (CurrentUser.Has("Documents.Delete")) { <form method="post" action="/Documents/Delete/@d.Id" class="d-inline" data-confirm="Delete @d.Title?">@Html.AntiForgeryToken()<button class="btn btn-sm btn-icon text-danger"><i class="bi bi-trash"></i></button></form> }
+                </div>
+            </div>
+        }
+        @if (Model.Count == 0) { <div class="empty"><i class="bi bi-folder2"></i><h5>No documents here</h5><p>Upload incorporation papers, the GST certificate, internship agreements and NDAs.</p></div> }
+        </div></div>
+    </div>
+</div>
+<div class="modal fade" id="upload" tabindex="-1"><div class="modal-dialog"><form method="post" action="/Documents/Upload" enctype="multipart/form-data" class="modal-content">@Html.AntiForgeryToken()
+    <div class="modal-header"><h5 class="modal-title">Upload document</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body row g-3"><input type="hidden" name="previousId" id="prevId" />
+        <div class="col-12"><input type="file" name="file" class="form-control" required accept=".pdf,.docx,.doc,.xlsx,.pptx,.png,.jpg,.jpeg,.txt,.csv,.zip" /></div>
+        <div class="col-12"><label class="form-label">Title</label><input name="title" id="docTitle" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">Category</label><select name="category" class="form-select">@foreach (var c in Enum.GetValues<DocumentCategory>()) { <option value="@c" selected="@(c == (cat ?? DocumentCategory.Other))">@EntityMeta.Format(c)</option> }</select></div>
+        <div class="col-md-6"><label class="form-label">Expires on</label><input type="date" name="expiresOn" class="form-control" /></div>
+        <div class="col-12"><label class="form-label">Notes</label><input name="notes" class="form-control" /></div>
+        @if (CurrentUser.Has("Documents.Manage")) { <div class="col-12"><label class="form-check"><input type="checkbox" class="form-check-input" name="isConfidential" value="true" /> Confidential (HR, finance or board)</label></div> }
+    </div>
+    <div class="modal-footer"><button class="btn btn-brand">Upload</button></div></form></div></div>
+@section Scripts {<script>
+document.getElementById('upload').addEventListener('show.bs.modal', e => { const b = e.relatedTarget; prevId.value = b?.dataset.prev || ''; docTitle.value = b?.dataset.title || ''; });
+</script>}

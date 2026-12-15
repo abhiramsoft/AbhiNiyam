@@ -1,0 +1,23 @@
+@{ ViewData["Title"] = "Manual journal"; var accts = (List<AbhiRam.ERP.Domain.Finance.LedgerAccount>)ViewBag.Accounts; var projs = (List<AbhiRam.ERP.Domain.Projects.Project>)ViewBag.Projects; var today = (DateOnly)ViewBag.Today; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / <a href="/Finance/Journals">Journal entries</a></div><h1>Manual journal</h1><div class="sub">Saved as a draft. Someone else with approval rights posts it.</div></div></div>
+<form method="post" class="card" id="jvForm">@Html.AntiForgeryToken()<div class="card-body">
+    <div class="row g-2 mb-3">
+        <div class="col-md-2"><label class="form-label">Date</label><input type="date" name="date" value="@today.ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">Narration</label><input name="narration" class="form-control" required /></div>
+        <div class="col-md-2"><label class="form-label">Currency</label><select name="currency" class="form-select"><option>@ViewBag.Base</option><option>@(ViewBag.Base == "INR" ? "USD" : "INR")</option></select></div>
+        <div class="col-md-2"><label class="form-label">Rate to base</label><input name="rate" type="number" step="0.0001" value="1" class="form-control" /></div>
+    </div>
+    <table class="table table-sm"><thead><tr><th>Account</th><th>Project</th><th>Memo</th><th style="width:150px">Debit</th><th style="width:150px">Credit</th></tr></thead><tbody>
+    @for (var i = 0; i < 6; i++)
+    {
+        <tr><td><select name="lines[@i].LedgerAccountId" class="form-select form-select-sm"><option value="0"></option>@foreach (var a in accts) { <option value="@a.Id">@a.DisplayName</option> }</select></td>
+            <td><select name="lines[@i].ProjectId" class="form-select form-select-sm"><option value=""></option>@foreach (var p in projs) { <option value="@p.Id">@p.Code</option> }</select></td>
+            <td><input name="lines[@i].Memo" class="form-control form-control-sm" /></td>
+            <td><input name="lines[@i].Debit" type="number" step="0.01" value="0" class="form-control form-control-sm text-end dr" /></td><td><input name="lines[@i].Credit" type="number" step="0.01" value="0" class="form-control form-control-sm text-end cr" /></td></tr>
+    }
+    </tbody><tfoot><tr><th colspan="3" class="text-end">Totals <span id="diff" class="ms-2"></span></th><th class="text-end" id="tdr">0</th><th class="text-end" id="tcr">0</th></tr></tfoot></table>
+</div><div class="card-footer bg-white"><button class="btn btn-brand">Save draft</button></div></form>
+@section Scripts {<script>
+(function () { const f = document.getElementById('jvForm'); const s = c => [...f.querySelectorAll(c)].reduce((a, i) => a + (+i.value || 0), 0);
+  f.addEventListener('input', () => { const d = s('.dr'), c = s('.cr'); tdr.textContent = d.toFixed(2); tcr.textContent = c.toFixed(2); diff.innerHTML = Math.abs(d - c) < .005 ? '<span class="pill pill-green">Balanced</span>' : `<span class="pill pill-red">Off by ${(d - c).toFixed(2)}</span>`; }); })();
+</script>}

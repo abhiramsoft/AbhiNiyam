@@ -1,0 +1,23 @@
+@model ChangePasswordVm
+@{ ViewData["Title"] = "Profile"; var u = (AbhiRam.ERP.Infrastructure.Identity.ApplicationUser)ViewBag.User; }
+<div class="page-head"><div><h1>Your profile</h1><div class="sub">@u.FullName · @u.Email</div></div></div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card"><div class="card-header"><i class="bi bi-key"></i>Change password</div><div class="card-body">
+            <form method="post" class="vstack gap-3">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="text-danger"></div>
+                <div><label class="form-label" asp-for="Current"></label><input class="form-control" asp-for="Current" autocomplete="current-password" /></div>
+                <div><label class="form-label" asp-for="New"></label><input class="form-control" asp-for="New" autocomplete="new-password" /><div class="form-text">At least 10 characters with an upper-case letter, a digit and a symbol.</div></div>
+                <div><label class="form-label" asp-for="Confirm"></label><input class="form-control" asp-for="Confirm" autocomplete="new-password" /></div>
+                <div><button class="btn btn-brand">Change password</button></div>
+            </form>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card"><div class="card-header"><i class="bi bi-shield-lock"></i>Security</div><div class="card-body">
+            <p>Two-step sign-in is <b>@(u.TwoFactorEnabled ? "on" : "off")</b>.</p>
+            <a class="btn btn-soft" href="/Account/Mfa">Manage two-step sign-in</a>
+        </div></div>
+    </div>
+</div>

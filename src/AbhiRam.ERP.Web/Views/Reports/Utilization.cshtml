@@ -1,0 +1,15 @@
+@model List<AbhiRam.ERP.Application.Services.ReportService.UtilRow>
+@{ ViewData["Title"] = "Utilization"; var per = (PeriodVm)ViewBag.Period; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Reports</div><h1><i class="bi bi-speedometer2 me-2 text-primary"></i>Utilization</h1><div class="sub">Logged hours by person and project. Cost uses each person's cost rate per hour.</div></div>
+    <div class="d-flex gap-2 align-items-end"><partial name="_Period" model="per" /><a class="btn btn-sm btn-outline-success" href="/Reports/Utilization?from=@per.From.ToString("yyyy-MM-dd")&to=@per.To.ToString("yyyy-MM-dd")&excel=true"><i class="bi bi-file-earmark-excel"></i> Excel</a></div></div>
+<div class="row g-3">
+    <div class="col-lg-7"><div class="card"><div class="table-responsive"><table class="table table-hover js-grid mb-0">
+        <thead><tr><th>Person</th><th>Project</th><th class="num">Hours</th><th class="num">Billable</th><th class="num">Cost</th></tr></thead><tbody>
+        @foreach (var r in Model) { <tr><td>@r.Person</td><td><span class="pill pill-blue">@r.Project</span></td><td class="num">@r.Hours.ToString("0.##")</td><td class="num">@r.Billable.ToString("0.##")</td><td class="num">@r.Cost.ToString("N0")</td></tr> }
+        </tbody></table></div></div></div>
+    <div class="col-lg-5"><div class="card h-100"><div class="card-header">Hours by person</div><div class="card-body"><canvas id="ut" height="260"></canvas></div></div></div>
+</div>
+@section Scripts {<script>
+@{ var byPerson = Model.GroupBy(r => r.Person).Select(g => new { g.Key, H = g.Sum(x => x.Hours) }).ToList(); }
+new Chart(document.getElementById('ut'), { type: 'bar', data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byPerson.Select(x => x.Key))), datasets: [{ label: 'Hours', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byPerson.Select(x => x.H))), backgroundColor: '#007BFF', borderRadius: 6 }] }, options: { indexAxis: 'y', plugins: { legend: { display: false } } } });
+</script>}

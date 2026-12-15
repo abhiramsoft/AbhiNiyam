@@ -1,0 +1,68 @@
+@model ProjectDetailsVm
+@using AbhiRam.ERP.Domain.Projects
+@{
+    var p = Model.Project; ViewData["Title"] = p.Name;
+    var open = Model.Items.Count(i => i.IsOpen); var done = Model.Items.Count(i => i.Status == WorkItemStatus.Completed);
+    var total = Model.Items.Count(i => i.Status != WorkItemStatus.Cancelled); var pct = total == 0 ? 0 : 100 * done / total;
+    var today = DateOnly.FromDateTime(DateTime.UtcNow);
+}
+<div class="page-head">
+    <div><div class="crumbs"><a href="/">Home</a> / <a href="/Projects">Projects</a></div>
+        <h1><span class="pill pill-blue me-2 align-middle">@p.Code</span>@p.Name</h1>
+        <div class="sub">@Model.ProductName @(Model.ManagerName is null ? "" : "· Manager " + Model.ManagerName) @(Model.LeadName is null ? "" : "· Tech lead " + Model.LeadName)</div></div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-soft" href="/Projects/Board/@p.Id"><i class="bi bi-kanban me-1"></i>Board</a>
+        <a class="btn btn-brand" href="/WorkItems/Create?projectId=@p.Id"><i class="bi bi-plus-lg me-1"></i>New task</a>
+        @if (Model.CanLead) { <a class="btn btn-outline-secondary" href="/Projects/Edit/@p.Id"><i class="bi bi-pencil"></i></a> }
+    </div>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="card kpi"><div class="ico ico-blue"><i class="bi bi-list-task"></i></div><div class="label">Open tasks</div><div class="value">@open</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi"><div class="ico ico-green"><i class="bi bi-check2-circle"></i></div><div class="label">Completed</div><div class="value">@pct%</div><div class="hint">@done of @total</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi"><div class="ico ico-orange"><i class="bi bi-stopwatch"></i></div><div class="label">Hours logged</div><div class="value">@Model.HoursByPerson.Values.Sum().ToString("0.#")</div><div class="hint">estimate @Model.Items.Sum(i => i.EstimatedHours).ToString("0.#") h</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi"><div class="ico ico-red"><i class="bi bi-alarm"></i></div><div class="label">Overdue</div><div class="value">@Model.Items.Count(i => i.IsOpen && i.DueDate < today)</div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card mb-3"><div class="card-header">Tasks</div><div class="table-responsive"><table class="table table-hover js-grid mb-0">
+            <thead><tr><th>ID</th><th>Title</th><th>Assignee</th><th>Due</th><th>Priority</th><th>Status</th><th class="num">Hours</th></tr></thead><tbody>
+            @foreach (var w in Model.Items)
+            {
+                <tr><td class="text-muted small">@w.Key</td><td><a href="/WorkItems/Details/@w.Id">@w.Title</a></td><td>@w.Assignee?.FullName</td>
+                    <td data-order="@(w.DueDate?.ToString("yyyyMMdd"))" class="@(w.IsOpen && w.DueDate < today ? "text-danger fw-semibold" : "")">@w.DueDate?.ToString("dd MMM")</td>
+                    <td><span class="pill @UiHelpers.PillClass(w.Priority)">@w.Priority</span></td><td><span class="pill @UiHelpers.PillClass(w.Status)">@EntityMeta.Format(w.Status)</span></td>
+                    <td class="num">@w.ActualHours.ToString("0.##") / @w.EstimatedHours.ToString("0.##")</td></tr>
+            }
+            </tbody></table></div></div>
+        @if (!string.IsNullOrEmpty(p.Description)) { <div class="card"><div class="card-header">About</div><div class="card-body" style="white-space:pre-line">@p.Description</div></div> }
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-3"><div class="card-header">Team</div><div class="list-group list-group-flush list-tight">
+            @foreach (var m in p.Members.OrderBy(m => m.Role))
+            {
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <span><span class="erp-avatar me-2">@(m.Employee?.FirstName[..1])</span>@m.Employee?.FullName<br /><small class="text-muted ms-5">@EntityMeta.Format(m.Role) · @m.AllocationPercent% · @Model.HoursByPerson.GetValueOrDefault(m.EmployeeId).ToString("0.#") h</small></span>
+                    @if (Model.CanLead) { <form method="post" action="/Projects/RemoveMember/@p.Id" data-confirm="Remove @m.Employee?.FullName from the project?">@Html.AntiForgeryToken()<input type="hidden" name="memberId" value="@m.Id" /><button class="btn btn-sm btn-icon text-danger"><i class="bi bi-x-lg"></i></button></form> }
+                </div>
+            }
+        </div>
+        @if (Model.CanLead)
+        {
+            <form method="post" action="/Projects/AddMember/@p.Id" class="card-body border-top row g-2">@Html.AntiForgeryToken()
+                <div class="col-12"><select name="employeeId" asp-items="Model.Employees" class="form-select form-select-sm"></select></div>
+                <div class="col-7"><select name="role" asp-items="Lookups.Enum<ProjectRole>(ProjectRole.Intern)" class="form-select form-select-sm"></select></div>
+                <div class="col-5"><input name="allocation" type="number" min="0" max="100" value="100" class="form-control form-control-sm" title="Allocation %" /></div>
+                <div class="col-12"><button class="btn btn-sm btn-brand w-100"><i class="bi bi-person-plus me-1"></i>Add to team</button></div>
+            </form>
+        }
+        </div>
+        <div class="card mb-3"><div class="card-header d-flex justify-content-between"><span>Milestones</span><a class="small" href="/m/Milestone/Create">Add</a></div><div class="list-group list-group-flush list-tight">
+            @foreach (var m in Model.Milestones) { <a class="list-group-item list-group-item-action d-flex justify-content-between" href="/m/Milestone/Edit/@m.Id"><span>@m.Name<br /><small class="text-muted">@m.DueDate.ToString("dd MMM yyyy")</small></span><span class="pill @UiHelpers.PillClass(m.Status)">@EntityMeta.Format(m.Status)</span></a> }
+            @if (Model.Milestones.Count == 0) { <div class="list-group-item text-muted small">No milestones yet.</div> }
+        </div></div>
+        <div class="card"><div class="card-header d-flex justify-content-between"><span>Open risks and issues</span><a class="small" href="/m/ProjectRisk/Create">Add</a></div><div class="list-group list-group-flush list-tight">
+            @foreach (var r in Model.Risks) { <a class="list-group-item list-group-item-action d-flex justify-content-between" href="/m/ProjectRisk/Edit/@r.Id"><span>@r.Title</span><span class="pill @UiHelpers.PillClass(r.Severity)">@r.Severity</span></a> }
+            @if (Model.Risks.Count == 0) { <div class="list-group-item text-muted small">None open.</div> }
+        </div></div>
+    </div>
+</div>

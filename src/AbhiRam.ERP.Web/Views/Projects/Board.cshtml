@@ -1,0 +1,56 @@
+@model BoardVm
+@using AbhiRam.ERP.Domain.Projects
+@{
+    var p = Model.Project; ViewData["Title"] = p.Name + " board";
+    var cols = new[] { WorkItemStatus.New, WorkItemStatus.Assigned, WorkItemStatus.InProgress, WorkItemStatus.CodeReview, WorkItemStatus.QA, WorkItemStatus.OnHold, WorkItemStatus.Reopened, WorkItemStatus.Completed };
+    var today = DateOnly.FromDateTime(DateTime.UtcNow);
+}
+<div class="page-head">
+    <div><div class="crumbs"><a href="/">Home</a> / <a href="/Projects">Projects</a> / <a href="/Projects/Details/@p.Id">@p.Name</a></div><h1><i class="bi bi-kanban me-2 text-primary"></i>@p.Name board</h1>
+        <div class="sub">Drag a card to change its status. Only allowed moves are accepted.</div></div>
+    <div class="d-flex gap-2">
+        <form method="get" class="d-flex gap-2"><select name="assignee" class="form-select" onchange="this.form.submit()"><option value="">Everyone</option>@foreach (var x in Model.People) { <option value="@x.Value" selected="@x.Selected">@x.Text</option> }</select></form>
+        <a class="btn btn-brand text-nowrap" href="/WorkItems/Create?projectId=@p.Id"><i class="bi bi-plus-lg me-1"></i>New task</a>
+    </div>
+</div>
+<div class="board">
+@foreach (var c in cols)
+{
+    var items = Model.Items.Where(i => i.Status == c).ToList();
+    <div class="board-col" data-status="@c">
+        <h6><span>@EntityMeta.Format(c)</span><span class="badge bg-white text-dark">@items.Count</span></h6>
+        @foreach (var w in items)
+        {
+            <div class="task-card prio-@w.Priority" draggable="true" data-id="@w.Id" data-next="@string.Join(",", WorkItem.NextStatuses(w.Status))">
+                <div class="d-flex justify-content-between"><span class="key">@w.Key · @w.Type</span>@if (w.DueDate is { } d) { <small class="@(d < today && w.IsOpen ? "text-danger fw-semibold" : "text-muted")"><i class="bi bi-calendar3"></i> @d.ToString("dd MMM")</small> }</div>
+                <a class="title d-block text-decoration-none" href="/WorkItems/Details/@w.Id">@w.Title</a>
+                <div class="d-flex justify-content-between align-items-center small text-muted">
+                    <span>@if (w.Assignee is not null) { <span class="erp-avatar" style="width:22px;height:22px;font-size:.65rem" title="@w.Assignee.FullName">@w.Assignee.FirstName[..1]</span> @w.Assignee.FirstName }</span>
+                    <span>@w.ActualHours.ToString("0.#")/@w.EstimatedHours.ToString("0.#") h</span>
+                </div>
+            </div>
+        }
+    </div>
+}
+</div>
+@section Scripts {
+<script>
+(function () {
+    let dragged = null;
+    document.querySelectorAll('.task-card').forEach(c => {
+        c.addEventListener('dragstart', e => { dragged = c; e.dataTransfer.effectAllowed = 'move'; c.style.opacity = .5;
+            const next = c.dataset.next.split(','); document.querySelectorAll('.board-col').forEach(col => col.classList.toggle('drop-ok', next.includes(col.dataset.status))); });
+        c.addEventListener('dragend', () => { c.style.opacity = 1; document.querySelectorAll('.board-col').forEach(col => col.classList.remove('drop-ok', 'drag-over')); });
+    });
+    document.querySelectorAll('.board-col').forEach(col => {
+        col.addEventListener('dragover', e => { if (col.classList.contains('drop-ok')) { e.preventDefault(); col.classList.add('drag-over'); } });
+        col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
+        col.addEventListener('drop', async e => {
+            e.preventDefault(); col.classList.remove('drag-over'); if (!dragged) return;
+            try { await erp.post('/WorkItems/Move', { id: dragged.dataset.id, to: col.dataset.status }); col.appendChild(dragged); erp.toast('Status updated'); setTimeout(() => location.reload(), 600); }
+            catch (err) { erp.toast(err.message, 'danger'); }
+        });
+    });
+})();
+</script>
+}

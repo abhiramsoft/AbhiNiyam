@@ -1,0 +1,97 @@
+@{
+    var nav = Nav.Build(CurrentUser);
+    var path = Context.Request.Path.Value ?? "/";
+    var title = ViewData["Title"] as string ?? "AbhiNiyam";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@title · AbhiNiyam ERP</title>
+    <link rel="stylesheet" href="~/lib/inter/inter.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/datatables/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<div class="erp-shell">
+    <aside class="erp-sidebar" id="sidebar">
+        <a class="erp-brand" href="/">
+            <span class="erp-logo">AR</span>
+            <span><strong>AbhiNiyam</strong><small>Abhi Ram Software Solutions</small></span>
+        </a>
+        <nav class="erp-nav">
+            <a class="erp-nav-link @(path == "/" ? "active" : "")" href="/"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+            @foreach (var s in nav)
+            {
+                var open = s.Items.Any(i => path.StartsWith(i.Url, StringComparison.OrdinalIgnoreCase) && i.Url != "/");
+                var id = "nav-" + s.Title.Replace(" ", "");
+                <div class="erp-nav-section">
+                    <button class="erp-nav-toggle @(open ? "" : "collapsed")" data-bs-toggle="collapse" data-bs-target="#@id" aria-expanded="@(open ? "true" : "false")">
+                        <i class="bi bi-@s.Icon"></i><span>@s.Title</span><i class="bi bi-chevron-down ms-auto chev"></i>
+                    </button>
+                    <div class="collapse @(open ? "show" : "")" id="@id">
+                        @foreach (var i in s.Items)
+                        {
+                            <a class="erp-nav-link sub @(path.Equals(i.Url, StringComparison.OrdinalIgnoreCase) || (i.Url.Length > 3 && path.StartsWith(i.Url + "/", StringComparison.OrdinalIgnoreCase)) ? "active" : "")" href="@i.Url"><i class="bi bi-@i.Icon"></i><span>@i.Title</span></a>
+                        }
+                    </div>
+                </div>
+            }
+        </nav>
+        <div class="erp-sidebar-foot">Innovation, Trust, and Experience.</div>
+    </aside>
+    <div class="erp-main">
+        <header class="erp-topbar">
+            <button class="btn btn-icon d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Menu"><i class="bi bi-list"></i></button>
+            <form class="erp-search" action="/Search" method="get" role="search">
+                <i class="bi bi-search"></i>
+                <input name="q" type="search" placeholder="Search people, projects, tasks, invoices, documents…" aria-label="Search" value="@Context.Request.Query["q"]" />
+            </form>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <div class="dropdown">
+                    <button class="btn btn-brand btn-sm dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-plus-lg"></i> Quick action</button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                        <li><a class="dropdown-item" href="/Timesheets"><i class="bi bi-stopwatch me-2"></i>Log time</a></li>
+                        <li><a class="dropdown-item" href="/WorkItems/Create"><i class="bi bi-check2-square me-2"></i>New task</a></li>
+                        <li><a class="dropdown-item" href="/Leave/Apply"><i class="bi bi-calendar-plus me-2"></i>Apply for leave</a></li>
+                        <li><a class="dropdown-item" href="/m/ExpenseClaim/Create"><i class="bi bi-wallet2 me-2"></i>New expense claim</a></li>
+                        @if (CurrentUser.Has("Recruitment.Create")) { <li><a class="dropdown-item" href="/OfferLetters/Create"><i class="bi bi-file-earmark-text me-2"></i>New offer letter</a></li> }
+                        @if (CurrentUser.Has("Finance.Create")) { <li><a class="dropdown-item" href="/m/Invoice/Create"><i class="bi bi-receipt me-2"></i>New invoice</a></li> }
+                    </ul>
+                </div>
+                @await Component.InvokeAsync("Notifications")
+                <div class="dropdown">
+                    <button class="btn erp-user dropdown-toggle" data-bs-toggle="dropdown">
+                        <span class="erp-avatar">@(CurrentUser.UserName.Length > 0 ? CurrentUser.UserName[..1].ToUpper() : "?")</span>
+                        <span class="d-none d-md-inline">@CurrentUser.UserName</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                        <li><a class="dropdown-item" href="/Account/Profile"><i class="bi bi-person me-2"></i>Profile and password</a></li>
+                        <li><a class="dropdown-item" href="/Account/Mfa"><i class="bi bi-shield-lock me-2"></i>Two-step sign-in</a></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li><form method="post" action="/Account/Logout">@Html.AntiForgeryToken()<button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Sign out</button></form></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+        <main class="erp-content">
+            @if (TempData["ok"] is string ok) { <div class="alert alert-success alert-dismissible fade show erp-toast"><i class="bi bi-check-circle me-2"></i>@ok<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+            @if (TempData["error"] is string err) { <div class="alert alert-danger alert-dismissible fade show erp-toast"><i class="bi bi-exclamation-octagon me-2"></i>@err<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+            @if (TempData["temp"] is string temp) { <div class="alert alert-warning"><i class="bi bi-key me-2"></i>@temp</div> }
+            @RenderBody()
+        </main>
+    </div>
+</div>
+<div class="erp-loading" id="erpLoading"><div class="spinner-border text-primary"></div></div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/lib/datatables/dataTables.min.js"></script>
+<script src="~/lib/datatables/dataTables.bootstrap5.min.js"></script>
+<script src="~/lib/chartjs/chart.umd.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

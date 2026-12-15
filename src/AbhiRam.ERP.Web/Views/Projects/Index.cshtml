@@ -1,0 +1,49 @@
+@model List<ProjectCardVm>
+@{ ViewData["Title"] = "Projects"; var st = ViewData["status"] as string; }
+<div class="page-head">
+    <div><div class="crumbs"><a href="/">Home</a> / Projects</div><h1><i class="bi bi-kanban me-2 text-primary"></i>Projects</h1>
+        <div class="sub">@(CurrentUser.Has("Projects.View") ? "All company projects" : "Projects you are a member of")</div></div>
+    <div class="d-flex gap-2">
+        <div class="btn-group">
+            <a class="btn btn-outline-secondary @(st == null ? "active" : "")" href="/Projects">All</a>
+            <a class="btn btn-outline-secondary @(st == "Active" ? "active" : "")" href="/Projects?status=Active">Active</a>
+            <a class="btn btn-outline-secondary @(st == "Completed" ? "active" : "")" href="/Projects?status=Completed">Completed</a>
+        </div>
+        @if (CurrentUser.Has("Projects.Create")) { <a class="btn btn-brand" href="/Projects/Create"><i class="bi bi-plus-lg me-1"></i>New project</a> }
+    </div>
+</div>
+@if (Model.Count == 0)
+{
+    <div class="card"><div class="empty"><i class="bi bi-kanban"></i><h5>No projects yet</h5><p>Create CareConnect, VisionCare and Government AMS during setup, or add one here.</p></div></div>
+}
+<div class="row g-3">
+@foreach (var c in Model)
+{
+    var p = c.Project;
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 project-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div><span class="pill pill-blue me-1">@p.Code</span><span class="pill @UiHelpers.PillClass(p.Status)">@EntityMeta.Format(p.Status)</span></div>
+                    <span class="pill @UiHelpers.PillClass(p.Priority)">@p.Priority</span>
+                </div>
+                <h5 class="mb-1"><a class="text-decoration-none" href="/Projects/Details/@p.Id">@p.Name</a></h5>
+                <div class="text-muted small mb-3" style="min-height:2.5em">@(p.Description?.Length > 110 ? p.Description[..110] + "…" : p.Description)</div>
+                <div class="d-flex justify-content-between small mb-1"><span>@c.Done of @c.Total tasks done</span><span class="fw-semibold">@c.Percent%</span></div>
+                <div class="progress mb-3" style="height:8px"><div class="progress-bar" style="width:@c.Percent%"></div></div>
+                <div class="d-flex justify-content-between small text-muted">
+                    <span><i class="bi bi-people me-1"></i>@c.Members</span>
+                    <span><i class="bi bi-stopwatch me-1"></i>@c.Hours.ToString("0.#") h</span>
+                    <span class="@(c.Overdue > 0 ? "text-danger" : "")"><i class="bi bi-alarm me-1"></i>@c.Overdue overdue</span>
+                    <span><i class="bi bi-calendar me-1"></i>@(p.ExpectedEndDate?.ToString("dd MMM yy") ?? "No end date")</span>
+                </div>
+            </div>
+            <div class="card-footer bg-white d-flex gap-2">
+                <a class="btn btn-sm btn-soft" href="/Projects/Board/@p.Id"><i class="bi bi-kanban me-1"></i>Board</a>
+                <a class="btn btn-sm btn-outline-secondary" href="/Projects/Details/@p.Id">Overview</a>
+                <a class="btn btn-sm btn-outline-secondary ms-auto" href="/WorkItems/Create?projectId=@p.Id"><i class="bi bi-plus"></i> Task</a>
+            </div>
+        </div>
+    </div>
+}
+</div>

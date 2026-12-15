@@ -1,0 +1,22 @@
+@model List<AbhiRam.ERP.Domain.Payroll.PayrollRun>
+@{ ViewData["Title"] = "Payroll and stipend runs"; var sug = (DateOnly)ViewBag.Suggested; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / HR</div><h1><i class="bi bi-cash-coin me-2 text-primary"></i>Payroll and stipend runs</h1>
+    <div class="sub">Generate a month, check it, submit, get it approved by the other founder, then record each bank transfer.</div></div>
+    @if (CurrentUser.Has("Payroll.Create")) { <form method="post" action="/Payroll/Generate" class="d-flex gap-2">@Html.AntiForgeryToken()<input type="month" name="ym" class="form-control" value="@sug.ToString("yyyy-MM")" required /><button class="btn btn-brand text-nowrap"><i class="bi bi-magic me-1"></i>Generate run</button></form> }
+</div>
+<div class="card mb-3"><div class="card-body small d-flex gap-4 flex-wrap">
+    <span><span class="pill">1</span> Draft: check days and stipend amounts, add any adjustment with a reason</span>
+    <span><span class="pill pill-blue">2</span> Submitted: waits for a different approver</span>
+    <span><span class="pill pill-green">3</span> Approved: pay from your bank, then record the transfer reference here</span>
+    <span><span class="pill pill-green">4</span> Paid: posted to the ledger as expense and bank payment</span>
+</div></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+    <thead><tr><th>Month</th><th class="num">People</th><th class="num">Gross</th><th class="num">Deductions</th><th class="num">Net pay</th><th class="num">Paid</th><th>Status</th><th></th></tr></thead><tbody>
+    @foreach (var r in Model)
+    {
+        <tr><td class="fw-semibold">@r.Month.ToString("MMMM yyyy")</td><td class="num">@r.Lines.Count</td><td class="num">@r.Lines.Sum(l => l.GrossPay).ToString("N0")</td><td class="num">@r.Lines.Sum(l => l.Deductions).ToString("N0")</td>
+            <td class="num fw-semibold">@r.TotalNet.ToString("N0")</td><td class="num">@r.Lines.Count(l => l.PaymentStatus == AbhiRam.ERP.Domain.Payroll.PaymentStatus.Paid)/@r.Lines.Count</td>
+            <td><span class="pill @UiHelpers.PillClass(r.Status)">@r.Status</span></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/Payroll/Run/@r.Id">Open</a></td></tr>
+    }
+    @if (Model.Count == 0) { <tr><td colspan="8" class="text-muted text-center py-4">No runs yet. The first stipend run will be January 2027 (paid in early February).</td></tr> }
+    </tbody></table></div></div>

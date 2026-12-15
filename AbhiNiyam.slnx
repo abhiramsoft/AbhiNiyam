@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AbhiRam.ERP.API/AbhiRam.ERP.API.csproj" />
+    <Project Path="src/AbhiRam.ERP.Application/AbhiRam.ERP.Application.csproj" />
+    <Project Path="src/AbhiRam.ERP.Domain/AbhiRam.ERP.Domain.csproj" />
+    <Project Path="src/AbhiRam.ERP.Infrastructure/AbhiRam.ERP.Infrastructure.csproj" />
+    <Project Path="src/AbhiRam.ERP.Web/AbhiRam.ERP.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AbhiRam.ERP.Tests/AbhiRam.ERP.Tests.csproj" />
+  </Folder>
+</Solution>

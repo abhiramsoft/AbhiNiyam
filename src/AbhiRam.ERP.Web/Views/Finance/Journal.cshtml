@@ -1,0 +1,24 @@
+@model AbhiRam.ERP.Domain.Finance.JournalEntry
+@using AbhiRam.ERP.Domain.Finance
+@{ ViewData["Title"] = Model.Number; var projects = (Dictionary<long, string>)ViewBag.Projects; var today = (DateOnly)ViewBag.Today; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / <a href="/Finance/Journals">Journal entries</a></div>
+    <h1>@Model.Number <span class="pill @UiHelpers.PillClass(Model.Status) align-middle fs-6">@Model.Status</span> <span class="pill align-middle fs-6">@Model.Source</span></h1>
+    <div class="sub">@Model.EntryDate.ToString("dd MMMM yyyy") · @Model.Narration</div></div>
+    <div class="d-flex gap-2">
+        @if (Model.Status == JournalStatus.Draft && CurrentUser.Has("Finance.Approve")) { <form method="post" action="/Finance/Post/@Model.Id" data-confirm="Post this journal to the ledger?">@Html.AntiForgeryToken()<button class="btn btn-success"><i class="bi bi-check2 me-1"></i>Post</button></form> }
+        @if (Model.IsPosted && Model.ReversedById is null && CurrentUser.Has("Finance.Approve"))
+        {
+            <form method="post" action="/Finance/Reverse/@Model.Id" class="d-flex gap-2" data-confirm="Post an equal and opposite entry?">@Html.AntiForgeryToken()<input type="date" name="date" value="@today.ToString("yyyy-MM-dd")" class="form-control" /><input name="reason" placeholder="Reason" class="form-control" required /><button class="btn btn-outline-danger text-nowrap">Reverse</button></form>
+        }
+    </div></div>
+@if (Model.ReversedById is { } rid) { <div class="alert alert-warning">Reversed by <a href="/Finance/Journal/@rid">entry #@rid</a>.</div> }
+@if (Model.ReversalOfId is { } oid) { <div class="alert alert-info">This entry reverses <a href="/Finance/Journal/@oid">entry #@oid</a>.</div> }
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+    <thead><tr><th>Account</th><th>Project</th><th>Memo</th><th>Currency</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Rate</th><th class="num">Base debit</th><th class="num">Base credit</th></tr></thead><tbody>
+    @foreach (var l in Model.Lines)
+    {
+        <tr><td>@l.LedgerAccount?.DisplayName</td><td>@(l.ProjectId is { } p ? projects.GetValueOrDefault(p) : "")</td><td class="small">@l.Memo</td><td>@l.Currency</td>
+            <td class="num">@(l.Debit == 0 ? "" : l.Debit.ToString("N2"))</td><td class="num">@(l.Credit == 0 ? "" : l.Credit.ToString("N2"))</td><td class="num">@l.ExchangeRate.ToString("0.####")</td>
+            <td class="num">@(l.BaseDebit == 0 ? "" : l.BaseDebit.ToString("N2"))</td><td class="num">@(l.BaseCredit == 0 ? "" : l.BaseCredit.ToString("N2"))</td></tr>
+    }
+    </tbody><tfoot><tr><th colspan="7">Total</th><th class="num">@Model.Lines.Sum(l => l.BaseDebit).ToString("N2")</th><th class="num">@Model.Lines.Sum(l => l.BaseCredit).ToString("N2")</th></tr></tfoot></table></div></div>

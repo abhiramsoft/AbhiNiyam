@@ -1,0 +1,57 @@
+@model (FieldMeta Field, object Item, Dictionary<Type, Dictionary<long, string>> Lookups, Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary State)
+@{
+    var f = Model.Field;
+    var raw = Model.State.TryGetValue(f.Name, out var st) && st.AttemptedValue is not null ? st.AttemptedValue : EntityMeta.InputValue(f, f.Prop.GetValue(Model.Item));
+    var err = st?.Errors.FirstOrDefault()?.ErrorMessage;
+    var dis = f.WorkflowManaged;
+    var nullable = Nullable.GetUnderlyingType(f.Prop.PropertyType) is not null || (f.Prop.PropertyType == typeof(string) && !f.Required);
+}
+@if (f.Kind == "bool")
+{
+    <div class="form-check form-switch mb-2">
+        <input type="hidden" name="@f.Name" value="false" />
+        <input class="form-check-input" type="checkbox" role="switch" id="@f.Name" name="@f.Name" value="true" @(raw is "True" or "true" ? "checked" : "") @(dis ? "disabled" : "") />
+        <label class="form-check-label" for="@f.Name">@f.Label</label>
+    </div>
+}
+else
+{
+    <label class="form-label" for="@f.Name">@f.Label @if (f.Required && !dis) { <span class="text-danger">*</span> } @if (f.Sensitive) { <span class="sensitive-badge">sensitive</span> }</label>
+    @switch (f.Kind)
+    {
+        case "textarea":
+            <textarea class="form-control @(err is null ? "" : "is-invalid")" id="@f.Name" name="@f.Name" rows="5" maxlength="@f.MaxLength" @(dis ? "disabled" : "")>@raw</textarea>
+            break;
+        case "enum":
+            <select class="form-select" id="@f.Name" name="@f.Name" @(dis ? "disabled" : "")>
+                @if (nullable) { <option value="">(none)</option> }
+                @foreach (var o in EntityMeta.EnumOptions(f.ValueType, null)) { <option value="@o.Value" selected="@(o.Value == raw)">@o.Text</option> }
+            </select>
+            break;
+        case "lookup":
+            <select class="form-select @(err is null ? "" : "is-invalid")" id="@f.Name" name="@f.Name" @(dis ? "disabled" : "")>
+                <option value="">@(nullable ? "(none)" : "Choose…")</option>
+                @foreach (var kv in Model.Lookups[f.LookupType!].OrderBy(k => k.Value)) { <option value="@kv.Key" selected="@(kv.Key.ToString() == raw)">@kv.Value</option> }
+            </select>
+            break;
+        case "currency":
+            <select class="form-select" id="@f.Name" name="@f.Name" @(dis ? "disabled" : "")>
+                @if (nullable) { <option value="">(none)</option> }
+                @foreach (var c in Currency.Supported) { <option selected="@(c == raw)">@c</option> }
+            </select>
+            break;
+        case "date":
+            <input class="form-control @(err is null ? "" : "is-invalid")" type="date" id="@f.Name" name="@f.Name" value="@raw" @(f.Required && !nullable ? "required" : "") @(dis ? "disabled" : "") />
+            break;
+        case "datetime":
+            <input class="form-control" type="datetime-local" id="@f.Name" name="@f.Name" value="@raw" @(dis ? "disabled" : "") />
+            break;
+        case "number":
+            <input class="form-control @(err is null ? "" : "is-invalid")" type="number" step="any" id="@f.Name" name="@f.Name" value="@raw" @(dis ? "disabled" : "") />
+            break;
+        default:
+            <input class="form-control @(err is null ? "" : "is-invalid")" type="@(f.Name.Contains("Email") ? "email" : "text")" id="@f.Name" name="@f.Name" value="@raw" maxlength="@f.MaxLength" @(f.Required && !dis ? "required" : "") @(dis ? "disabled" : "") />
+            break;
+    }
+    @if (err is not null) { <div class="invalid-feedback d-block">@err</div> }
+}

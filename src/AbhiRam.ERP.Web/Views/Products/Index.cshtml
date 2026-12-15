@@ -1,0 +1,23 @@
+@model List<ProductCardVm>
+@{ ViewData["Title"] = "Product portfolio"; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Products</div><h1><i class="bi bi-grid-3x3-gap me-2 text-primary"></i>Product portfolio</h1><div class="sub">CareConnect, VisionCare, Government AMS and future products. Demos use synthetic data only.</div></div>
+    @if (CurrentUser.Has("Products.Create")) { <a class="btn btn-brand" href="/m/Product/Create"><i class="bi bi-plus-lg me-1"></i>New product</a> }</div>
+<div class="row g-3">
+@foreach (var c in Model)
+{
+    var p = c.Product;
+    <div class="col-lg-4"><div class="card h-100 project-card"><div class="card-body">
+        <div class="d-flex justify-content-between mb-2"><span class="pill pill-blue">@p.Code</span><span class="pill @UiHelpers.PillClass(p.Stage)">@EntityMeta.Format(p.Stage)</span></div>
+        <h4>@p.Name</h4><p class="text-muted small" style="min-height:3em">@p.Summary</p>
+        <div class="row text-center g-2 mb-2">
+            <div class="col-3"><div class="fw-bold fs-5">@c.Projects</div><div class="small text-muted">projects</div></div>
+            <div class="col-3"><div class="fw-bold fs-5">@c.OpenTasks</div><div class="small text-muted">open tasks</div></div>
+            <div class="col-3"><div class="fw-bold fs-5">@c.Roadmap</div><div class="small text-muted">roadmap</div></div>
+            <div class="col-3"><div class="fw-bold fs-5">@(c.Satisfaction?.ToString("0.0") ?? "-")</div><div class="small text-muted">satisfaction</div></div>
+        </div>
+        <div class="small"><i class="bi bi-rocket-takeoff me-1 text-primary"></i>Next release: @(c.NextRelease is { } n ? $"{n.Version} ({n.PlannedDate:dd MMM yyyy})" : "not planned")</div>
+        <div class="small"><i class="bi bi-check2-circle me-1 text-success"></i>Last release: @(c.LastRelease is { } l ? $"{l.Version} ({l.ReleasedOn:dd MMM yyyy})" : "none yet")</div>
+    </div><div class="card-footer bg-white d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-soft" href="/m/RoadmapItem">Roadmap</a><a class="btn btn-sm btn-outline-secondary" href="/m/Release">Releases</a><a class="btn btn-sm btn-outline-secondary" href="/m/ProductFeedback">Feedback</a><a class="btn btn-sm btn-outline-secondary ms-auto" href="/m/Product/Edit/@p.Id"><i class="bi bi-pencil"></i></a></div></div></div>
+}
+@if (Model.Count == 0) { <div class="col-12"><div class="card"><div class="empty"><i class="bi bi-box-seam"></i><h5>No products yet</h5><p>Setup creates CareConnect, VisionCare and Government AMS.</p></div></div></div> }
+</div>

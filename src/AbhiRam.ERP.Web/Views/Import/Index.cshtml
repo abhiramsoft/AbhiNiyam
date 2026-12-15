@@ -1,0 +1,20 @@
+@model ImportVm
+@{ ViewData["Title"] = "Import task plan"; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Projects</div><h1><i class="bi bi-file-earmark-spreadsheet me-2 text-primary"></i>Import a task plan</h1>
+    <div class="sub">Turn a daily plan spreadsheet (like the interns' 6-month plan) into dated tasks on the right projects.</div></div></div>
+<div class="row g-3">
+    <div class="col-lg-6"><form method="post" action="/Import/Upload" enctype="multipart/form-data" class="card card-body">@Html.AntiForgeryToken()
+        <label class="form-label">Excel file (.xlsx)</label>
+        <input type="file" name="file" accept=".xlsx" class="form-control mb-3" required />
+        <button class="btn btn-brand"><i class="bi bi-upload me-1"></i>Upload and preview</button>
+    </form></div>
+    <div class="col-lg-6"><div class="card card-body small">
+        <h6>What the file needs</h6>
+        <ul class="mb-0">
+            <li>A header row in the first 10 rows with a <strong>Main task</strong> (or Task) column.</li>
+            <li>Optional columns: Date, Phase, Sprint, Details / steps, Deliverable / acceptance criteria, Daily routine, Est. hours.</li>
+            <li>Each phase can go to a different project. For example, the Government AMS phase of an intern's plan goes to the AMS project.</li>
+            <li>Nothing is saved until you confirm on the next screen. Rows already imported are skipped.</li>
+        </ul>
+    </div></div>
+</div>

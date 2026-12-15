@@ -1,0 +1,69 @@
+@model TimesheetVm
+@using AbhiRam.ERP.Domain.HR
+@{
+    ViewData["Title"] = "Timesheet";
+    var w = Model.Week; var days = Model.Days.ToList();
+    var rows = w.Entries.GroupBy(e => (e.ProjectId, e.WorkItemId)).ToList();
+    var editable = w.IsEditable && Model.IsMine;
+    var defaultDay = Model.Today >= w.WeekStart && Model.Today <= w.WeekStart.AddDays(6) ? Model.Today : w.WeekStart;
+    var preTask = Model.Tasks.FirstOrDefault(t => t.Id == Model.PreselectTask);
+}
+<div class="page-head">
+    <div><div class="crumbs"><a href="/">Home</a> / My work</div><h1><i class="bi bi-stopwatch me-2 text-primary"></i>@(Model.IsMine ? "My timesheet" : $"Timesheet: {Model.EmployeeName}")</h1>
+        <div class="sub">Week of @w.WeekStart.ToString("dd MMM yyyy") · <span class="pill @UiHelpers.PillClass(w.Status)">@EntityMeta.Format(w.Status)</span>
+            @if (!string.IsNullOrEmpty(w.DecisionComment)) { <span class="ms-2 text-danger">Approver note: @w.DecisionComment</span> }</div></div>
+    <div class="d-flex gap-2 align-items-center">
+        <a class="btn btn-outline-secondary" href="/Timesheets?week=@w.WeekStart.AddDays(-7).ToString("yyyy-MM-dd")"><i class="bi bi-chevron-left"></i></a>
+        <a class="btn btn-outline-secondary" href="/Timesheets">This week</a>
+        <a class="btn btn-outline-secondary" href="/Timesheets?week=@w.WeekStart.AddDays(7).ToString("yyyy-MM-dd")"><i class="bi bi-chevron-right"></i></a>
+        @if (editable && w.Entries.Count > 0) { <form method="post" action="/Timesheets/Submit" data-confirm="Submit this week for approval? You can't change it after submitting unless it is returned.">@Html.AntiForgeryToken()<input type="hidden" name="week" value="@w.WeekStart.ToString("yyyy-MM-dd")" /><button class="btn btn-brand"><i class="bi bi-send me-1"></i>Submit week</button></form> }
+    </div>
+</div>
+@if (editable)
+{
+    <form method="post" action="/Timesheets/Add" class="card card-body mb-3">@Html.AntiForgeryToken()
+        <div class="row g-2 align-items-end">
+            <div class="col-md-2"><label class="form-label">Date</label><input type="date" name="date" class="form-control" value="@defaultDay.ToString("yyyy-MM-dd")" min="@w.WeekStart.ToString("yyyy-MM-dd")" max="@(w.WeekStart.AddDays(6) < Model.Today ? w.WeekStart.AddDays(6).ToString("yyyy-MM-dd") : Model.Today.ToString("yyyy-MM-dd"))" required /></div>
+            <div class="col-md-3"><label class="form-label">Project</label><select name="projectId" id="tsProject" class="form-select" required>@foreach (var p in Model.Projects) { <option value="@p.Id" selected="@(preTask?.ProjectId == p.Id)">@p.DisplayName</option> }</select></div>
+            <div class="col-md-3"><label class="form-label">Task</label><select name="workItemId" id="tsTask" class="form-select"><option value="">General project work</option>@foreach (var t in Model.Tasks) { <option value="@t.Id" data-project="@t.ProjectId" selected="@(t.Id == Model.PreselectTask)">@t.Key @t.Title</option> }</select></div>
+            <div class="col-md-1"><label class="form-label">Hours</label><input type="number" name="hours" step="0.25" min="0.25" max="24" value="1" class="form-control" required /></div>
+            <div class="col-md-2"><label class="form-label">What you did</label><input name="notes" class="form-control" maxlength="500" placeholder="Short note" /></div>
+            <div class="col-md-1"><button class="btn btn-brand w-100"><i class="bi bi-plus-lg"></i> Log</button></div>
+        </div>
+        <label class="form-check mt-2 small"><input class="form-check-input" type="checkbox" name="billable" value="true" /> Billable to a client</label>
+    </form>
+}
+<div class="card"><div class="table-responsive"><table class="table ts-grid mb-0 align-middle">
+    <thead><tr><th class="text-start">Project / task</th>@foreach (var d in days) { <th class="@(d == Model.Today ? "today" : "")">@d.ToString("ddd")<br /><span class="fw-normal">@d.ToString("dd MMM")</span></th> }<th>Total</th></tr></thead>
+    <tbody>
+    @foreach (var g in rows)
+    {
+        var first = g.First();
+        <tr><td class="text-start"><div class="fw-semibold">@first.Project?.Name</div><div class="small text-muted">@(first.WorkItem is null ? "General project work" : first.WorkItem.Key + " " + first.WorkItem.Title)</div></td>
+        @foreach (var d in days)
+        {
+            var entries = g.Where(e => e.Date == d).ToList();
+            <td class="@(d == Model.Today ? "today" : "")">
+                @foreach (var e in entries)
+                {
+                    <div class="d-inline-flex align-items-center gap-1" title="@e.Notes"><span>@e.Hours.ToString("0.##")</span>
+                        @if (editable) { <form method="post" action="/Timesheets/Delete" class="d-inline" data-confirm="Remove this entry?">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@e.Id" /><input type="hidden" name="week" value="@w.WeekStart.ToString("yyyy-MM-dd")" /><button class="btn btn-link btn-sm p-0 text-danger"><i class="bi bi-x-circle"></i></button></form> }
+                    </div>
+                }
+            </td>
+        }
+        <td class="ts-total">@g.Sum(e => e.Hours).ToString("0.##")</td></tr>
+    }
+    @if (rows.Count == 0) { <tr><td colspan="9" class="text-muted py-4">No time logged this week yet.</td></tr> }
+    </tbody>
+    <tfoot><tr><th class="text-start">Total</th>@foreach (var d in days) { <th class="ts-total @(d == Model.Today ? "today" : "")">@w.Entries.Where(e => e.Date == d).Sum(e => e.Hours).ToString("0.##")</th> }<th class="ts-total text-primary">@w.Entries.Sum(e => e.Hours).ToString("0.##")</th></tr></tfoot>
+</table></div></div>
+@section Scripts {
+<script>
+(function () {
+    const p = document.getElementById('tsProject'), t = document.getElementById('tsTask'); if (!p) return;
+    const filter = () => { [...t.options].forEach(o => { if (o.dataset.project) o.hidden = o.dataset.project !== p.value; }); if (t.selectedOptions[0]?.hidden) t.value = ''; };
+    p.addEventListener('change', filter); filter();
+})();
+</script>
+}

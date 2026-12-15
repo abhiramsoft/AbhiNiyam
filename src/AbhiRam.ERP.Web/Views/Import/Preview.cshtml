@@ -1,0 +1,27 @@
+@model ImportVm
+@{ ViewData["Title"] = "Preview import"; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / <a href="/Import">Import task plan</a></div><h1>Preview: @Model.FileName</h1>
+    <div class="sub">@Model.Rows.Count task row(s) found in sheet "@Model.Sheet".</div></div>
+    <form method="get" class="d-flex gap-2"><input type="hidden" name="token" value="@Model.Token" /><input type="hidden" name="name" value="@Model.FileName" />
+        <select name="sheet" class="form-select" onchange="this.form.submit()">@foreach (var s in Model.Sheets) { <option selected="@(s == Model.Sheet)">@s</option> }</select></form>
+</div>
+<form method="post" action="/Import/Confirm" class="card mb-3">@Html.AntiForgeryToken()
+    <input type="hidden" name="token" value="@Model.Token" /><input type="hidden" name="sheet" value="@Model.Sheet" />
+    <div class="card-body row g-3">
+        <div class="col-md-4"><label class="form-label">Assign every task to</label><select name="assigneeId" asp-items="Model.People" class="form-select" required></select></div>
+        <div class="col-md-8"><label class="form-label">Project for each phase</label>
+            <div class="row g-2">
+            @foreach (var (phase, pid) in Model.PhaseProject)
+            {
+                <div class="col-md-6 d-flex align-items-center gap-2"><span class="pill pill-blue text-nowrap">@phase (@Model.Rows.Count(r => r.Phase == phase))</span>
+                    <select name="phaseProject[@phase]" class="form-select form-select-sm"><option value="0">Skip this phase</option>@foreach (var p in Model.Projects) { <option value="@p.Value" selected="@(p.Value == pid?.ToString())">@p.Text</option> }</select></div>
+            }
+            </div></div>
+        <div class="col-12"><label class="form-check"><input class="form-check-input" type="checkbox" name="skipExisting" value="true" checked /> Skip rows already imported (same title, date and person)</label></div>
+    </div>
+    <div class="card-footer bg-white"><button class="btn btn-brand"><i class="bi bi-check2-all me-1"></i>Import @Model.Rows.Count tasks</button> <span class="small text-muted ms-2">The person is added to each project's team as an intern if needed.</span></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover js-grid mb-0">
+    <thead><tr><th>Day</th><th>Date</th><th>Phase</th><th>Task</th><th>Deliverable</th><th class="num">Hours</th></tr></thead><tbody>
+    @foreach (var r in Model.Rows) { <tr><td>@r.Day</td><td data-order="@(r.Date?.ToString("yyyyMMdd"))">@r.Date?.ToString("ddd dd MMM yyyy")</td><td><span class="pill">@r.Phase</span></td><td class="fw-semibold">@r.Title</td><td class="small text-muted">@r.Deliverable</td><td class="num">@r.Hours</td></tr> }
+    </tbody></table></div></div>

@@ -1,0 +1,11 @@
+@model List<AbhiRam.ERP.Domain.Platform.EmailOutbox>
+@{ ViewData["Title"] = "Email outbox"; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Administration</div><h1><i class="bi bi-envelope me-2 text-primary"></i>Email outbox</h1><div class="sub">Emails the system queued. They are sent when SMTP is configured in settings.</div></div></div>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover js-grid mb-0">
+    <thead><tr><th>Queued</th><th>To</th><th>Subject</th><th>Status</th><th>Attempts</th><th>Last error</th></tr></thead><tbody>
+    @foreach (var e in Model)
+    {
+        <tr><td data-order="@e.CreatedAtUtc.Ticks">@Time.Local(e.CreatedAtUtc).ToString("dd MMM h:mm tt")</td><td>@e.To</td><td>@e.Subject</td>
+            <td>@if (e.SentAtUtc is not null) { <span class="pill pill-green">Sent</span> } else { <span class="pill pill-orange">Waiting</span> }</td><td>@e.Attempts</td><td class="small text-danger">@e.LastError</td></tr>
+    }
+    </tbody></table></div></div>

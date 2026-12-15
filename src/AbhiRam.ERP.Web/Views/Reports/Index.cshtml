@@ -1,0 +1,13 @@
+@model List<ReportLink>
+@{ ViewData["Title"] = "Reports"; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Reports</div><h1><i class="bi bi-collection me-2 text-primary"></i>Report catalogue</h1><div class="sub">Every list in the ERP can also be exported to Excel from its own page.</div></div></div>
+@foreach (var g in Model.GroupBy(r => r.Section))
+{
+    <h6 class="text-uppercase text-muted small mt-3 mb-2">@g.Key</h6>
+    <div class="row g-3">
+    @foreach (var r in g)
+    {
+        <div class="col-md-6 col-xl-4"><a class="card kpi text-decoration-none project-card" href="@r.Url"><div class="ico ico-blue"><i class="bi bi-@r.Icon"></i></div><div class="value fs-5">@r.Title</div><div class="hint">@r.Description</div></a></div>
+    }
+    </div>
+}

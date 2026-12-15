@@ -1,0 +1,31 @@
+@model List<AbhiRam.ERP.Domain.Crm.Lead>
+@using AbhiRam.ERP.Domain.Crm
+@{ ViewData["Title"] = "Sales pipeline"; var stages = Enum.GetValues<LeadStatus>(); var today = (DateOnly)ViewBag.Today; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / CRM</div><h1><i class="bi bi-bar-chart-steps me-2 text-primary"></i>Sales pipeline</h1><div class="sub">Drag a lead to move it to another stage. Values are in each lead's own currency.</div></div>
+    <a class="btn btn-brand" href="/m/Lead/Create"><i class="bi bi-plus-lg me-1"></i>New lead</a></div>
+<div class="board">
+@foreach (var s in stages)
+{
+    var items = Model.Where(l => l.Status == s).ToList();
+    <div class="board-col" data-status="@s"><h6><span>@EntityMeta.Format(s)</span><span class="badge bg-white text-dark">@items.Count</span></h6>
+    @foreach (var l in items)
+    {
+        <div class="task-card" draggable="true" data-id="@l.Id">
+            <div class="d-flex justify-content-between"><span class="key">@l.Region</span>@if (l.FollowUpDate is { } f) { <small class="@(f < today ? "text-danger fw-semibold" : "text-muted")"><i class="bi bi-bell"></i> @f.ToString("dd MMM")</small> }</div>
+            <a class="title d-block text-decoration-none" href="/m/Lead/Edit/@l.Id">@l.CompanyName</a>
+            <div class="d-flex justify-content-between small text-muted"><span>@l.ContactName</span><span class="fw-semibold text-body">@(l.EstimatedValue?.ToString("N0")) @(l.EstimatedValue is null ? "" : l.ValueCurrency)</span></div>
+        </div>
+    }
+    </div>
+}
+</div>
+@section Scripts {<script>
+(function () { let d = null;
+  document.querySelectorAll('.task-card').forEach(c => { c.addEventListener('dragstart', () => { d = c; c.style.opacity = .5; }); c.addEventListener('dragend', () => c.style.opacity = 1); });
+  document.querySelectorAll('.board-col').forEach(col => {
+    col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
+    col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
+    col.addEventListener('drop', async e => { e.preventDefault(); col.classList.remove('drag-over'); if (!d) return;
+      try { await erp.post('/Crm/Move', { id: d.dataset.id, to: col.dataset.status }); col.appendChild(d); erp.toast('Lead moved'); } catch (err) { erp.toast(err.message, 'danger'); } });
+  }); })();
+</script>}

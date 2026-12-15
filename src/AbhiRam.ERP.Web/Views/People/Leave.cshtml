@@ -1,0 +1,22 @@
+@model List<AbhiRam.ERP.Domain.HR.LeaveRequest>
+@{ ViewData["Title"] = "Leave"; var bal = (List<(AbhiRam.ERP.Domain.HR.LeaveType Type, decimal Entitled, decimal Used, decimal Pending)>)ViewBag.Balances; var types = (Dictionary<long, string>)ViewBag.Types; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / My work</div><h1><i class="bi bi-calendar2-week me-2 text-primary"></i>My leave</h1></div>
+    <a class="btn btn-brand" href="/Leave/Apply"><i class="bi bi-calendar-plus me-1"></i>Apply for leave</a></div>
+<div class="row g-3 mb-3">
+@foreach (var b in bal)
+{
+    <div class="col-6 col-lg-3"><div class="card kpi"><div class="ico ico-blue"><i class="bi bi-calendar-check"></i></div><div class="label">@b.Type.Name</div>
+        <div class="value">@(b.Entitled > 0 ? (b.Entitled - b.Used - b.Pending).ToString("0.#") : "∞")</div><div class="hint">@b.Used.ToString("0.#") used · @b.Pending.ToString("0.#") pending @(b.Entitled > 0 ? $"· {b.Entitled:0.#} a year" : "")</div></div></div>
+}
+@if (bal.Count == 0) { <div class="col-12"><div class="alert alert-info mb-0">No leave types apply to you yet. HR sets them up under HR → Leave types.</div></div> }
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+    <thead><tr><th>Type</th><th>From</th><th>To</th><th class="num">Days</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>
+    @foreach (var r in Model)
+    {
+        <tr><td>@types.GetValueOrDefault(r.LeaveTypeId)</td><td>@r.FromDate.ToString("dd MMM yyyy")</td><td>@r.ToDate.ToString("dd MMM yyyy")</td><td class="num">@r.Days</td><td class="small">@r.Reason @if (r.DecisionComment is not null) { <div class="text-muted">Note: @r.DecisionComment</div> }</td>
+            <td><span class="pill @UiHelpers.PillClass(r.Status)">@r.Status</span></td>
+            <td>@if (r.Status == AbhiRam.ERP.Domain.HR.ApprovalStatus.Submitted) { <form method="post" action="/Leave/Cancel">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-outline-danger">Cancel</button></form> }</td></tr>
+    }
+    @if (Model.Count == 0) { <tr><td colspan="7" class="text-muted">No leave requests yet.</td></tr> }
+    </tbody></table></div></div>

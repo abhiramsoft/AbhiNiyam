@@ -1,0 +1,7 @@
+@model PeriodVm
+<form method="get" class="d-flex gap-2 align-items-end d-print-none">
+    @if (Model.From != default) { <div><label class="form-label small mb-0">From</label><input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div> }
+    <div><label class="form-label small mb-0">@(Model.From != default ? "To" : "As of")</label><input type="date" name="@(Model.From != default ? "to" : "asOf")" value="@Model.To.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <button class="btn btn-sm btn-brand">Apply</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i></button>
+</form>

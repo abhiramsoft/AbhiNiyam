@@ -1,0 +1,10 @@
+@model AbhiRam.ERP.Domain.HR.LeaveRequest
+@{ ViewData["Title"] = "Apply for leave"; var bal = (List<(AbhiRam.ERP.Domain.HR.LeaveType Type, decimal Entitled, decimal Used, decimal Pending)>)ViewBag.Balances; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / <a href="/Leave">Leave</a></div><h1>Apply for leave</h1></div></div>
+<form method="post" action="/Leave/Apply" class="card" style="max-width:720px"><div class="card-body row g-3">@Html.AntiForgeryToken()
+    <div class="col-md-6"><label class="form-label">Leave type</label><select name="LeaveTypeId" class="form-select" required>@foreach (var b in bal) { <option value="@b.Type.Id">@b.Type.Name (@(b.Entitled > 0 ? (b.Entitled - b.Used - b.Pending).ToString("0.#") + " left" : "no limit"))</option> }</select></div>
+    <div class="col-md-6 d-flex align-items-end"><label class="form-check"><input type="checkbox" class="form-check-input" name="HalfDay" value="true" /> Half day</label></div>
+    <div class="col-md-6"><label class="form-label">From</label><input type="date" name="FromDate" class="form-control" value="@Model.FromDate.ToString("yyyy-MM-dd")" required /></div>
+    <div class="col-md-6"><label class="form-label">To</label><input type="date" name="ToDate" class="form-control" value="@Model.ToDate.ToString("yyyy-MM-dd")" required /></div>
+    <div class="col-12"><label class="form-label">Reason</label><textarea name="Reason" class="form-control" rows="3" required maxlength="500"></textarea></div>
+</div><div class="card-footer bg-white"><button class="btn btn-brand"><i class="bi bi-send me-1"></i>Send for approval</button></div></form>

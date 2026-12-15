@@ -1,0 +1,89 @@
+@model Employee360Vm
+@using AbhiRam.ERP.Domain.HR
+@{
+    var e = Model.Employee; ViewData["Title"] = e.FullName;
+    var obDone = Model.Onboarding.Count(o => o.CompletedOn != null); var obPct = Model.Onboarding.Count == 0 ? 0 : 100 * obDone / Model.Onboarding.Count;
+    string Mask(string? v) => Model.ShowSensitive ? (v ?? "-") : "••••";
+}
+<div class="hero mb-4"><div class="d-flex flex-wrap gap-4 align-items-center position-relative" style="z-index:1">
+    <span class="erp-avatar" style="width:72px;height:72px;font-size:1.8rem;background:rgba(255,255,255,.2);color:#fff">@e.FirstName[..1]@(e.LastName?[..1])</span>
+    <div class="flex-grow-1"><h1>@e.FullName</h1><p>@e.EmployeeCode · @(Model.Designation ?? EntityMeta.Format(e.EmploymentType)) @(Model.Department is null ? "" : "· " + Model.Department) · <span class="pill bg-white @UiHelpers.PillClass(e.EmploymentStatus)">@EntityMeta.Format(e.EmploymentStatus)</span></p>
+        <p class="small mt-1"><i class="bi bi-envelope me-1"></i>@e.WorkEmail <i class="bi bi-telephone ms-3 me-1"></i>@e.Mobile <i class="bi bi-calendar-event ms-3 me-1"></i>Joined @e.JoiningDate?.ToString("dd MMM yyyy")</p></div>
+    <div class="d-flex gap-2">
+        <div class="hero-stat"><b>@Model.OpenTasks.Count</b>open tasks</div>
+        <div class="hero-stat"><b>@Model.HoursThisMonth.ToString("0.#") h</b>logged this month</div>
+        @if (CurrentUser.Has("HR.Edit")) { <a class="btn btn-light align-self-center" href="/m/Employee/Edit/@e.Id"><i class="bi bi-pencil me-1"></i>Edit</a> }
+    </div>
+</div></div>
+<ul class="nav nav-tabs mb-3" role="tablist">
+    @foreach (var (id, label) in new[] { ("profile", "Profile"), ("work", "Projects and tasks"), ("time", "Attendance and leave"), ("onb", "Onboarding"), ("perf", "Performance"), ("pay", "Pay") })
+    { <li class="nav-item"><button class="nav-link @(id == "profile" ? "active" : "")" data-bs-toggle="tab" data-bs-target="#t-@id" type="button">@label</button></li> }
+</ul>
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="t-profile"><div class="row g-3">
+        <div class="col-lg-6"><div class="card h-100"><div class="card-header">Employment</div><div class="card-body"><dl class="row mb-0 small">
+            <dt class="col-5 text-muted">Type</dt><dd class="col-7">@EntityMeta.Format(e.EmploymentType)</dd>
+            <dt class="col-5 text-muted">Reporting manager</dt><dd class="col-7">@(Model.Manager ?? "-")</dd>
+            <dt class="col-5 text-muted">Location</dt><dd class="col-7">@(Model.Location ?? "-")</dd>
+            <dt class="col-5 text-muted">Probation ends</dt><dd class="col-7">@(e.ProbationEndDate?.ToString("dd MMM yyyy") ?? "-")</dd>
+            @if (Model.Internship is { } i)
+            {
+                <dt class="col-5 text-muted">Internship</dt><dd class="col-7">@i.StartDate.ToString("dd MMM yyyy") to @i.PlannedEndDate.ToString("dd MMM yyyy") <span class="pill @UiHelpers.PillClass(i.Status)">@EntityMeta.Format(i.Status)</span></dd>
+                <dt class="col-5 text-muted">Mentor</dt><dd class="col-7">@(Model.Mentor ?? "-")</dd>
+                <dt class="col-5 text-muted">Allocated project</dt><dd class="col-7">@(Model.AllocatedProject ?? "-")</dd>
+                <dt class="col-5 text-muted">Stipend</dt><dd class="col-7">@Mask(i.StipendAmount.ToString("N0") + " " + i.StipendCurrency) per month</dd>
+            }
+            <dt class="col-5 text-muted">Skills</dt><dd class="col-7" style="white-space:pre-line">@(e.Skills ?? "-")</dd>
+            <dt class="col-5 text-muted">Education</dt><dd class="col-7" style="white-space:pre-line">@(e.Education ?? "-")</dd>
+        </dl></div></div></div>
+        <div class="col-lg-6"><div class="card h-100"><div class="card-header d-flex justify-content-between">Personal and statutory @if (!Model.ShowSensitive) { <span class="sensitive-badge"><i class="bi bi-lock"></i> Restricted</span> }</div><div class="card-body"><dl class="row mb-0 small">
+            <dt class="col-5 text-muted">Date of birth</dt><dd class="col-7">@Mask(e.DateOfBirth?.ToString("dd MMM yyyy"))</dd>
+            <dt class="col-5 text-muted">Personal email</dt><dd class="col-7">@(e.PersonalEmail ?? "-")</dd>
+            <dt class="col-5 text-muted">Address</dt><dd class="col-7">@Mask(e.Address)</dd>
+            <dt class="col-5 text-muted">PAN</dt><dd class="col-7">@Mask(e.Pan)</dd>
+            <dt class="col-5 text-muted">Aadhaar</dt><dd class="col-7">@(Model.ShowSensitive && e.AadhaarLast4 is not null ? "XXXX XXXX " + e.AadhaarLast4 : "••••")</dd>
+            <dt class="col-5 text-muted">Bank</dt><dd class="col-7">@Mask(e.BankName) @(Model.ShowSensitive && e.BankAccountNumber?.Length > 4 ? "· ••••" + e.BankAccountNumber[^4..] : "") @Mask(e.Ifsc)</dd>
+            <dt class="col-5 text-muted">Emergency contact</dt><dd class="col-7">@e.EmergencyContactName @e.EmergencyContactPhone</dd>
+            @if (Model.Salary is { } s) { <dt class="col-5 text-muted">Monthly gross</dt><dd class="col-7">@s.MonthlyGross.ToString("N0") @s.Currency (from @s.EffectiveFrom.ToString("dd MMM yyyy"))</dd> }
+        </dl></div></div></div>
+    </div></div>
+    <div class="tab-pane fade" id="t-work"><div class="row g-3">
+        <div class="col-lg-5"><div class="card"><div class="card-header">Projects</div><div class="list-group list-group-flush list-tight">
+            @foreach (var m in Model.Projects) { <a class="list-group-item list-group-item-action d-flex justify-content-between" href="/Projects/Details/@m.ProjectId"><span>@m.Project?.Name</span><span class="small text-muted">@EntityMeta.Format(m.Role) · @m.AllocationPercent%</span></a> }
+            @if (Model.Projects.Count == 0) { <div class="list-group-item text-muted small">Not on any project.</div> }
+        </div></div></div>
+        <div class="col-lg-7"><div class="card"><div class="card-header">Open tasks</div><div class="list-group list-group-flush list-tight">
+            @foreach (var w in Model.OpenTasks) { <a class="list-group-item list-group-item-action d-flex justify-content-between" href="/WorkItems/Details/@w.Id"><span><span class="text-muted small me-2">@w.Key</span>@w.Title</span><span class="small">@w.DueDate?.ToString("dd MMM") <span class="pill @UiHelpers.PillClass(w.Status)">@EntityMeta.Format(w.Status)</span></span></a> }
+            @if (Model.OpenTasks.Count == 0) { <div class="list-group-item text-muted small">No open tasks.</div> }
+        </div></div></div>
+    </div></div>
+    <div class="tab-pane fade" id="t-time"><div class="row g-3">
+        <div class="col-lg-6"><div class="card"><div class="card-header">Attendance this month</div><div class="table-responsive"><table class="table table-sm mb-0"><tbody>
+            @foreach (var a in Model.Attendance) { <tr><td>@a.Date.ToString("ddd dd MMM")</td><td><span class="pill @UiHelpers.PillClass(a.Status)">@EntityMeta.Format(a.Status)</span></td><td class="num">@a.WorkedHours.ToString("0.##") h</td></tr> }
+            @if (Model.Attendance.Count == 0) { <tr><td class="text-muted">No attendance this month.</td></tr> }
+        </tbody></table></div></div></div>
+        <div class="col-lg-6"><div class="card"><div class="card-header">Leave</div><div class="table-responsive"><table class="table table-sm mb-0"><tbody>
+            @foreach (var l in Model.Leave) { <tr><td>@l.FromDate.ToString("dd MMM") to @l.ToDate.ToString("dd MMM yyyy")</td><td>@l.Days d</td><td><span class="pill @UiHelpers.PillClass(l.Status)">@l.Status</span></td></tr> }
+            @if (Model.Leave.Count == 0) { <tr><td class="text-muted">No leave requests.</td></tr> }
+        </tbody></table></div></div></div>
+    </div></div>
+    <div class="tab-pane fade" id="t-onb"><div class="card"><div class="card-header d-flex justify-content-between"><span>Onboarding checklist</span><span>@obDone of @Model.Onboarding.Count done</span></div>
+        <div class="card-body pb-0"><div class="progress mb-3" style="height:8px"><div class="progress-bar bg-success" style="width:@obPct%"></div></div></div>
+        <div class="list-group list-group-flush list-tight">
+        @foreach (var o in Model.Onboarding)
+        {
+            <div class="list-group-item d-flex justify-content-between align-items-center"><span>@if (o.CompletedOn is not null) { <i class="bi bi-check-circle-fill text-success me-2"></i> } else { <i class="bi bi-circle text-muted me-2"></i> }@o.Title</span><small class="text-muted">@(o.CompletedOn?.ToString("dd MMM") ?? (o.DueDate is { } d ? "due " + d.ToString("dd MMM") : ""))</small></div>
+        }
+        @if (Model.Onboarding.Count == 0) { <div class="list-group-item text-muted small">No onboarding checklist. Start one from the Onboarding tracker.</div> }
+        </div></div></div>
+    <div class="tab-pane fade" id="t-perf"><div class="card"><div class="card-header d-flex justify-content-between"><span>Reviews</span>@if (CurrentUser.Has("Performance.Create")) { <a class="small" href="/m/PerformanceReview/Create">Add review</a> }</div><div class="table-responsive"><table class="table table-sm mb-0">
+        <thead><tr><th>Type</th><th>Period</th><th>Rating</th><th>Feedback</th></tr></thead><tbody>
+        @foreach (var r in Model.Reviews) { <tr><td>@EntityMeta.Format(r.ReviewType)</td><td>@r.PeriodStart.ToString("dd MMM") to @r.PeriodEnd.ToString("dd MMM yyyy")</td><td>@if (r.Rating is { } rt) { for (var st = 1; st <= 5; st++) { <i class="bi bi-star@(st <= rt ? "-fill text-warning" : " text-muted")"></i> } }</td><td class="small"><a href="/m/PerformanceReview/Edit/@r.Id">@(r.ManagerFeedback?.Length > 80 ? r.ManagerFeedback[..80] + "…" : r.ManagerFeedback)</a></td></tr> }
+        @if (Model.Reviews.Count == 0) { <tr><td colspan="4" class="text-muted">No reviews yet.</td></tr> }
+    </tbody></table></div></div></div>
+    <div class="tab-pane fade" id="t-pay"><div class="card"><div class="card-header">Pay history</div><div class="table-responsive"><table class="table table-sm mb-0">
+        <thead><tr><th>Type</th><th class="num">Gross</th><th class="num">Deductions</th><th class="num">Net</th><th>Status</th><th>Paid on</th></tr></thead><tbody>
+        @foreach (var l in Model.Pay) { <tr><td>@(l.IsStipend ? "Stipend" : "Salary")</td><td class="num">@l.GrossPay.ToString("N0")</td><td class="num">@l.Deductions.ToString("N0")</td><td class="num fw-semibold">@l.NetPay.ToString("N0") @l.Currency</td><td><span class="pill @UiHelpers.PillClass(l.PaymentStatus)">@l.PaymentStatus</span></td><td>@l.PaidOn?.ToString("dd MMM yyyy")</td></tr> }
+        @if (Model.Pay.Count == 0) { <tr><td colspan="6" class="text-muted">@(Model.ShowSensitive ? "No pay records yet." : "Restricted.")</td></tr> }
+    </tbody></table></div></div></div>
+</div>

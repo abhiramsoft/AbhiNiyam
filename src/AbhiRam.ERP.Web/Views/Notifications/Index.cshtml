@@ -1,0 +1,16 @@
+@model List<AbhiRam.ERP.Domain.Platform.Notification>
+@{ ViewData["Title"] = "Notifications"; }
+<div class="page-head">
+    <div><div class="crumbs"><a href="/">Home</a> / Notifications</div><h1><i class="bi bi-bell me-2 text-primary"></i>Notifications</h1></div>
+    <form method="post" action="/Notifications/ReadAll">@Html.AntiForgeryToken()<button class="btn btn-outline-secondary"><i class="bi bi-check2-all me-1"></i>Mark all read</button></form>
+</div>
+<div class="card"><div class="list-group list-group-flush list-tight">
+@foreach (var n in Model)
+{
+    <a class="list-group-item list-group-item-action d-flex justify-content-between @(n.IsRead ? "" : "fw-semibold")" href="/Notifications/Open/@n.Id">
+        <span>@if (!n.IsRead) { <span class="dot dot-Amber me-2"></span> }@n.Title</span>
+        <small class="text-muted">@Time.Local(n.CreatedAtUtc).ToString("dd MMM yyyy, h:mm tt")</small>
+    </a>
+}
+@if (Model.Count == 0) { <div class="empty"><i class="bi bi-bell-slash"></i><h5>No notifications</h5><p>Approvals, assignments and reminders will show up here.</p></div> }
+</div></div>
