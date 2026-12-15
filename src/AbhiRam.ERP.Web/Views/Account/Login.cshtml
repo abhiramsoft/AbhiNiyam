@@ -1,14 +1,14 @@
 @model LoginVm
 @{ Layout = "_Bare"; ViewData["Title"] = "Sign in"; }
-<h2 class="mb-1">Sign in</h2>
-<p class="text-muted mb-4">Use the email and password your administrator gave you.</p>
-<form method="post" class="vstack gap-3" style="max-width:420px">
+<h2 class="mb-1">Welcome back</h2>
+<p class="text-muted mb-4">Sign in with the work email and password your administrator gave you.</p>
+<form method="post" class="vstack gap-3">
     @Html.AntiForgeryToken()
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
     <input type="hidden" asp-for="ReturnUrl" />
-    <div><label class="form-label" asp-for="Email">Work email</label><input class="form-control form-control-lg" asp-for="Email" autocomplete="username" autofocus /></div>
-    <div><label class="form-label" asp-for="Password"></label><input class="form-control form-control-lg" asp-for="Password" autocomplete="current-password" /></div>
+    <div><label class="form-label" asp-for="Email">Work email</label><input class="form-control" asp-for="Email" autocomplete="username" placeholder="name@abhiramsoft.com" autofocus /></div>
+    <div><label class="form-label" asp-for="Password"></label><input class="form-control" asp-for="Password" autocomplete="current-password" /></div>
     <div class="form-check"><input class="form-check-input" asp-for="RememberMe" /><label class="form-check-label" asp-for="RememberMe">Keep me signed in on this device</label></div>
-    <button class="btn btn-brand btn-lg">Sign in</button>
-    <p class="small text-muted mb-0"><i class="bi bi-shield-lock me-1"></i>Five wrong attempts lock the account for 15 minutes. Every sign-in is recorded.</p>
+    <button class="btn btn-brand py-2">Sign in</button>
+    <p class="small text-muted mb-0 mt-2"><i class="bi bi-shield-lock me-1"></i>Five wrong attempts lock the account for 15 minutes. Every sign-in is recorded.</p>
 </form>

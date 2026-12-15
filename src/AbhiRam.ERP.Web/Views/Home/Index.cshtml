@@ -4,79 +4,73 @@
     var c = Model.Company;
     string Money(decimal v) => (c?.BaseCurrency == "USD" ? "$" : "₹") + v.ToString("N0", new System.Globalization.CultureInfo("en-IN"));
 }
-<div class="hero mb-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 position-relative" style="z-index:1">
-        <div>
-            <h1>@Model.Greeting, @(Model.Me?.FirstName ?? CurrentUser.UserName)</h1>
-            <p>@Model.Today.ToString("dddd, d MMMM yyyy") · Abhi Ram Software Solutions · Innovation, Trust, and Experience.</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <div class="hero-stat"><b>@Model.MyTasks.Count</b>open tasks</div>
-            <div class="hero-stat"><b>@Model.MyHoursThisWeek.ToString("0.##") h</b>this week · @Model.MyWeekStatus</div>
-            <div class="hero-stat"><b>@Model.InboxCount</b>waiting for you</div>
-        </div>
+<div class="welcome">
+    <div>
+        <h1>@Model.Greeting, @(Model.Me?.FirstName ?? CurrentUser.UserName)</h1>
+        <p>@Model.Today.ToString("dddd, d MMMM yyyy") · here is what needs you today.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary btn-sm" href="/WorkItems/My"><i class="bi bi-check2-square me-1"></i>My tasks</a>
+        <a class="btn btn-brand btn-sm" href="/Timesheets"><i class="bi bi-stopwatch me-1"></i>Log time</a>
     </div>
 </div>
 
-@if (Model.Me is not null)
-{
-    <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <div class="card kpi">
-                <div class="ico ico-blue"><i class="bi bi-fingerprint"></i></div>
-                <div class="label">Today's attendance</div>
+<div class="myday">
+    @if (Model.Me is not null)
+    {
+        <div class="card">
+            <div class="ico ico-blue"><i class="bi bi-fingerprint"></i></div>
+            <div class="flex-grow-1">
+                <div class="t">Attendance today</div>
                 @if (Model.Attendance?.CheckInUtc is { } inUtc)
                 {
-                    <div class="value fs-5">In at @Time.Local(inUtc).ToString("h:mm tt")</div>
+                    <div class="v">In at @Time.Local(inUtc).ToString("h:mm tt")</div>
                     @if (Model.Attendance.CheckOutUtc is null)
                     {
                         <form method="post" action="/Attendance/CheckOut" class="mt-2">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-secondary"><i class="bi bi-box-arrow-right me-1"></i>Check out</button></form>
                     }
-                    else { <div class="hint">Worked @Model.Attendance.WorkedHours.ToString("0.##") h</div> }
+                    else { <div class="h">Worked @Model.Attendance.WorkedHours.ToString("0.##") h</div> }
                 }
                 else
                 {
-                    <div class="hint mb-2">You have not checked in yet.</div>
-                    <form method="post" action="/Attendance/CheckIn" class="d-flex gap-2">@Html.AntiForgeryToken()
-                        <button name="status" value="Present" class="btn btn-sm btn-brand"><i class="bi bi-building me-1"></i>Office</button>
-                        <button name="status" value="WorkFromHome" class="btn btn-sm btn-soft"><i class="bi bi-house me-1"></i>From home</button>
+                    <div class="v">Not checked in</div>
+                    <form method="post" action="/Attendance/CheckIn" class="d-flex gap-2 mt-2">@Html.AntiForgeryToken()
+                        <button name="status" value="Present" class="btn btn-sm btn-brand">Office</button>
+                        <button name="status" value="WorkFromHome" class="btn btn-sm btn-outline-secondary">From home</button>
                     </form>
                 }
             </div>
         </div>
-        <div class="col-md-4">
-            <a class="card kpi text-decoration-none" href="/Timesheets">
-                <div class="ico ico-orange"><i class="bi bi-stopwatch"></i></div>
-                <div class="label">My timesheet</div>
-                <div class="value">@Model.MyHoursThisWeek.ToString("0.##") h</div>
-                <div class="hint">This week · <span class="pill @UiHelpers.PillClass(Model.MyWeekStatus)">@Model.MyWeekStatus</span></div>
-            </a>
-        </div>
-        <div class="col-md-4">
-            <a class="card kpi text-decoration-none" href="/Workflow">
-                <div class="ico ico-purple"><i class="bi bi-inbox"></i></div>
-                <div class="label">Approvals inbox</div>
-                <div class="value">@Model.InboxCount</div>
-                <div class="hint">Items waiting for your decision</div>
-            </a>
-        </div>
-    </div>
-}
+    }
+    <a class="card text-decoration-none" href="/WorkItems/My">
+        <div class="ico ico-orange"><i class="bi bi-check2-square"></i></div>
+        <div><div class="t">Open tasks</div><div class="v">@Model.MyTasks.Count</div><div class="h">assigned to you</div></div>
+    </a>
+    <a class="card text-decoration-none" href="/Timesheets">
+        <div class="ico ico-green"><i class="bi bi-stopwatch"></i></div>
+        <div><div class="t">Hours this week</div><div class="v">@Model.MyHoursThisWeek.ToString("0.##") h</div><div class="h"><span class="pill @UiHelpers.PillClass(Model.MyWeekStatus)">@Model.MyWeekStatus</span></div></div>
+    </a>
+    <a class="card text-decoration-none" href="/Workflow">
+        <div class="ico ico-purple"><i class="bi bi-inbox"></i></div>
+        <div><div class="t">Waiting for you</div><div class="v">@Model.InboxCount</div><div class="h">approvals and reviews</div></div>
+    </a>
+</div>
 
 @if (c is not null)
 {
+    <div class="section-title"><span>Company at a glance</span><a class="small fw-normal" href="/Reports">All reports</a></div>
+    <div class="card mb-4 overflow-hidden"><div class="stats">
+        <div class="stat"><div class="label"><i class="bi bi-safe"></i>Cash in bank</div><div class="value">@Money(c.CashBase)</div><div class="hint">@c.Banks.Count account(s) · @c.BaseCurrency</div></div>
+        <div class="stat"><div class="label"><i class="bi bi-graph-up-arrow"></i>Revenue this month</div><div class="value">@Money(c.RevenueThisMonth)</div><div class="hint">from posted invoices</div></div>
+        <div class="stat"><div class="label"><i class="bi bi-graph-down-arrow"></i>Expenses this month</div><div class="value">@Money(c.ExpenseThisMonth)</div><div class="hint">stipends, salaries, bills</div></div>
+        <div class="stat"><div class="label"><i class="bi bi-cash-coin"></i>Last payroll</div><div class="value">@Money(c.LastPayrollTotal)</div><div class="hint">@(c.LastPayrollMonth?.ToString("MMMM yyyy") ?? "No run yet")</div></div>
+        <div class="stat"><div class="label"><i class="bi bi-people"></i>People</div><div class="value">@c.Employees</div><div class="hint">including @c.Interns intern(s)</div></div>
+        <div class="stat"><div class="label"><i class="bi bi-kanban"></i>Active projects</div><div class="value">@c.ActiveProjects</div><div class="hint">@c.CompletedProjects completed</div></div>
+        <div class="stat"><div class="label"><i class="bi bi-receipt"></i>Receivables</div><div class="value">@Money(c.Receivables)</div><div class="hint">payables @Money(c.Payables)</div></div>
+        <div class="stat"><div class="label"><i class="bi bi-funnel"></i>Sales pipeline</div><div class="value">@Money(c.PipelineValue)</div><div class="hint">@c.OpenLeads open lead(s)</div></div>
+    </div></div>
     <div class="row g-3 mb-4">
-        <div class="col-6 col-xl-3"><div class="card kpi"><div class="ico ico-green"><i class="bi bi-safe"></i></div><div class="label">Cash in bank</div><div class="value">@Money(c.CashBase)</div><div class="hint">@c.Banks.Count account(s), base currency @c.BaseCurrency</div></div></div>
-        <div class="col-6 col-xl-3"><div class="card kpi"><div class="ico ico-blue"><i class="bi bi-people"></i></div><div class="label">People</div><div class="value">@c.Employees</div><div class="hint">including @c.Interns intern(s)</div></div></div>
-        <div class="col-6 col-xl-3"><div class="card kpi"><div class="ico ico-orange"><i class="bi bi-kanban"></i></div><div class="label">Active projects</div><div class="value">@c.ActiveProjects</div><div class="hint">@c.CompletedProjects completed</div></div></div>
-        <div class="col-6 col-xl-3"><div class="card kpi"><div class="ico ico-purple"><i class="bi bi-cash-coin"></i></div><div class="label">Last payroll</div><div class="value">@Money(c.LastPayrollTotal)</div><div class="hint">@(c.LastPayrollMonth?.ToString("MMMM yyyy") ?? "No run yet")</div></div></div>
-        <div class="col-6 col-xl-3"><div class="card kpi"><div class="ico ico-green"><i class="bi bi-graph-up-arrow"></i></div><div class="label">Revenue this month</div><div class="value">@Money(c.RevenueThisMonth)</div><div class="hint">from posted invoices</div></div></div>
-        <div class="col-6 col-xl-3"><div class="card kpi"><div class="ico ico-red"><i class="bi bi-graph-down-arrow"></i></div><div class="label">Expenses this month</div><div class="value">@Money(c.ExpenseThisMonth)</div><div class="hint">stipends, salaries, bills, claims</div></div></div>
-        <div class="col-6 col-xl-3"><div class="card kpi"><div class="ico ico-blue"><i class="bi bi-receipt"></i></div><div class="label">Receivables</div><div class="value">@Money(c.Receivables)</div><div class="hint">payables @Money(c.Payables)</div></div></div>
-        <div class="col-6 col-xl-3"><div class="card kpi"><div class="ico ico-orange"><i class="bi bi-funnel"></i></div><div class="label">Sales pipeline</div><div class="value">@Money(c.PipelineValue)</div><div class="hint">@c.OpenLeads open lead(s)</div></div></div>
-    </div>
-    <div class="row g-3 mb-4">
-        <div class="col-lg-8"><div class="card h-100"><div class="card-header">Revenue and expenses, last 6 months</div><div class="card-body"><canvas id="chartMonths" height="120"></canvas>
+        <div class="col-lg-8"><div class="card h-100"><div class="card-header">Revenue and expenses, last 6 months</div><div class="card-body"><canvas id="chartMonths" height="90"></canvas>
             @if (!c.HasLedger) { <div class="text-muted small mt-2">No postings yet. Figures appear once stipends, bills or invoices are posted.</div> }</div></div></div>
         <div class="col-lg-4"><div class="card h-100"><div class="card-header">Attention needed</div><div class="card-body">
             @if (c.Alerts.Count == 0) { <div class="text-muted"><i class="bi bi-check-circle text-success me-1"></i>Nothing needs attention right now.</div> }
@@ -131,8 +125,8 @@
     const rev = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Months.Select(m => m.Revenue)));
     const exp = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Months.Select(m => m.Expense)));
     new Chart(document.getElementById('chartMonths'), { type: 'bar', data: { labels: months, datasets: [
-        { label: 'Revenue', data: rev, backgroundColor: '#007BFF', borderRadius: 6 },
-        { label: 'Expenses', data: exp, backgroundColor: '#FF6F00', borderRadius: 6 }] },
+        { label: 'Revenue', data: rev, backgroundColor: '#007BFF', borderRadius: 4, maxBarThickness: 28 },
+        { label: 'Expenses', data: exp, backgroundColor: '#FF6F00', borderRadius: 4, maxBarThickness: 28 }] },
         options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, grid: { color: '#eef0f4' } }, x: { grid: { display: false } } } } });
     const stages = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.PipelineByStage.Keys));
     const counts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.PipelineByStage.Values));

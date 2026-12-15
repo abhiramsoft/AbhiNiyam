@@ -11,7 +11,19 @@
         },
         money: (v) => Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 }),
     };
+    if (window.Chart) {
+        Chart.defaults.font.family = "'Inter', system-ui, sans-serif"; Chart.defaults.font.size = 12;
+        Chart.defaults.color = '#64748b'; Chart.defaults.borderColor = '#eef0f3';
+        Chart.defaults.plugins.legend.labels.boxWidth = 10; Chart.defaults.plugins.legend.labels.boxHeight = 10;
+    }
+    document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { const s = document.getElementById('erpSearch'); if (s) { e.preventDefault(); s.focus(); s.select(); } }
+    });
     document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('navMinToggle')?.addEventListener('click', () => {
+            const min = document.body.classList.toggle('nav-min');
+            localStorage.setItem('erp-nav-min', min ? '1' : '0');
+        });
         document.querySelectorAll('table.js-grid').forEach(t => {
             if (!window.DataTable) return;
             new DataTable(t, { pageLength: 25, order: [], language: { search: '', searchPlaceholder: 'Filter…', emptyTable: t.dataset.empty || 'Nothing here yet.' } });

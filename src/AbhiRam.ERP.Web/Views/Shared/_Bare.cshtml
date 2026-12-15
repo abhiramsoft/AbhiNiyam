@@ -11,23 +11,26 @@
 </head>
 <body class="erp-auth">
     <div class="erp-auth-art">
-        <div>
-            <span class="erp-logo lg">AR</span>
-            <h1>AbhiNiyam</h1>
-            <p class="lead">The operating system of Abhi Ram Software Solutions: people, projects, products, money and governance in one place.</p>
-            <ul class="erp-auth-points">
-                <li><i class="bi bi-kanban"></i>Tasks and timesheets for every project</li>
-                <li><i class="bi bi-cash-coin"></i>Stipends, payroll and approvals</li>
-                <li><i class="bi bi-bank"></i>Books in INR, reporting in USD</li>
-                <li><i class="bi bi-shield-check"></i>Every change audited</li>
-            </ul>
-            <p class="small opacity-75 mt-4">Innovation, Trust, and Experience.</p>
+        <div class="erp-auth-brand">
+            <span class="erp-logo">AR</span>
+            <span>AbhiNiyam<small>Abhi Ram Software Solutions Pvt. Ltd.</small></span>
         </div>
+        <div>
+            <h1>Run the whole company from one calm place.</h1>
+            <p class="lead">Tasks, timesheets, people, payroll, money and governance for the India and US teams.</p>
+            <ul class="erp-auth-points">
+                <li><i class="bi bi-kanban"></i><span>Daily tasks and timesheets for every project</span></li>
+                <li><i class="bi bi-cash-coin"></i><span>Stipends, payroll and two-person approvals</span></li>
+                <li><i class="bi bi-bank"></i><span>Books in INR, reporting in USD</span></li>
+                <li><i class="bi bi-shield-check"></i><span>Every change recorded in the audit log</span></li>
+            </ul>
+        </div>
+        <div class="erp-auth-foot">Innovation, Trust, and Experience. · Hyderabad</div>
     </div>
     <div class="erp-auth-form">
         @if (TempData["error"] is string err) { <div class="alert alert-danger">@err</div> }
         @if (TempData["ok"] is string ok) { <div class="alert alert-success">@ok</div> }
-        @RenderBody()
+        <div>@RenderBody()</div>
     </div>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
