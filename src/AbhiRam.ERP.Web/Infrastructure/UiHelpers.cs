@@ -18,4 +18,16 @@ public static class Time
 {
     /// <summary>A UTC timestamp shown in the company's time zone.</summary>
     public static DateTime Local(DateTime utc) => AbhiRam.ERP.Infrastructure.Identity.CompanyClock.ToLocal(utc);
+    /// <summary>A time typed in the company's time zone, stored as UTC.</summary>
+    public static DateTime ToUtc(DateTime local) => TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), AbhiRam.ERP.Infrastructure.Identity.CompanyClock.Zone);
+    /// <summary>"4 min", "2 h", "3 d" style age for lists.</summary>
+    public static string Ago(DateTime utc, DateTime nowUtc)
+    {
+        var d = nowUtc - utc;
+        if (d.TotalMinutes < 1) return "now";
+        if (d.TotalMinutes < 60) return $"{(int)d.TotalMinutes} min";
+        if (d.TotalHours < 24) return $"{(int)d.TotalHours} h";
+        if (d.TotalDays < 7) return $"{(int)d.TotalDays} d";
+        return Local(utc).ToString("dd MMM");
+    }
 }

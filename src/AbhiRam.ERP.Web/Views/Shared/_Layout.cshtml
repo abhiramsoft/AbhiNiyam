@@ -5,6 +5,9 @@
     var displayName = User.FindFirst("full_name")?.Value is { Length: > 0 } fn ? fn : CurrentUser.UserName.Split('@')[0];
     var initials = string.Concat(displayName.Split(new[] { ' ', '.', '_' }, StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
     if (initials.Length == 0) initials = "?";
+    var todayLocal = Time.Local(DateTime.UtcNow).Date;
+    var monday = todayLocal.AddDays(-(((int)todayLocal.DayOfWeek + 6) % 7));
+    var weekLabel = monday.ToString("MMM dd") + " – " + monday.AddDays(6).ToString("MMM dd, yyyy");
     var role = User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).FirstOrDefault() ?? "Member";
 }
 <!DOCTYPE html>
@@ -29,6 +32,7 @@
         </a>
         <nav class="erp-nav">
             <a class="erp-nav-link @(path == "/" ? "active" : "")" href="/" title="Dashboard"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+            @await Component.InvokeAsync("InboxLink", new { active = path.StartsWith("/Inbox", StringComparison.OrdinalIgnoreCase) })
             @{ string? lastGroup = null; }
             @foreach (var s in nav)
             {
@@ -48,9 +52,21 @@
                 </div>
             }
         </nav>
-        <div class="erp-sidebar-foot">
-            <span>Innovation, Trust, and Experience.</span>
-            <button type="button" class="erp-collapse-btn d-none d-lg-grid" id="navMinToggle" title="Collapse sidebar" aria-label="Collapse sidebar"><i class="bi bi-layout-sidebar"></i></button>
+        <div class="erp-sidebar-foot dropup">
+            <button class="erp-usercard dropdown-toggle" data-bs-toggle="dropdown" title="@displayName">
+                <span class="erp-avatar">@initials</span>
+                <span class="flex-grow-1 overflow-hidden"><b>@displayName</b><small>@role</small></span>
+                <i class="bi bi-three-dots-vertical text-muted"></i>
+            </button>
+            <ul class="dropdown-menu">
+                <li class="px-3 py-2 small text-muted">Signed in as<br /><b class="text-body">@CurrentUser.UserName</b></li>
+                <li><hr class="dropdown-divider" /></li>
+                <li><a class="dropdown-item" href="/Account/Profile"><i class="bi bi-person me-2"></i>Profile and password</a></li>
+                <li><a class="dropdown-item" href="/Account/Mfa"><i class="bi bi-shield-lock me-2"></i>Two-step sign-in</a></li>
+                <li><a class="dropdown-item" href="#" id="navMinToggle"><i class="bi bi-layout-sidebar me-2"></i>Collapse sidebar</a></li>
+                <li><hr class="dropdown-divider" /></li>
+                <li><form method="post" action="/Account/Logout">@Html.AntiForgeryToken()<button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Sign out</button></form></li>
+            </ul>
         </div>
     </aside>
     <div class="erp-main">
@@ -61,32 +77,20 @@
                 <input id="erpSearch" name="q" type="search" placeholder="Search people, projects, tasks, documents" aria-label="Search" value="@Context.Request.Query["q"]" />
                 <kbd>Ctrl K</kbd>
             </form>
+            <a class="erp-chip-btn d-none d-xl-inline-flex" href="/Timesheets" title="This week's timesheet"><i class="bi bi-calendar3"></i>@weekLabel</a>
             <div class="erp-top-actions ms-auto">
+                <a class="btn-icon d-none d-md-inline-grid" href="/Inbox" title="Inbox"><i class="bi bi-chat-square-text"></i></a>
+                @await Component.InvokeAsync("Notifications")
                 <div class="dropdown">
-                    <button class="btn btn-brand btn-sm" data-bs-toggle="dropdown"><i class="bi bi-plus-lg"></i><span class="d-none d-sm-inline ms-1">New</span></button>
+                    <button class="btn btn-brand" data-bs-toggle="dropdown"><i class="bi bi-plus-lg"></i><span class="d-none d-sm-inline ms-1">Add new</span></button>
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" href="/Timesheets"><i class="bi bi-stopwatch me-2"></i>Log time</a></li>
                         <li><a class="dropdown-item" href="/WorkItems/Create"><i class="bi bi-check2-square me-2"></i>Task</a></li>
+                        <li><a class="dropdown-item" href="/Inbox?new=1"><i class="bi bi-chat-square-text me-2"></i>Message or meeting</a></li>
                         <li><a class="dropdown-item" href="/Leave/Apply"><i class="bi bi-calendar-plus me-2"></i>Leave request</a></li>
                         <li><a class="dropdown-item" href="/m/ExpenseClaim/Create"><i class="bi bi-wallet2 me-2"></i>Expense claim</a></li>
                         @if (CurrentUser.Has("Recruitment.Create")) { <li><a class="dropdown-item" href="/OfferLetters/Create"><i class="bi bi-file-earmark-text me-2"></i>Offer letter</a></li> }
                         @if (CurrentUser.Has("Finance.Create")) { <li><a class="dropdown-item" href="/m/Invoice/Create"><i class="bi bi-receipt me-2"></i>Invoice</a></li> }
-                    </ul>
-                </div>
-                @await Component.InvokeAsync("Notifications")
-                <div class="dropdown">
-                    <button class="btn erp-user dropdown-toggle" data-bs-toggle="dropdown">
-                        <span class="erp-avatar">@initials</span>
-                        <span class="who d-none d-md-block"><b>@displayName</b><small>@role</small></span>
-                        <i class="bi bi-chevron-down small text-muted d-none d-md-inline"></i>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li class="px-3 py-2 small text-muted">Signed in as<br /><b class="text-body">@CurrentUser.UserName</b></li>
-                        <li><hr class="dropdown-divider" /></li>
-                        <li><a class="dropdown-item" href="/Account/Profile"><i class="bi bi-person me-2"></i>Profile and password</a></li>
-                        <li><a class="dropdown-item" href="/Account/Mfa"><i class="bi bi-shield-lock me-2"></i>Two-step sign-in</a></li>
-                        <li><hr class="dropdown-divider" /></li>
-                        <li><form method="post" action="/Account/Logout">@Html.AntiForgeryToken()<button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Sign out</button></form></li>
                     </ul>
                 </div>
             </div>

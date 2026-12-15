@@ -2,77 +2,125 @@
 @{
     ViewData["Title"] = "Dashboard";
     var c = Model.Company;
-    string Money(decimal v) => (c?.BaseCurrency == "USD" ? "$" : "₹") + v.ToString("N0", new System.Globalization.CultureInfo("en-IN"));
+    var inr = new System.Globalization.CultureInfo("en-IN");
+    string Money(decimal v) => (c?.BaseCurrency == "USD" ? "$" : "₹") + v.ToString("N0", inr);
+    // Trend chip from two real figures; nothing is shown when there is no earlier figure to compare with.
+    IHtmlContent Trend(decimal now, decimal before, bool upIsGood = true)
+    {
+        if (before == 0) return HtmlString.Empty;
+        var pct = Math.Round((now - before) / Math.Abs(before) * 100, 1);
+        var cls = pct == 0 ? "flat" : (pct > 0) == upIsGood ? "up" : "down";
+        return new HtmlString($"<span class=\"trend {cls}\"><i class=\"bi bi-arrow-{(pct >= 0 ? "up" : "down")}-short\"></i>{Math.Abs(pct).ToString("0.#")}%</span>");
+    }
+    var thisMonth = c?.Months.LastOrDefault(); var lastMonth = c is { Months.Count: > 1 } ? c.Months[^2] : null;
+    var today = Model.Today;
+    var weekTarget = Model.Me?.EmploymentType == AbhiRam.ERP.Domain.HR.EmploymentType.Intern ? 22.5m : 40m;
+    var weekPct = (int)Math.Min(100, Model.MyHoursThisWeek / weekTarget * 100);
+    var overdueText = Model.MyOverdueCount > 0 ? $"<b>{Model.MyOverdueCount} overdue</b> · " : "";
 }
 <div class="welcome">
     <div>
-        <h1>@Model.Greeting, @(Model.Me?.FirstName ?? CurrentUser.UserName)</h1>
-        <p>@Model.Today.ToString("dddd, d MMMM yyyy") · here is what needs you today.</p>
+        <h1>@Model.Greeting, @(Model.Me?.FirstName ?? CurrentUser.UserName)!</h1>
+        <p>@today.ToString("dddd, MMMM d") · @Html.Raw(overdueText)<b>@Model.MyOpenCount open task@(Model.MyOpenCount == 1 ? "" : "s")</b> · <b>@Model.InboxCount</b> waiting for your approval</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-outline-secondary btn-sm" href="/WorkItems/My"><i class="bi bi-check2-square me-1"></i>My tasks</a>
-        <a class="btn btn-brand btn-sm" href="/Timesheets"><i class="bi bi-stopwatch me-1"></i>Log time</a>
+        <a class="btn btn-outline-secondary" href="/Leave/Apply"><i class="bi bi-umbrella me-1"></i>Request leave</a>
+        <a class="btn btn-brand" href="/Timesheets"><i class="bi bi-stopwatch me-1"></i>Log time</a>
     </div>
 </div>
 
-<div class="myday">
-    @if (Model.Me is not null)
-    {
-        <div class="card">
-            <div class="ico ico-blue"><i class="bi bi-fingerprint"></i></div>
-            <div class="flex-grow-1">
-                <div class="t">Attendance today</div>
-                @if (Model.Attendance?.CheckInUtc is { } inUtc)
+<div class="tiles mb-3">
+            <a class="tile" href="/Timesheets"><span class="ic"><i class="bi bi-clock"></i></span><div><div class="lbl">Hours this week</div><div class="val">@Model.MyHoursThisWeek.ToString("0.#")h @Trend(Model.MyHoursThisWeek, Model.MyHoursLastWeek)</div><div class="sub">vs @Model.MyHoursLastWeek.ToString("0.#")h last week</div></div></a>
+            <a class="tile" href="/WorkItems/My"><span class="ic"><i class="bi bi-list-check"></i></span><div><div class="lbl">Open tasks</div><div class="val">@Model.MyOpenCount @if (Model.MyOverdueCount > 0) { <span class="trend down">@Model.MyOverdueCount late</span> }</div><div class="sub">assigned to you</div></div></a>
+            <a class="tile" href="/WorkItems/My?view=done"><span class="ic"><i class="bi bi-patch-check"></i></span><div><div class="lbl">Completed this month</div><div class="val">@Model.MyDoneThisMonth @Trend(Model.MyDoneThisMonth, Model.MyDoneLastMonth)</div><div class="sub">@Model.MyDoneLastMonth last month</div></div></a>
+            <a class="tile" href="/Workflow"><span class="ic"><i class="bi bi-inbox"></i></span><div><div class="lbl">Waiting for you</div><div class="val">@Model.InboxCount</div><div class="sub">approvals and reviews</div></div></a>
+        </div>
+
+<div class="row g-3 mb-3">
+    <div class="col-xl-8">
+        <div class="card h-100">
+            <div class="card-header justify-content-between flex-wrap">
+                <div>@(c is not null ? "Revenue and spending" : "Hours logged this week")<div class="small text-muted fw-normal mt-1">@(c is not null ? "Last 6 months, from posted entries" : Model.MyDays.First().Day.ToString("MMM dd") + " – " + Model.MyDays.Last().Day.ToString("MMM dd, yyyy"))</div></div>
+                @if (c is not null)
                 {
-                    <div class="v">In at @Time.Local(inUtc).ToString("h:mm tt")</div>
-                    @if (Model.Attendance.CheckOutUtc is null)
-                    {
-                        <form method="post" action="/Attendance/CheckOut" class="mt-2">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-secondary"><i class="bi bi-box-arrow-right me-1"></i>Check out</button></form>
-                    }
-                    else { <div class="h">Worked @Model.Attendance.WorkedHours.ToString("0.##") h</div> }
-                }
-                else
-                {
-                    <div class="v">Not checked in</div>
-                    <form method="post" action="/Attendance/CheckIn" class="d-flex gap-2 mt-2">@Html.AntiForgeryToken()
-                        <button name="status" value="Present" class="btn btn-sm btn-brand">Office</button>
-                        <button name="status" value="WorkFromHome" class="btn btn-sm btn-outline-secondary">From home</button>
-                    </form>
+                    <div class="seg" id="segMonths"><button class="on" data-k="both">Both</button><button data-k="rev">Revenue</button><button data-k="exp">Spending</button></div>
                 }
             </div>
+            <div class="card-body pt-2"><canvas id="chartMain" height="118"></canvas>
+                <div class="d-flex justify-content-between align-items-center small text-muted mt-2">
+                    @if (c is not null)
+                    {
+                        <span>@(c.HasLedger ? "Revenue is from posted invoices; spending includes stipends, salaries and bills." : "No postings yet. Figures appear once stipends, bills or invoices are posted.")</span>
+                        <span>This month <b class="text-body fs-6 ms-1">@Money(thisMonth?.Expense ?? 0)</b> spent @Trend(thisMonth?.Expense ?? 0, lastMonth?.Expense ?? 0, upIsGood: false)</span>
+                    }
+                    else
+                    {
+                        <span><span class="dot me-1" style="background:var(--brand)"></span>Hours logged</span><span>Total <b class="text-body fs-6 ms-1">@Model.MyHoursThisWeek.ToString("0.#")h</b></span>
+                    }
+                </div>
+            </div>
         </div>
-    }
-    <a class="card text-decoration-none" href="/WorkItems/My">
-        <div class="ico ico-orange"><i class="bi bi-check2-square"></i></div>
-        <div><div class="t">Open tasks</div><div class="v">@Model.MyTasks.Count</div><div class="h">assigned to you</div></div>
-    </a>
-    <a class="card text-decoration-none" href="/Timesheets">
-        <div class="ico ico-green"><i class="bi bi-stopwatch"></i></div>
-        <div><div class="t">Hours this week</div><div class="v">@Model.MyHoursThisWeek.ToString("0.##") h</div><div class="h"><span class="pill @UiHelpers.PillClass(Model.MyWeekStatus)">@Model.MyWeekStatus</span></div></div>
-    </a>
-    <a class="card text-decoration-none" href="/Workflow">
-        <div class="ico ico-purple"><i class="bi bi-inbox"></i></div>
-        <div><div class="t">Waiting for you</div><div class="v">@Model.InboxCount</div><div class="h">approvals and reviews</div></div>
-    </a>
+    </div>
+
+    <div class="col-xl-4 d-flex flex-column gap-3">
+        <div class="feature">
+            <div class="eyebrow"><span class="live"></span>My timesheet · @Model.MyWeekStatus</div>
+            <div class="big">@Model.MyHoursThisWeek.ToString("0.#") <span class="fs-5 fw-semibold">/ @weekTarget.ToString("0.#") h</span></div>
+            <div class="muted-w">Week of @Model.MyDays.First().Day.ToString("MMM dd")</div>
+            <div class="bar"><span style="width:@weekPct%"></span></div>
+            <div class="d-flex gap-2 mt-3">
+                @if (Model.Me is not null && Model.Attendance?.CheckInUtc is null)
+                {
+                    <form method="post" action="/Attendance/CheckIn">@Html.AntiForgeryToken()<button name="status" value="Present" class="btn btn-white btn-sm"><i class="bi bi-box-arrow-in-right me-1"></i>Check in</button></form>
+                }
+                else if (Model.Attendance is { CheckInUtc: { } inUtc, CheckOutUtc: null })
+                {
+                    <form method="post" action="/Attendance/CheckOut">@Html.AntiForgeryToken()<button class="btn btn-white btn-sm"><i class="bi bi-stop-circle me-1"></i>Check out · in at @Time.Local(inUtc).ToString("h:mm tt")</button></form>
+                }
+                <a class="btn btn-ghost-white btn-sm" href="/Timesheets"><i class="bi bi-arrow-repeat me-1"></i>Open timesheet</a>
+            </div>
+        </div>
+
+        <div class="card flex-grow-1">
+            <div class="card-header justify-content-between"><span>Your to-do list</span><a class="small" href="/WorkItems/My">@Model.MyOpenCount open</a></div>
+            <div class="card-body pt-1">
+                <ul class="todo">
+                @foreach (var t in Model.MyTasks.Take(5))
+                {
+                    var late = t.DueDate is { } d0 && d0 < today;
+                    <li><span class="sq @(late ? "orange" : t.DueDate == today ? "blue" : "")"><i class="bi bi-@(t.Type == AbhiRam.ERP.Domain.Projects.WorkItemType.Bug ? "bug" : "check2-square")"></i></span>
+                        <div class="overflow-hidden"><a class="text-truncate" href="/WorkItems/Details/@t.Id">@t.Title</a>
+                        <small class="@(late ? "late" : "")">@(late ? "Overdue · " : "")@t.Project?.Name@(t.DueDate is { } d ? " · " + d.ToString("MMM d") : "")</small></div></li>
+                }
+                @if (Model.MyTasks.Count == 0) { <li class="text-muted small">No open tasks. Enjoy the quiet.</li> }
+                </ul>
+                <a class="btn btn-outline-secondary btn-sm mt-2" href="/WorkItems/Create"><i class="bi bi-plus-lg me-1"></i>Add a task</a>
+            </div>
+        </div>
+    </div>
 </div>
 
 @if (c is not null)
 {
     <div class="section-title"><span>Company at a glance</span><a class="small fw-normal" href="/Reports">All reports</a></div>
-    <div class="card mb-4 overflow-hidden"><div class="stats">
-        <div class="stat"><div class="label"><i class="bi bi-safe"></i>Cash in bank</div><div class="value">@Money(c.CashBase)</div><div class="hint">@c.Banks.Count account(s) · @c.BaseCurrency</div></div>
-        <div class="stat"><div class="label"><i class="bi bi-graph-up-arrow"></i>Revenue this month</div><div class="value">@Money(c.RevenueThisMonth)</div><div class="hint">from posted invoices</div></div>
-        <div class="stat"><div class="label"><i class="bi bi-graph-down-arrow"></i>Expenses this month</div><div class="value">@Money(c.ExpenseThisMonth)</div><div class="hint">stipends, salaries, bills</div></div>
-        <div class="stat"><div class="label"><i class="bi bi-cash-coin"></i>Last payroll</div><div class="value">@Money(c.LastPayrollTotal)</div><div class="hint">@(c.LastPayrollMonth?.ToString("MMMM yyyy") ?? "No run yet")</div></div>
-        <div class="stat"><div class="label"><i class="bi bi-people"></i>People</div><div class="value">@c.Employees</div><div class="hint">including @c.Interns intern(s)</div></div>
-        <div class="stat"><div class="label"><i class="bi bi-kanban"></i>Active projects</div><div class="value">@c.ActiveProjects</div><div class="hint">@c.CompletedProjects completed</div></div>
-        <div class="stat"><div class="label"><i class="bi bi-receipt"></i>Receivables</div><div class="value">@Money(c.Receivables)</div><div class="hint">payables @Money(c.Payables)</div></div>
-        <div class="stat"><div class="label"><i class="bi bi-funnel"></i>Sales pipeline</div><div class="value">@Money(c.PipelineValue)</div><div class="hint">@c.OpenLeads open lead(s)</div></div>
-    </div></div>
-    <div class="row g-3 mb-4">
-        <div class="col-lg-8"><div class="card h-100"><div class="card-header">Revenue and expenses, last 6 months</div><div class="card-body"><canvas id="chartMonths" height="90"></canvas>
-            @if (!c.HasLedger) { <div class="text-muted small mt-2">No postings yet. Figures appear once stipends, bills or invoices are posted.</div> }</div></div></div>
-        <div class="col-lg-4"><div class="card h-100"><div class="card-header">Attention needed</div><div class="card-body">
+    <div class="tiles mb-3">
+        <a class="tile" href="/Reports/Banks"><span class="ic"><i class="bi bi-wallet2"></i></span><div><div class="lbl">Cash in bank</div><div class="val">@Money(c.CashBase)</div><div class="sub">@c.Banks.Count account(s) · @c.BaseCurrency</div></div></a>
+        <a class="tile" href="/Finance/ProfitAndLoss"><span class="ic"><i class="bi bi-graph-up-arrow"></i></span><div><div class="lbl">Revenue this month</div><div class="val">@Money(c.RevenueThisMonth) @Trend(thisMonth?.Revenue ?? 0, lastMonth?.Revenue ?? 0)</div><div class="sub">from posted invoices</div></div></a>
+        <a class="tile" href="/Payroll"><span class="ic"><i class="bi bi-cash-coin"></i></span><div><div class="lbl">Last payroll</div><div class="val">@Money(c.LastPayrollTotal)</div><div class="sub">@(c.LastPayrollMonth?.ToString("MMMM yyyy") ?? "No run yet")</div></div></a>
+        <a class="tile" href="/m/Employee"><span class="ic"><i class="bi bi-people"></i></span><div><div class="lbl">People</div><div class="val">@c.Employees</div><div class="sub">including @c.Interns intern(s)</div></div></a>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-xl-8"><div class="card h-100"><div class="card-header justify-content-between"><span>Project health</span><a href="/Reports/Projects" class="small">Details</a></div>
+            <div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Project</th><th class="num">Open</th><th class="num">Overdue</th><th class="num">Done</th><th class="num">Hours</th><th>Health</th></tr></thead><tbody>
+            @foreach (var p in c.Projects)
+            {
+                <tr><td><a href="/Projects/Details/@p.Project.Id">@p.Project.Name</a><div class="small text-muted">@p.Project.Code</div></td><td class="num">@p.Open</td><td class="num @(p.Overdue > 0 ? "text-danger fw-semibold" : "")">@p.Overdue</td><td class="num">@p.Done</td>
+                    <td class="num" style="min-width:150px">@p.ActualHours.ToString("0.#") / @p.EstHours.ToString("0.#")<div class="progress mt-1"><div class="progress-bar" style="width:@(p.EstHours == 0 ? 0 : Math.Min(100, (int)(p.ActualHours / p.EstHours * 100)))%"></div></div></td>
+                    <td><span class="pill @(p.Health == "Green" ? "pill-green" : p.Health == "Amber" ? "pill-orange" : "pill-red")">@p.Health</span></td></tr>
+            }
+            @if (c.Projects.Count == 0) { <tr><td colspan="6" class="text-muted">No active projects.</td></tr> }
+            </tbody></table></div></div></div>
+        <div class="col-xl-4"><div class="card h-100"><div class="card-header">Attention needed</div><div class="card-body pt-2">
             @if (c.Alerts.Count == 0) { <div class="text-muted"><i class="bi bi-check-circle text-success me-1"></i>Nothing needs attention right now.</div> }
             @foreach (var a in c.Alerts)
             {
@@ -80,59 +128,50 @@
             }
         </div></div></div>
     </div>
-    <div class="row g-3 mb-4">
-        <div class="col-lg-8"><div class="card h-100"><div class="card-header d-flex justify-content-between"><span>Project health</span><a href="/Reports/Projects" class="small">Details</a></div>
-            <div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Project</th><th class="num">Open</th><th class="num">Overdue</th><th class="num">Done</th><th class="num">Hours (actual / est.)</th><th>Health</th></tr></thead><tbody>
-            @foreach (var p in c.Projects)
-            {
-                <tr><td><a href="/Projects/Details/@p.Project.Id">@p.Project.Code · @p.Project.Name</a></td><td class="num">@p.Open</td><td class="num">@p.Overdue</td><td class="num">@p.Done</td><td class="num">@p.ActualHours.ToString("0.#") / @p.EstHours.ToString("0.#")</td><td><span class="dot dot-@p.Health me-1"></span>@p.Health</td></tr>
-            }
-            @if (c.Projects.Count == 0) { <tr><td colspan="6" class="text-muted">No active projects.</td></tr> }
-            </tbody></table></div></div></div>
-        <div class="col-lg-4"><div class="card h-100"><div class="card-header">Pipeline by stage</div><div class="card-body"><canvas id="chartPipeline" height="220"></canvas>
-            @if (c.PipelineByStage.Count == 0) { <div class="text-muted small">No leads yet. Add them under CRM.</div> }</div></div></div>
-    </div>
 }
 
-<div class="row g-3">
-    <div class="col-lg-7"><div class="card h-100"><div class="card-header d-flex justify-content-between"><span>My open tasks</span><a href="/WorkItems/My" class="small">All my tasks</a></div>
-        <div class="list-group list-group-flush list-tight">
-        @foreach (var t in Model.MyTasks)
-        {
-            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="/WorkItems/Details/@t.Id">
-                <span><span class="text-muted small me-2">@t.Key</span>@t.Title<br /><small class="text-muted">@t.Project?.Name @(t.DueDate is { } d ? "· due " + d.ToString("dd MMM") : "")</small></span>
-                <span class="pill @UiHelpers.PillClass(t.Status)">@EntityMeta.Format(t.Status)</span>
-            </a>
-        }
-        @if (Model.MyTasks.Count == 0) { <div class="list-group-item text-muted">No open tasks assigned to you.</div> }
-        </div></div></div>
-    <div class="col-lg-5"><div class="card h-100"><div class="card-header d-flex justify-content-between"><span>Waiting for my approval</span><a href="/Workflow" class="small">Inbox</a></div>
-        <div class="list-group list-group-flush list-tight">
-        @foreach (var p in Model.Inbox.Take(8))
-        {
-            <a class="list-group-item list-group-item-action" href="@p.Url"><span class="pill pill-blue me-2">@p.Kind</span>@p.Title<br /><small class="text-muted">@p.Detail</small></a>
-        }
-        @if (Model.Inbox.Count == 0) { <div class="list-group-item text-muted">Nothing waiting for you.</div> }
-        </div></div></div>
+<div class="card">
+    <div class="card-header justify-content-between"><span>Waiting for my approval</span><a href="/Workflow" class="small">Open inbox</a></div>
+    <div class="list-group list-group-flush list-tight">
+    @foreach (var p in Model.Inbox.Take(6))
+    {
+        <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="@p.Url"><span class="pill pill-blue">@p.Kind</span><span class="fw-semibold text-body flex-grow-1">@p.Title</span><small class="text-muted">@p.Detail</small></a>
+    }
+    @if (Model.Inbox.Count == 0) { <div class="list-group-item text-muted">Nothing waiting for you.</div> }
+    </div>
 </div>
 
 @section Scripts {
-@if (c is not null)
-{
 <script>
 (function () {
-    const months = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Months.Select(m => m.Month.ToString("MMM yy"))));
+    const el = document.getElementById('chartMain'); if (!el) return;
+    const ctx = el.getContext('2d');
+    const grad = (c1) => { const g = ctx.createLinearGradient(0, 0, 0, 300); g.addColorStop(0, c1); g.addColorStop(1, 'rgba(0,123,255,0)'); return g; };
+@if (c is not null)
+{
+    <text>
+    const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Months.Select(m => m.Month.ToString("MMM yy"))));
     const rev = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Months.Select(m => m.Revenue)));
     const exp = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Months.Select(m => m.Expense)));
-    new Chart(document.getElementById('chartMonths'), { type: 'bar', data: { labels: months, datasets: [
-        { label: 'Revenue', data: rev, backgroundColor: '#007BFF', borderRadius: 4, maxBarThickness: 28 },
-        { label: 'Expenses', data: exp, backgroundColor: '#FF6F00', borderRadius: 4, maxBarThickness: 28 }] },
-        options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, grid: { color: '#eef0f4' } }, x: { grid: { display: false } } } } });
-    const stages = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.PipelineByStage.Keys));
-    const counts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.PipelineByStage.Values));
-    if (stages.length) new Chart(document.getElementById('chartPipeline'), { type: 'doughnut', data: { labels: stages, datasets: [{ data: counts,
-        backgroundColor: ['#007BFF','#3d9bff','#80bdff','#FF6F00','#ff9a4d','#4A4A4A','#9aa0a6','#157a51','#b02a37'] }] }, options: { plugins: { legend: { position: 'bottom' } }, cutout: '62%' } });
+    const chart = new Chart(el, { type: 'line', data: { labels, datasets: [
+        { label: 'Revenue', data: rev, borderColor: '#007BFF', backgroundColor: grad('rgba(0,123,255,.18)'), fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5 },
+        { label: 'Spending', data: exp, borderColor: '#FF6F00', backgroundColor: 'transparent', tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5 }] },
+        options: { interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, suggestedMax: 10000, border: { display: false }, ticks: { callback: v => '₹' + Number(v).toLocaleString('en-IN') } }, x: { grid: { display: false }, border: { display: false } } } } });
+    document.querySelectorAll('#segMonths button').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#segMonths button').forEach(x => x.classList.toggle('on', x === b));
+        chart.data.datasets[0].hidden = b.dataset.k === 'exp'; chart.data.datasets[1].hidden = b.dataset.k === 'rev'; chart.update();
+    }));
+    </text>
+}
+else
+{
+    <text>
+    const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MyDays.Select(d => d.Day.ToString("ddd"))));
+    const hours = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MyDays.Select(d => d.Hours)));
+    new Chart(el, { type: 'bar', data: { labels, datasets: [{ label: 'Hours', data: hours, backgroundColor: '#0b2d63', hoverBackgroundColor: '#007BFF', borderRadius: 8, maxBarThickness: 34 }] },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, suggestedMax: 6, border: { display: false } }, x: { grid: { display: false }, border: { display: false } } } } });
+    </text>
+}
 })();
 </script>
-}
 }

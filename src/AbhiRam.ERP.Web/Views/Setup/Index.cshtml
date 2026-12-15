@@ -1,30 +1,64 @@
 @model SetupVm
-@{ Layout = "_Bare"; ViewData["Title"] = "Set up AbhiNiyam"; }
-<h2 class="mb-1">Welcome. Let's set up your company.</h2>
-<p class="text-muted mb-4">This runs once. You become the first founder account; you'll add your co-founder, interns and everything else from inside.</p>
-<form method="post" style="max-width:640px">
-    @Html.AntiForgeryToken()
-    <div asp-validation-summary="All" class="text-danger mb-2"></div>
-    <h6 class="text-uppercase text-muted small mt-2">Company</h6>
-    <div class="row g-3">
-        <div class="col-md-8"><label class="form-label" asp-for="LegalName"></label><input class="form-control" asp-for="LegalName" /></div>
-        <div class="col-md-4"><label class="form-label" asp-for="ShortName"></label><input class="form-control" asp-for="ShortName" /></div>
-        <div class="col-md-4"><label class="form-label" asp-for="Cin"></label><input class="form-control" asp-for="Cin" /></div>
-        <div class="col-md-4"><label class="form-label" asp-for="Pan"></label><input class="form-control" asp-for="Pan" /></div>
-        <div class="col-md-4"><label class="form-label" asp-for="Gstin"></label><input class="form-control" asp-for="Gstin" /></div>
-        <div class="col-md-12"><label class="form-label" asp-for="Address"></label><input class="form-control" asp-for="Address" /></div>
-        <div class="col-md-6"><label class="form-label" asp-for="City"></label><input class="form-control" asp-for="City" /></div>
-        <div class="col-md-6"><label class="form-label" asp-for="State"></label><input class="form-control" asp-for="State" /></div>
-        <div class="col-md-6"><label class="form-label" asp-for="Website"></label><input class="form-control" asp-for="Website" /></div>
-        <div class="col-md-6"><label class="form-label" asp-for="Tagline"></label><input class="form-control" asp-for="Tagline" /></div>
-    </div>
-    <h6 class="text-uppercase text-muted small mt-4">Your founder account</h6>
-    <div class="row g-3">
-        <div class="col-md-6"><label class="form-label" asp-for="FounderName"></label><input class="form-control" asp-for="FounderName" /></div>
-        <div class="col-md-6"><label class="form-label" asp-for="Email"></label><input class="form-control" asp-for="Email" autocomplete="username" /></div>
-        <div class="col-md-6"><label class="form-label" asp-for="Password"></label><input class="form-control" asp-for="Password" autocomplete="new-password" /></div>
-        <div class="col-md-6"><label class="form-label" asp-for="Confirm"></label><input class="form-control" asp-for="Confirm" autocomplete="new-password" /></div>
-        <div class="form-text">At least 10 characters with an upper-case letter, a digit and a symbol.</div>
-    </div>
-    <button class="btn btn-brand btn-lg mt-4">Create company and sign in</button>
-</form>
+@{ Layout = "_Plain"; ViewData["Title"] = "Set up AbhiNiyam"; }
+<div class="stepper" data-stepper>
+    <aside class="stepper-rail">
+        <div class="head"><span class="erp-logo">AR</span><div><b>Company setup</b><small>Runs once, about 2 minutes</small></div></div>
+        <ol class="steps">
+            <li><span class="n">01</span><div><b>Company</b><small>Legal name and brand</small></div></li>
+            <li><span class="n">02</span><div><b>Registration</b><small>CIN, PAN, GSTIN, address</small></div></li>
+            <li><span class="n">03</span><div><b>Your account</b><small>First founder login</small></div></li>
+        </ol>
+        <div class="foot"><i class="bi bi-shield-check me-1"></i>Your information stays in your own database.</div>
+    </aside>
+    <form class="stepper-main no-spinner" method="post">
+        @Html.AntiForgeryToken()
+        <div class="top"><span class="eyebrow-s">New company</span><span class="counter" data-step-counter>01 / 03</span></div>
+        <div asp-validation-summary="All" class="text-danger mb-2"></div>
+
+        <div class="step-pane">
+            <div class="eyebrow-s">Let's get started</div>
+            <h2>Welcome. Let's set up your company.</h2>
+            <p class="lead-s">You become the first founder account. Co-founder, interns and everything else are added from inside.</p>
+            <div class="row g-3">
+                <div class="col-md-8"><label class="form-label" asp-for="LegalName"></label><input class="form-control" asp-for="LegalName" /></div>
+                <div class="col-md-4"><label class="form-label" asp-for="ShortName"></label><input class="form-control" asp-for="ShortName" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="Website"></label><input class="form-control" asp-for="Website" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="Tagline"></label><input class="form-control" asp-for="Tagline" /></div>
+            </div>
+            <div class="hint-box"><i class="bi bi-lightbulb"></i>You can change these details later under Organization.</div>
+        </div>
+
+        <div class="step-pane">
+            <div class="eyebrow-s">Registration</div>
+            <h2>Where is the company registered?</h2>
+            <p class="lead-s">Used on offer letters, invoices and payslips. Leave a field empty if you don't have it yet.</p>
+            <div class="row g-3">
+                <div class="col-md-4"><label class="form-label" asp-for="Cin"></label><input class="form-control" asp-for="Cin" /></div>
+                <div class="col-md-4"><label class="form-label" asp-for="Pan"></label><input class="form-control" asp-for="Pan" /></div>
+                <div class="col-md-4"><label class="form-label" asp-for="Gstin"></label><input class="form-control" asp-for="Gstin" /></div>
+                <div class="col-md-12"><label class="form-label" asp-for="Address"></label><input class="form-control" asp-for="Address" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="City"></label><input class="form-control" asp-for="City" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="State"></label><input class="form-control" asp-for="State" /></div>
+            </div>
+        </div>
+
+        <div class="step-pane">
+            <div class="eyebrow-s">Your founder account</div>
+            <h2>Create your sign-in.</h2>
+            <p class="lead-s">This account can add people, approve payments and change settings.</p>
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" asp-for="FounderName"></label><input class="form-control" asp-for="FounderName" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="Email"></label><input class="form-control" asp-for="Email" autocomplete="username" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="Password"></label><input class="form-control" asp-for="Password" autocomplete="new-password" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="Confirm"></label><input class="form-control" asp-for="Confirm" autocomplete="new-password" /></div>
+            </div>
+            <div class="hint-box"><i class="bi bi-key"></i>At least 10 characters with an upper-case letter, a digit and a symbol.</div>
+        </div>
+
+        <div class="stepper-nav">
+            <button type="button" class="btn btn-outline-secondary" data-step-back><i class="bi bi-arrow-left me-1"></i>Back</button>
+            <button type="button" class="btn btn-brand px-4" data-step-next>Continue<i class="bi bi-arrow-right ms-1"></i></button>
+            <button class="btn btn-brand px-4 d-none" data-step-submit>Create company and sign in<i class="bi bi-check2 ms-1"></i></button>
+        </div>
+    </form>
+</div>
