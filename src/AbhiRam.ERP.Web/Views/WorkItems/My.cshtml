@@ -16,9 +16,9 @@
     @foreach (var w in Model.Items)
     {
         <tr>
-            <td class="text-muted small">@w.Key</td><td><a href="/WorkItems/Details/@w.Id" class="fw-semibold">@w.Title</a></td><td>@w.Project?.Name</td>
-            <td data-order="@(w.StartDate?.ToString("yyyyMMdd"))">@w.StartDate?.ToString("dd MMM")</td>
-            <td data-order="@(w.DueDate?.ToString("yyyyMMdd"))" class="@(w.IsOpen && w.DueDate < today ? "text-danger fw-semibold" : "")">@w.DueDate?.ToString("dd MMM")</td>
+            <td class="text-muted small text-nowrap">@w.Key</td><td><a href="/WorkItems/Details/@w.Id" class="fw-semibold">@w.Title</a></td><td>@w.Project?.Name</td>
+            <td class="text-nowrap" data-order="@(w.StartDate?.ToString("yyyyMMdd"))">@w.StartDate?.ToString("dd MMM")</td>
+            <td data-order="@(w.DueDate?.ToString("yyyyMMdd"))" class="text-nowrap @(w.IsOpen && w.DueDate < today ? "text-danger fw-semibold" : "")">@w.DueDate?.ToString("dd MMM")</td>
             <td><span class="pill @UiHelpers.PillClass(w.Priority)">@w.Priority</span></td>
             <td><span class="pill @UiHelpers.PillClass(w.Status)">@EntityMeta.Format(w.Status)</span></td>
             <td class="num">@w.ActualHours.ToString("0.##") / @w.EstimatedHours.ToString("0.##")</td>
