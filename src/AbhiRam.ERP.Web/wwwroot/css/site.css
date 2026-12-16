@@ -1,4 +1,4 @@
-/* AbhiNiyam design system: soft workspace (rounded floating panels on a tinted canvas).
+/* Setu design system: soft workspace (rounded floating panels on a tinted canvas).
    Brand: blue #2F73E0 (primary actions, selection), orange #FF8333 (single accent: alerts, highlights), charcoal #5B6577. */
 :root {
   --brand: #2F73E0; --brand-600: #2563C9; --brand-700: #1D4FA3; --brand-50: #F0F4FD; --brand-100: #DCE7FB;

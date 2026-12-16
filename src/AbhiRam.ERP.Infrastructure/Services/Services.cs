@@ -36,7 +36,7 @@ public sealed class Notifier(ErpDbContext db, IClock clock, ICurrentUser user, I
         if (u is null || !u.IsActive) return;
         db.Set<Notification>().Add(new Notification { CompanyId = u.CompanyId ?? user.CompanyId ?? 0, UserId = userId, Title = title, Url = url, CreatedAtUtc = clock.UtcNow });
         await db.SaveChangesAsync(ct);
-        if (!string.IsNullOrEmpty(u.Email)) await email.QueueAsync(u.Email, title, $"<p>{WebUtility.HtmlEncode(title)}</p>" + (url is null ? "" : $"<p>Open AbhiNiyam: {WebUtility.HtmlEncode(url)}</p>"), ct);
+        if (!string.IsNullOrEmpty(u.Email)) await email.QueueAsync(u.Email, title, $"<p>{WebUtility.HtmlEncode(title)}</p>" + (url is null ? "" : $"<p>Open Setu: {WebUtility.HtmlEncode(url)}</p>"), ct);
     }
 }
 

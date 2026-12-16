@@ -1,4 +1,4 @@
-// Minimal Azure footprint for AbhiNiyam: App Service (Linux, .NET 10), Azure SQL, Blob storage for documents,
+// Minimal Azure footprint for Setu: App Service (Linux, .NET 10), Azure SQL, Blob storage for documents,
 // Key Vault for secrets, Application Insights for monitoring. Deploy with:
 //   az deployment group create -g <resource-group> -f infra/main.bicep -p sqlAdminLogin=<name> sqlAdminPassword=<secret>
 param location string = resourceGroup().location

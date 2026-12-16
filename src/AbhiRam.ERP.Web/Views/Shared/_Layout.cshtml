@@ -1,7 +1,7 @@
 @{
     var nav = Nav.Build(CurrentUser);
     var path = Context.Request.Path.Value ?? "/";
-    var title = ViewData["Title"] as string ?? "AbhiNiyam";
+    var title = ViewData["Title"] as string ?? "Setu";
     var displayName = User.FindFirst("full_name")?.Value is { Length: > 0 } fn ? fn : CurrentUser.UserName.Split('@')[0];
     var initials = string.Concat(displayName.Split(new[] { ' ', '.', '_' }, StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
     if (initials.Length == 0) initials = "?";
@@ -15,7 +15,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@title · AbhiNiyam ERP</title>
+    <title>@title · Setu</title>
     <link rel="stylesheet" href="~/lib/inter/inter.css" />
     <link rel="stylesheet" href="~/lib/outfit/outfit.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -29,7 +29,7 @@
     <aside class="erp-sidebar" id="sidebar">
         <a class="erp-brand" href="/" title="AbhiRam Software Solutions">
             <span class="erp-logo">ar</span>
-            <span class="brand-words"><img class="wordmark" src="~/img/abhiram-wordmark.png" alt="abhiram" /><span class="brand-sub">AbhiNiyam ERP</span></span>
+            <span class="brand-words"><img class="wordmark" src="~/img/abhiram-wordmark.png" alt="abhiram" /><span class="brand-sub">Setu</span></span>
         </a>
         <nav class="erp-nav">
             <a class="erp-nav-link @(path == "/" ? "active" : "")" href="/" title="Dashboard"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>

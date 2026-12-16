@@ -101,7 +101,7 @@ public class InboxController(IAppDbContext db, IClock clock, INotifier notifier)
 
     /// <summary>A Jitsi Meet room needs no account; the random name keeps it unguessable.</summary>
     internal static string NewVideoLink() =>
-        "https://meet.jit.si/AbhiNiyam-" + Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8)).ToLowerInvariant();
+        "https://meet.jit.si/Setu-" + Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8)).ToLowerInvariant();
 
     public static string Initials(string name)
     {

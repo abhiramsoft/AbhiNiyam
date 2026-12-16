@@ -1,5 +1,5 @@
 /* =====================================================================================
-   AbhiNiyam ERP: team task plan, 4 Jan to 5 Jul 2027
+   Setu: team task plan, 4 Jan to 5 Jul 2027
    Inserts the planned tasks for the four people at Abhi Ram Software Solutions:
      * Upender (founder)            daily tasks from the six-month founder plan, project OPS
      * QA manager (second founder)  daily tasks from the six-month QA plan, project OPS
