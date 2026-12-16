@@ -67,7 +67,7 @@
                     var l = Time.Local(start);
                     <div class="meeting-card"><div class="when"><small>@l.ToString("MMM")</small><b>@l.Day</b></div>
                         <div><div class="fw-semibold text-body">@(conv.Title ?? "Team meeting")</div><div class="small text-muted">@l.ToString("dddd, h:mm tt") · @conv.MeetingMinutes min@(string.IsNullOrWhiteSpace(conv.MeetingLocation) ? "" : " · " + conv.MeetingLocation)</div></div>
-                        @if (Uri.TryCreate(conv.MeetingLocation, UriKind.Absolute, out var link) && link.Scheme == "https") { <a class="btn btn-sm btn-accent ms-auto" href="@link" target="_blank" rel="noopener">Join</a> }
+                        @if (Uri.TryCreate(conv.MeetingLocation, UriKind.Absolute, out var link) && link.Scheme == "https") { <a class="btn btn-sm btn-brand ms-auto text-nowrap" href="@link" target="_blank" rel="noopener"><i class="bi bi-camera-video me-1"></i>Join video call</a> }
                     </div>
                 }
                 @{ DateOnly? lastDay = null; }
@@ -113,14 +113,23 @@
     <div class="modal-body vstack gap-3">
         <input type="hidden" name="meeting" id="isMeeting" value="false" />
         <div><label class="form-label">To</label>
-            <select class="form-select" name="to" multiple size="@Math.Min(6, Math.Max(3, Model.Team.Count))" required>
-                @foreach (var e in Model.Team) { <option value="@e.Id">@e.FullName@(e.EmploymentType == AbhiRam.ERP.Domain.HR.EmploymentType.Intern ? " (intern)" : "")</option> }
-            </select><div class="form-text">Hold Ctrl (or Cmd) to pick several people.</div></div>
+            <div class="people-pick">
+                @foreach (var e in Model.Team)
+                {
+                    <label class="pp"><input type="checkbox" name="to" value="@e.Id" />@Ui.Avatar(e, "xs")<span>@e.FullName@(e.EmploymentType == AbhiRam.ERP.Domain.HR.EmploymentType.Intern ? " · intern" : "")</span></label>
+                }
+            </div><div class="form-text">Tick everyone who should get it.</div></div>
         <div><label class="form-label" id="titleLabel">Subject <span class="text-muted fw-normal">(optional; leave empty for a direct chat)</span></label><input class="form-control" name="title" maxlength="200" /></div>
         <div class="row g-2 meeting-only d-none">
             <div class="col-7"><label class="form-label">Date and time (IST)</label><input class="form-control" type="datetime-local" name="meetingStart" /></div>
             <div class="col-5"><label class="form-label">Minutes</label><input class="form-control" type="number" name="meetingMinutes" value="30" min="5" max="480" /></div>
-            <div class="col-12"><label class="form-label">Where</label><input class="form-control" name="meetingLocation" maxlength="400" placeholder="Office, or a https:// meeting link" /></div>
+            <div class="col-12"><label class="form-label">How you'll meet</label>
+                <div class="seg-choice">
+                    <label><input type="radio" name="meetingMode" value="video" checked /><span><i class="bi bi-camera-video"></i><b>Video call</b><small>We create a Jitsi Meet link for everyone</small></span></label>
+                    <label><input type="radio" name="meetingMode" value="link" /><span><i class="bi bi-link-45deg"></i><b>Google Meet or Teams</b><small>Paste your own meeting link</small></span></label>
+                    <label><input type="radio" name="meetingMode" value="inperson" /><span><i class="bi bi-geo-alt"></i><b>In person</b><small>Office or another place</small></span></label>
+                </div></div>
+            <div class="col-12 where-row d-none"><label class="form-label" id="whereLabel">Meeting link</label><input class="form-control" name="meetingLocation" maxlength="400" placeholder="https://meet.google.com/..." /></div>
         </div>
         <div><label class="form-label" id="bodyLabel">Message</label><textarea class="form-control" name="body" rows="4" required maxlength="8000"></textarea></div>
     </div>
@@ -132,6 +141,18 @@
 <script>
 (function () {
     const modal = document.getElementById('newMsg');
+    const where = modal.querySelector('.where-row'), whereInput = modal.querySelector('[name=meetingLocation]');
+    function syncMode() {
+        const mode = modal.querySelector('[name=meetingMode]:checked')?.value;
+        const meeting = document.getElementById('isMeeting').value === 'true';
+        where.classList.toggle('d-none', !meeting || mode === 'video');
+        whereInput.required = meeting && mode !== 'video';
+        document.getElementById('whereLabel').textContent = mode === 'inperson' ? 'Where' : 'Meeting link';
+        whereInput.placeholder = mode === 'inperson' ? 'Office, Hyderabad' : 'https://meet.google.com/... or Teams link';
+        whereInput.type = mode === 'link' ? 'url' : 'text';
+    }
+    modal.querySelectorAll('[name=meetingMode]').forEach(r => r.addEventListener('change', syncMode));
+    modal.querySelector('form').addEventListener('submit', e => { if (!modal.querySelector('[name=to]:checked')) { e.preventDefault(); erp.toast('Pick at least one person.', 'danger'); } });
     modal.addEventListener('show.bs.modal', e => {
         const meeting = !!e.relatedTarget?.dataset.meeting;
         document.getElementById('isMeeting').value = meeting;
@@ -141,6 +162,7 @@
         document.getElementById('newMsgTitle').textContent = meeting ? 'Schedule a meeting' : 'New message';
         document.getElementById('titleLabel').innerHTML = meeting ? 'Meeting title' : 'Subject <span class="text-muted fw-normal">(optional; leave empty for a direct chat)</span>';
         document.getElementById('bodyLabel').textContent = meeting ? 'Agenda' : 'Message';
+        syncMode();
         document.getElementById('newMsgBtn').innerHTML = meeting ? '<i class="bi bi-calendar-check me-1"></i>Send invite' : '<i class="bi bi-send me-1"></i>Send';
     });
     if (new URLSearchParams(location.search).get('new')) new bootstrap.Modal(modal).show();
