@@ -17,6 +17,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@title · AbhiNiyam ERP</title>
     <link rel="stylesheet" href="~/lib/inter/inter.css" />
+    <link rel="stylesheet" href="~/lib/outfit/outfit.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/datatables/dataTables.bootstrap5.min.css" />
@@ -54,7 +55,7 @@
         </nav>
         <div class="erp-sidebar-foot dropup">
             <button class="erp-usercard dropdown-toggle" data-bs-toggle="dropdown" title="@displayName">
-                <span class="erp-avatar">@initials</span>
+                @await Component.InvokeAsync("MyAvatar", new { name = displayName })
                 <span class="flex-grow-1 overflow-hidden"><b>@displayName</b><small>@role</small></span>
                 <i class="bi bi-three-dots-vertical text-muted"></i>
             </button>

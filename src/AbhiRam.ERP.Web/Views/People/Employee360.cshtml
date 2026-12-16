@@ -8,7 +8,13 @@
 <div class="profile-hero">
     <div class="band"></div>
     <div class="body">
-        @Ui.Avatar(e.FullName, "xl")
+        <div class="photo-edit">@Ui.Avatar(e, "xl")
+            @if (CurrentUser.EmployeeId == e.Id || CurrentUser.Has("HR.Edit"))
+            {
+                <form method="post" action="/Employees/@e.Id/Photo" enctype="multipart/form-data">@Html.AntiForgeryToken()
+                    <label class="photo-btn" title="Change photo"><i class="bi bi-camera"></i><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" hidden onchange="this.form.submit()" /></label></form>
+            }
+        </div>
         <div class="flex-grow-1 pb-1"><h2>@e.FullName <span class="pill @UiHelpers.PillClass(e.EmploymentStatus) align-middle ms-1">@EntityMeta.Format(e.EmploymentStatus)</span></h2>
             <div class="meta">@e.EmployeeCode · @(Model.Designation ?? EntityMeta.Format(e.EmploymentType)) @(Model.Department is null ? "" : "· " + Model.Department)</div>
             <div class="meta small mt-1">@if (e.WorkEmail is not null) { <span class="me-3"><i class="bi bi-envelope me-1"></i>@e.WorkEmail</span> }@if (e.Mobile is not null) { <span class="me-3"><i class="bi bi-telephone me-1"></i>@e.Mobile</span> }@if (e.JoiningDate is { } jd) { <span><i class="bi bi-calendar-event me-1"></i>Joins @jd.ToString("dd MMM yyyy")</span> }</div></div>

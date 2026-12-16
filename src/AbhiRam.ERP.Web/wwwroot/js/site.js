@@ -12,7 +12,7 @@
         money: (v) => Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 }),
     };
     if (window.Chart) {
-        Chart.defaults.font.family = "'Inter', system-ui, sans-serif"; Chart.defaults.font.size = 12;
+        Chart.defaults.font.family = "'Outfit', 'Inter', system-ui, sans-serif"; Chart.defaults.font.size = 12;
         Chart.defaults.color = '#64748b'; Chart.defaults.borderColor = '#eef0f3';
         Chart.defaults.plugins.legend.labels.boxWidth = 10; Chart.defaults.plugins.legend.labels.boxHeight = 10;
     }
