@@ -1,0 +1,69 @@
+@model LetterVm
+@{
+    ViewData["Title"] = "Company letters";
+    var e = Model.Employee; var c = Model.Company;
+    var co = c?.LegalName ?? "Abhi Ram Software Solutions Pvt. Ltd.";
+    // A blank in square brackets is highlighted so it is easy to spot and fill in before printing.
+    IHtmlContent F(string? v, string blank) => string.IsNullOrWhiteSpace(v) ? new HtmlString($"<mark>[{System.Net.WebUtility.HtmlEncode(blank)}]</mark>") : new HtmlString(System.Net.WebUtility.HtmlEncode(v));
+    string D(DateOnly? d) => d?.ToString("d MMMM yyyy") ?? "";
+    var name = e?.FullName; var code = e?.EmployeeCode;
+    var title = LetterVm.Templates.First(t => t.Key == Model.Template).Title;
+    var heading = Model.Template switch { "internship-certificate" => "INTERNSHIP CERTIFICATE", "experience" => "EXPERIENCE CERTIFICATE", "relieving" => "RELIEVING LETTER", "employment-verification" => "TO WHOM IT MAY CONCERN", _ => "" };
+    var start = Model.Internship?.StartDate ?? e?.JoiningDate;
+    var end = Model.Internship?.ActualEndDate ?? e?.ExitDate;
+}
+<div class="page-head d-print-none">
+    <div><div class="crumbs"><a href="/">Home</a> / <a href="/Documents">Documents</a></div><h1>Company letters</h1>
+        <div class="sub">Pick a letter and a person. Details fill in from their record; click any text on the letter to edit it, then print or save as PDF. Letters are not stored.</div></div>
+    <div><button class="btn btn-brand" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print or save as PDF</button></div>
+</div>
+<form method="get" class="card card-body d-print-none mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-6"><label class="form-label">Letter</label>
+            <select class="form-select" name="template" onchange="this.form.submit()">@foreach (var t in LetterVm.Templates) { <option value="@t.Key" selected="@(t.Key == Model.Template)">@t.Title</option> }</select></div>
+        <div class="col-md-6"><label class="form-label">Person</label>
+            <select class="form-select" name="employeeId" onchange="this.form.submit()"><option value="">Choose a person</option>@foreach (var p in Model.People) { <option value="@p.Id" selected="@(p.Id == e?.Id)">@p.FullName (@p.EmployeeCode)</option> }</select></div>
+    </div>
+</form>
+
+<div class="letter letter-edit">
+    <partial name="_Letterhead" model="c" />
+    <div class="d-flex justify-content-between mb-4 small">
+        <div contenteditable="true">Ref: <mark>[reference no.]</mark></div>
+        <div contenteditable="true">Date: @Model.Today.ToString("d MMMM yyyy")</div>
+    </div>
+    @if (heading.Length > 0) { <h5 class="text-center mb-4" style="letter-spacing:.06em">@heading</h5> }
+    <div contenteditable="true" class="mb-4" style="min-height:220px">
+    @switch (Model.Template)
+    {
+        case "internship-certificate":
+            <p>This is to certify that <b>@F(name, "intern's full name")</b> (ID @F(code, "employee ID")) completed an internship with <b>@co</b> from <b>@F(D(start), "start date")</b> to <b>@F(D(end), "end date")</b>.</p>
+            <p>During the internship, @F(e?.FirstName, "the intern") worked on <b>@F(Model.InternProject, "project name")</b>, contributing to @F(null, "main areas of work, e.g. HL7 v2 parsing, FHIR mapping, ASP.NET Core MVC screens").</p>
+            <p>We found @F(e?.FirstName, "the intern") to be @F(null, "a few words on conduct and performance"). We wish @F(e?.FirstName, "them") every success.</p>
+            break;
+        case "experience":
+            <p>This is to certify that <b>@F(name, "full name")</b> (ID @F(code, "employee ID")) worked with <b>@co</b> as <b>@F(Model.Designation, "designation")</b>@(Model.Department is null ? "" : " in the " + Model.Department + " department") from <b>@F(D(e?.JoiningDate), "joining date")</b> to <b>@F(D(e?.ExitDate), "last working day")</b>.</p>
+            <p>Responsibilities included @F(null, "key responsibilities").</p>
+            <p>@F(e?.FirstName, "They") showed @F(null, "a few words on conduct and performance"). We wish @F(e?.FirstName, "them") the very best in future endeavours.</p>
+            break;
+        case "relieving":
+            <p>Dear @F(name, "full name"),</p>
+            <p>This refers to your resignation dated @F(null, "resignation date"). You are relieved from the services of <b>@co</b> at the close of business on <b>@F(D(e?.ExitDate), "last working day")</b>.</p>
+            <p>Your full and final settlement has been @F(null, "processed / will be processed by date"). You remain bound by the confidentiality obligations in your agreement with the company.</p>
+            <p>We thank you for your contribution and wish you success.</p>
+            break;
+        case "employment-verification":
+            <p>This is to confirm that <b>@F(name, "full name")</b> (ID @F(code, "employee ID")) has been with <b>@co</b> since <b>@F(D(e?.JoiningDate), "joining date")</b> and currently works as <b>@F(Model.Designation, "designation")</b>.</p>
+            <p>This letter is issued at @F(e?.FirstName, "the employee")'s request for @F(null, "purpose, e.g. bank account opening, visa") and does not by itself create any obligation for the company.</p>
+            break;
+        default:
+            <p>@F(name, "Recipient name")<br />@F(null, "Address")</p>
+            <p>Subject: @F(null, "subject")</p>
+            <p>Dear @F(e?.FirstName, "name"),</p>
+            <p>@F(null, "Write the letter here")</p>
+            break;
+    }
+    </div>
+    <div contenteditable="true" class="mt-5">For <b>@co</b><br /><br /><br />______________________<br />@F(Model.SignatoryName, "authorised signatory")<br /><span class="small text-muted">@F(null, "title, e.g. Director")</span></div>
+    <partial name="_LetterFooter" model="c" />
+</div>
