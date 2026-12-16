@@ -16,6 +16,16 @@
     </div>
 </div>
 
+<div class="stats">
+    <div class="stat hero-stat"><div class="top"><span class="lbl">Unread</span><span class="ibub sm"><i class="bi bi-envelope-open"></i></span></div>
+        <div class="v">@Model.TotalUnread</div><div class="foot"><span>across @Model.Rows.Count(r => r.Unread > 0) conversation@(Model.Rows.Count(r => r.Unread > 0) == 1 ? "" : "s")</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">Conversations</span><span class="ibub soft sm"><i class="bi bi-chat-dots"></i></span></div>
+        <div class="v">@Model.Counts["all"]</div><div class="foot"><span>@Model.Counts["starred"] starred · @Model.Counts["archived"] archived</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">Upcoming meetings</span><span class="ibub o sm"><i class="bi bi-camera-video"></i></span></div>
+        <div class="v">@Model.Upcoming.Count</div><div class="foot"><span>@(Model.Upcoming.FirstOrDefault()?.Conversation.MeetingStartUtc is { } nx ? "Next " + Time.Local(nx).ToString("ddd d MMM, h:mm tt") : "Nothing scheduled")</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">Your team</span><span class="ibub soft o sm"><i class="bi bi-people"></i></span></div>
+        <div class="mt-3 d-flex align-items-center justify-content-between">@Ui.Stack(Model.Team.Select(t => t.FullName), 6)<button class="btn btn-sm btn-soft" data-bs-toggle="modal" data-bs-target="#newMsg"><i class="bi bi-plus-lg"></i></button></div></div>
+</div>
 <div class="inbox">
     <div class="card">
         <div class="inbox-tools">
@@ -33,7 +43,7 @@
                 var conv = r.Conversation;
                 var mine = conv.LastSenderEmployeeId == Model.MeId;
                 <a class="inbox-row @(r.Unread > 0 ? "unread" : "") @(Model.Open?.Conversation.Id == conv.Id ? "on" : "")" href="/Inbox?f=@Model.Filter&c=@conv.Id">
-                    <span class="av av-@Av(r.Name)">@if (conv.Kind == ConversationKind.Meeting) { <i class="bi bi-camera-video"></i> } else { @r.Initials }</span>
+                    <span class="av avt avt-@(conv.Kind == ConversationKind.Meeting ? 1 : Ui.Tone(r.Name))">@if (conv.Kind == ConversationKind.Meeting) { <i class="bi bi-camera-video"></i> } else { @r.Initials }</span>
                     <span class="flex-grow-1 overflow-hidden">
                         <span class="nm"><span class="text-truncate">@r.Name @if (r.Mine.IsStarred) { <i class="bi bi-star-fill star"></i> }</span><small>@Time.Ago(conv.LastMessageAtUtc, now)</small></span>
                         <span class="pv"><span>@(mine ? "You: " : "")@conv.LastMessagePreview</span>@if (r.Unread > 0) { <span class="ub">@r.Unread</span> }</span>
@@ -43,7 +53,7 @@
             }
             @if (Model.Rows.Count == 0)
             {
-                <div class="pick py-5"><i class="bi bi-chat-square-dots"></i><h6>@(Model.Filter == "all" && string.IsNullOrEmpty(Model.Query) ? "No conversations yet" : "Nothing here")</h6><p class="small mb-0">Start one with New message, or schedule a meeting with the team.</p></div>
+                <div class="pick py-5">@Ui.EmptyArt("chat-square-dots")<h6>@(Model.Filter == "all" && string.IsNullOrEmpty(Model.Query) ? "No conversations yet" : "Nothing here")</h6><p class="small mb-0">Start one with New message, or schedule a meeting with the team.</p></div>
             }
         </div>
     </div>
@@ -53,7 +63,7 @@
         {
             var conv = o.Conversation;
             <div class="conv-head">
-                <span class="av av-@Av(o.Name) erp-avatar" style="width:42px;height:42px">@if (conv.Kind == ConversationKind.Meeting) { <i class="bi bi-camera-video"></i> } else { @o.Initials }</span>
+                <span class="av avt lg avt-@(conv.Kind == ConversationKind.Meeting ? 1 : Ui.Tone(o.Name))">@if (conv.Kind == ConversationKind.Meeting) { <i class="bi bi-camera-video"></i> } else { @o.Initials }</span>
                 <div class="flex-grow-1 overflow-hidden"><h5 class="text-truncate">@o.Name</h5><div class="small text-muted text-truncate">@Kind(conv.Kind) · @string.Join(", ", conv.Members.Where(m => m.Employee is not null).Select(m => m.EmployeeId == Model.MeId ? "you" : m.Employee!.FirstName))</div></div>
                 <form method="post" action="/Inbox/@conv.Id/Toggle" class="d-flex gap-1">@Html.AntiForgeryToken()<input type="hidden" name="f" value="@Model.Filter" />
                     <button class="btn-icon" name="what" value="star" title="@(o.Mine.IsStarred ? "Unstar" : "Star")"><i class="bi bi-star@(o.Mine.IsStarred ? "-fill text-warning" : "")"></i></button>
@@ -77,7 +87,8 @@
                     var local = Time.Local(m.SentAtUtc);
                     if (lastDay != DateOnly.FromDateTime(local)) { lastDay = DateOnly.FromDateTime(local); <div class="text-center small text-muted my-1">@local.ToString("dddd, d MMMM")</div> }
                     <div class="bubble @(me ? "me" : "")">@m.Body</div>
-                    <div class="bubble-meta @(me ? "me" : "")">@(me ? "You" : Model.People.TryGetValue(m.SenderEmployeeId, out var who) ? who.FirstName : "Someone") · @local.ToString("h:mm tt")</div>
+                    var whoName = me ? "You" : Model.People.TryGetValue(m.SenderEmployeeId, out var who) ? who.FullName : "Someone";
+                    <div class="bubble-meta @(me ? "me" : "")">@if (!me) { @Ui.Avatar(whoName, "xs") } @(me ? "You" : whoName.Split(' ')[0]) · @local.ToString("h:mm tt")</div>
                 }
                 <span id="end"></span>
             </div>
@@ -88,7 +99,7 @@
         }
         else
         {
-            <div class="pick"><i class="bi bi-emoji-smile"></i><h6>Pick a conversation</h6>
+            <div class="pick">@Ui.EmptyArt("chat-heart")<h6>Pick a conversation</h6>
                 <p class="small">@Model.TotalUnread unread message@(Model.TotalUnread == 1 ? "" : "s") across @Model.Rows.Count(r => r.Unread > 0) conversation@(Model.Rows.Count(r => r.Unread > 0) == 1 ? "" : "s"). Choose one to read and reply.</p>
                 @if (firstUnread is not null) { <a class="btn btn-outline-secondary btn-sm" href="/Inbox?f=@Model.Filter&c=@firstUnread.Conversation.Id">Open latest unread</a> }
                 else { <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#newMsg">Start a conversation</button> }

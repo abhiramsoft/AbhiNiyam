@@ -18,6 +18,8 @@ public sealed class ProjectCardVm
     public int Overdue { get; init; }
     public int Members { get; init; }
     public decimal Hours { get; init; }
+    public int InProgress { get; init; }
+    public List<string> MemberNames { get; init; } = [];
     public int Percent => Total == 0 ? 0 : (int)Math.Round(100.0 * Done / Total);
 }
 
@@ -64,13 +66,16 @@ public class ProjectsController(IAppDbContext db, ProjectService projects, ICloc
         var today = clock.Today;
         var stats = await db.Set<WorkItem>().Where(w => ids.Contains(w.ProjectId)).GroupBy(w => w.ProjectId)
             .Select(g => new { g.Key, Total = g.Count(w => w.Status != WorkItemStatus.Cancelled), Done = g.Count(w => w.Status == WorkItemStatus.Completed),
-                Overdue = g.Count(w => w.DueDate < today && w.Status != WorkItemStatus.Completed && w.Status != WorkItemStatus.Cancelled), Hours = g.Sum(w => w.ActualHours) })
+                Overdue = g.Count(w => w.DueDate < today && w.Status != WorkItemStatus.Completed && w.Status != WorkItemStatus.Cancelled), Hours = g.Sum(w => w.ActualHours),
+                Busy = g.Count(w => w.Status == WorkItemStatus.InProgress || w.Status == WorkItemStatus.CodeReview || w.Status == WorkItemStatus.QA) })
             .ToDictionaryAsync(x => x.Key);
-        var members = await db.Set<ProjectMember>().Where(m => ids.Contains(m.ProjectId)).GroupBy(m => m.ProjectId).Select(g => new { g.Key, C = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.C);
+        var memberRows = await db.Set<ProjectMember>().Where(m => ids.Contains(m.ProjectId)).Select(m => new { m.ProjectId, m.Employee!.FirstName, m.Employee.LastName }).ToListAsync();
+        var members = memberRows.GroupBy(m => m.ProjectId).ToDictionary(g => g.Key, g => g.Select(m => (m.FirstName + " " + m.LastName).Trim()).ToList());
         var cards = list.Where(p => status is null || p.Status.ToString() == status).Select(p =>
         {
             stats.TryGetValue(p.Id, out var s);
-            return new ProjectCardVm { Project = p, Total = s?.Total ?? 0, Done = s?.Done ?? 0, Overdue = s?.Overdue ?? 0, Hours = s?.Hours ?? 0, Members = members.GetValueOrDefault(p.Id) };
+            return new ProjectCardVm { Project = p, Total = s?.Total ?? 0, Done = s?.Done ?? 0, Overdue = s?.Overdue ?? 0, Hours = s?.Hours ?? 0, InProgress = s?.Busy ?? 0,
+                Members = members.GetValueOrDefault(p.Id)?.Count ?? 0, MemberNames = members.GetValueOrDefault(p.Id) ?? [] };
         }).ToList();
         ViewData["status"] = status;
         return View(cards);

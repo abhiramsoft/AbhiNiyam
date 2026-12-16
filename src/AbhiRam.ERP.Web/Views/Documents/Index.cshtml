@@ -6,6 +6,13 @@
 <div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Documents</div><h1><i class="bi bi-folder2-open me-2 text-primary"></i>Document library</h1><div class="sub">Agreements, registrations, policies and records with version history. Up to 20 MB per file.</div></div>
     <div class="d-flex gap-2"><a class="btn btn-soft" href="/OfferLetters"><i class="bi bi-file-earmark-text me-1"></i>Offer letters</a>
         @if (CurrentUser.Has("Documents.Create")) { <button class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#upload"><i class="bi bi-cloud-upload me-1"></i>Upload</button> }</div></div>
+@{ var allDocs = counts.Values.Sum(); var conf = Model.Count(d => d.IsConfidential); var expSoon = Model.Count(d => d.ExpiresOn is { } x && x < today.AddDays(30)); var totalSize = Model.Sum(d => d.SizeBytes); }
+<div class="stats">
+    <div class="stat hero-stat"><div class="top"><span class="lbl">Documents</span><span class="ibub sm"><i class="bi bi-folder2-open"></i></span></div><div class="v">@allDocs</div><div class="foot"><span>@counts.Count(c => c.Value > 0) categories in use</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">Confidential</span><span class="ibub o sm"><i class="bi bi-shield-lock"></i></span></div><div class="v">@conf</div><div class="foot"><span>HR, finance or board only</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">Expiring in 30 days</span><span class="ibub soft o sm"><i class="bi bi-hourglass-split"></i></span></div><div class="v @(expSoon > 0 ? "text-danger" : "")">@expSoon</div><div class="foot"><span>Renew before they lapse</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">Storage used</span><span class="ibub soft sm"><i class="bi bi-hdd"></i></span></div><div class="v">@Size(totalSize)</div><div class="foot"><span>Shown in this view</span></div></div>
+</div>
 <div class="row g-3">
     <div class="col-lg-3"><div class="card"><div class="list-group list-group-flush list-tight">
         <a class="list-group-item list-group-item-action d-flex justify-content-between @(cat is null ? "active" : "")" href="/Documents">All documents <span>@counts.Values.Sum()</span></a>
@@ -18,7 +25,7 @@
         @foreach (var d in Model)
         {
             <div class="list-group-item d-flex align-items-center gap-3">
-                <i class="bi bi-@Icon(d.FileName) fs-3"></i>
+                <span class="file-ic"><i class="bi bi-@Icon(d.FileName)"></i></span>
                 <div class="flex-grow-1"><a class="fw-semibold" href="/Documents/Download/@d.Id">@d.Title</a> <span class="pill">v@d.Version</span> @if (d.IsConfidential) { <span class="sensitive-badge"><i class="bi bi-lock"></i> Confidential</span> }
                     @if (d.ExpiresOn is { } ex) { <span class="pill @(ex < today ? "pill-red" : ex < today.AddDays(30) ? "pill-orange" : "")">expires @ex.ToString("dd MMM yyyy")</span> }
                     <div class="small text-muted">@EntityMeta.Format(d.Category) · @d.FileName · @Size(d.SizeBytes) · @Time.Local(d.CreatedAtUtc).ToString("dd MMM yyyy")</div></div>
@@ -29,7 +36,7 @@
                 </div>
             </div>
         }
-        @if (Model.Count == 0) { <div class="empty"><i class="bi bi-folder2"></i><h5>No documents here</h5><p>Upload incorporation papers, the GST certificate, internship agreements and NDAs.</p></div> }
+        @if (Model.Count == 0) { <div class="empty">@Ui.EmptyArt("folder2-open")<h5>No documents here</h5><p>Upload incorporation papers, the GST certificate, internship agreements and NDAs.</p></div> }
         </div></div>
     </div>
 </div>

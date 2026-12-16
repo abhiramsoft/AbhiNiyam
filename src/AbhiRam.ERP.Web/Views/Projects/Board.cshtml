@@ -10,12 +10,30 @@
     var overdue = Model.Items.Count(i => i.IsOpen && i.DueDate < today);
     var review = Model.Items.Count(i => i.Status == WorkItemStatus.CodeReview || i.Status == WorkItemStatus.QA);
     string Dot(WorkItemStatus s) => s switch { WorkItemStatus.InProgress => "var(--accent)", WorkItemStatus.CodeReview or WorkItemStatus.QA => "var(--brand)", WorkItemStatus.Completed => "var(--good)", WorkItemStatus.OnHold or WorkItemStatus.Reopened => "var(--bad)", _ => "var(--faint)" };
+    var doneCount = Model.Items.Count(i => i.Status == WorkItemStatus.Completed);
+    var busy = Model.Items.Count(i => i.Status == WorkItemStatus.InProgress);
+    var all = Math.Max(1, Model.Items.Count);
+    var estOpen = Model.Items.Where(i => i.IsOpen).Sum(i => i.EstimatedHours);
+    var spent = Model.Items.Sum(i => i.ActualHours);
+    var assignees = Model.Items.Where(i => i.Assignee is not null).Select(i => i.Assignee!.FullName).Distinct().ToList();
     string Prio(Priority pr) => pr switch { Priority.Critical or Priority.High => "pill-red", Priority.Medium => "pill-orange", _ => "" };
 }
 <div class="page-head">
     <div><div class="crumbs"><a href="/">Home</a> / <a href="/Projects">Projects</a> / <a href="/Projects/Details/@p.Id">@p.Name</a></div><h1>@p.Name tasks</h1>
         <div class="sub">@open open · @overdue overdue · @review waiting for review</div></div>
     <div><a class="btn btn-brand text-nowrap" href="/WorkItems/Create?projectId=@p.Id"><i class="bi bi-plus-lg me-1"></i>New task</a></div>
+</div>
+<div class="board-summary">
+    <div class="stat hero-stat"><div class="top"><span class="lbl">Done</span><span class="ibub sm"><i class="bi bi-check2-circle"></i></span></div>
+        <div class="d-flex align-items-center justify-content-between"><div class="v">@doneCount<small>of @Model.Items.Count</small></div>@Ui.Ring(doneCount * 100.0 / all, null, 52)</div></div>
+    <div class="stat"><div class="top"><span class="lbl">In progress</span><span class="ibub o sm"><i class="bi bi-lightning-charge"></i></span></div>
+        <div class="v">@busy</div><div class="foot"><span>@review in review or QA</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">Overdue</span><span class="ibub soft o sm"><i class="bi bi-alarm"></i></span></div>
+        <div class="v @(overdue > 0 ? "text-danger" : "")">@overdue</div><div class="foot"><span>@open open in total</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">Hours</span><span class="ibub soft sm"><i class="bi bi-stopwatch"></i></span></div>
+        <div class="v">@spent.ToString("0.#")<small>h logged</small></div><div class="foot"><span>@estOpen.ToString("0.#") h estimated still open</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">Team on this board</span><span class="ibub soft sm"><i class="bi bi-people"></i></span></div>
+        <div class="mt-3">@if (assignees.Count > 0) { @Ui.Stack(assignees, 6) } else { <span class="text-muted small">No one assigned yet</span> }</div></div>
 </div>
 <ul class="nav nav-tabs mb-3">
     <li class="nav-item"><a class="nav-link active" href="#">Board</a></li>
@@ -29,16 +47,21 @@
 @foreach (var c in cols)
 {
     var items = Model.Items.Where(i => i.Status == c).ToList();
-    <div class="board-col" data-status="@c">
+    <div class="board-col" data-status="@c" style="--col:@Dot(c)">
         <h6><span class="cdot" style="background:@Dot(c)"></span><span>@EntityMeta.Format(c)</span><span class="badge">@items.Count</span><a class="add" href="/WorkItems/Create?projectId=@p.Id" title="New task"><i class="bi bi-plus-lg"></i></a></h6>
+        <div class="col-bar" title="@Math.Round(items.Count * 100.0 / all)% of tasks"><span style="width:@(Math.Round(items.Count * 100.0 / all))%"></span></div>
+        @if (items.Count == 0) { <div class="text-center text-muted small py-3" style="opacity:.7"><i class="bi bi-inboxes d-block fs-4 mb-1"></i>Nothing here</div> }
         @foreach (var w in items)
         {
             var late = w.DueDate is { } dd && dd < today && w.IsOpen;
-            <div class="task-card prio-@w.Priority" draggable="true" data-id="@w.Id" data-next="@string.Join(",", WorkItem.NextStatuses(w.Status))">
+            var pct = w.EstimatedHours > 0 ? Math.Min(100, Math.Round(w.ActualHours * 100 / w.EstimatedHours)) : 0;
+            <div class="task-card prio-@w.Priority pri-@w.Priority" draggable="true" data-id="@w.Id" data-next="@string.Join(",", WorkItem.NextStatuses(w.Status))">
                 <div class="proj"><i></i>@p.Name · @w.Key<a class="ms-auto text-muted" href="/WorkItems/Edit/@w.Id" title="Edit"><i class="bi bi-three-dots" style="all:unset;cursor:pointer"></i></a></div>
                 <a class="title d-block text-decoration-none" href="/WorkItems/Details/@w.Id">@w.Title</a>
+                <div class="tags"><span class="tag">@EntityMeta.Format(w.Type)</span>@if (late) { <span class="tag r"><i class="bi bi-alarm"></i> Late</span> }@if (w.ActualHours > 0) { <span class="tag o"><i class="bi bi-stopwatch"></i> @w.ActualHours.ToString("0.#")h logged</span> }</div>
+                @if (w.EstimatedHours > 0) { <div class="mini" title="@w.ActualHours.ToString("0.#") of @w.EstimatedHours.ToString("0.#") h used"><span style="width:@pct%"></span></div> }
                 <div class="meta">
-                    @if (w.Assignee is not null) { <span class="erp-avatar sm" title="@w.Assignee.FullName">@InboxController.Initials(w.Assignee.FullName)</span> }
+                    @if (w.Assignee is not null) { @Ui.Avatar(w.Assignee.FullName, "xs") }
                     @if (w.Status == WorkItemStatus.Completed && w.CompletedAtUtc is { } done) { <span><i class="bi bi-calendar3 me-1"></i>Done @Time.Local(done).ToString("MMM d")</span> }
                     else if (w.DueDate is { } d) { <span class="@(late ? "late" : "")"><i class="bi bi-calendar3 me-1"></i>@(late ? "Overdue" : d == today ? "Today" : d.ToString("MMM d"))</span> }
                     <span>@w.EstimatedHours.ToString("0.#")h</span>
