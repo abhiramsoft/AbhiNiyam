@@ -146,7 +146,7 @@
 (function () {
     const el = document.getElementById('chartMain'); if (!el) return;
     const ctx = el.getContext('2d');
-    const grad = (c1) => { const g = ctx.createLinearGradient(0, 0, 0, 300); g.addColorStop(0, c1); g.addColorStop(1, 'rgba(0,123,255,0)'); return g; };
+    const grad = (c1) => { const g = ctx.createLinearGradient(0, 0, 0, 300); g.addColorStop(0, c1); g.addColorStop(1, 'rgba(47,115,224,0)'); return g; };
 @if (c is not null)
 {
     <text>
@@ -154,8 +154,8 @@
     const rev = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Months.Select(m => m.Revenue)));
     const exp = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Months.Select(m => m.Expense)));
     const chart = new Chart(el, { type: 'line', data: { labels, datasets: [
-        { label: 'Revenue', data: rev, borderColor: '#007BFF', backgroundColor: grad('rgba(0,123,255,.18)'), fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5 },
-        { label: 'Spending', data: exp, borderColor: '#FF6F00', backgroundColor: 'transparent', tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5 }] },
+        { label: 'Revenue', data: rev, borderColor: '#2F73E0', backgroundColor: grad('rgba(47,115,224,.18)'), fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5 },
+        { label: 'Spending', data: exp, borderColor: '#FF8333', backgroundColor: 'transparent', tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5 }] },
         options: { interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, suggestedMax: 10000, border: { display: false }, ticks: { callback: v => '₹' + Number(v).toLocaleString('en-IN') } }, x: { grid: { display: false }, border: { display: false } } } } });
     document.querySelectorAll('#segMonths button').forEach(b => b.addEventListener('click', () => {
         document.querySelectorAll('#segMonths button').forEach(x => x.classList.toggle('on', x === b));
@@ -168,7 +168,7 @@ else
     <text>
     const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MyDays.Select(d => d.Day.ToString("ddd"))));
     const hours = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MyDays.Select(d => d.Hours)));
-    new Chart(el, { type: 'bar', data: { labels, datasets: [{ label: 'Hours', data: hours, backgroundColor: '#0b2d63', hoverBackgroundColor: '#007BFF', borderRadius: 8, maxBarThickness: 34 }] },
+    new Chart(el, { type: 'bar', data: { labels, datasets: [{ label: 'Hours', data: hours, backgroundColor: '#1D4FA3', hoverBackgroundColor: '#2F73E0', borderRadius: 8, maxBarThickness: 34 }] },
         options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, suggestedMax: 6, border: { display: false } }, x: { grid: { display: false }, border: { display: false } } } } });
     </text>
 }
