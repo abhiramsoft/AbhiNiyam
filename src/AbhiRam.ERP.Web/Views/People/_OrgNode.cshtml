@@ -1,7 +1,7 @@
 @model OrgNode
 <li>
     <a class="org-node text-decoration-none text-body" href="/Employees/@Model.Employee.Id">
-        @Ui.Avatar(Model.Employee.FullName, "lg")
+        @Ui.Avatar(Model.Employee, "lg")
         <span><strong>@Model.Employee.FullName</strong><br /><small class="text-muted">@Model.Designation</small></span>
         <span class="pill @UiHelpers.PillClass(Model.Employee.EmploymentType)">@EntityMeta.Format(Model.Employee.EmploymentType)</span>
     </a>

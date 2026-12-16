@@ -2691,6 +2691,17 @@ namespace AbhiRam.ERP.Infrastructure.Persistence.Migrations
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<string>("PhotoContentType")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("PhotoPath")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("PhotoVersion")
+                        .HasColumnType("int");
+
                     b.Property<DateOnly?>("ProbationEndDate")
                         .HasColumnType("date");
 

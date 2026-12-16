@@ -13,6 +13,6 @@
         @if (Model.Adjustment != 0) { <tr><td>Adjustment: @Model.AdjustmentReason</td><td class="text-end">@Model.Adjustment.ToString("N2")</td><td></td><td></td></tr> }
         <tr><th>Net pay</th><th class="text-end" colspan="3">@Model.Currency @Model.NetPay.ToString("N2")</th></tr>
     </tbody></table>
-    <p class="small text-muted mt-4">This is a system-generated statement from AbhiNiyam and does not need a signature. Bank reference: @(Model.BankReference ?? "-")</p>
+    <p class="small text-muted mt-4">This is a system-generated statement from Setu and does not need a signature. Bank reference: @(Model.BankReference ?? "-")</p>
     <partial name="_LetterFooter" model="co" />
 </div>

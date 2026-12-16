@@ -1,5 +1,5 @@
 /* =====================================================================================
-   AbhiNiyam ERP: team task plan, 4 Jan to 5 Jul 2027 (version 2, simple startup plan)
+   Setu: team task plan, 4 Jan to 5 Jul 2027 (version 2, simple startup plan)
 
    One goal for the whole team for six months:
      understand CareConnect -> find US leads -> win the first US client -> connect CareConnect

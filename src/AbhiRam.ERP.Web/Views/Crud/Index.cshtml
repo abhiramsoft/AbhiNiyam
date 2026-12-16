@@ -78,7 +78,7 @@
                             var v = c.Prop.GetValue(r);
                             <td class="@(c.Kind == "number" ? "num" : "")" data-order="@(v is DateOnly d ? d.ToString("yyyyMMdd") : v is decimal m ? m.ToString(System.Globalization.CultureInfo.InvariantCulture) : null)">
                                 @if (c.LookupType is { } lt && v is long id) { var nm = Model.Lookups[lt].TryGetValue(id, out var n) ? n : ""; if (lt == empLookup) { @Ui.Person(nm) } else { @nm } }
-                                else if (c == firstText && r is AbhiRam.ERP.Domain.HR.Employee emp) { @Ui.Person(emp.FullName, emp.EmployeeCode) }
+                                else if (c == firstText && r is AbhiRam.ERP.Domain.HR.Employee emp) { @Ui.Person(emp, emp.EmployeeCode) }
                                 else if (c == firstText) { <span class="d-inline-flex align-items-center gap-2 fw-semibold"><span class="ibub soft sm @(r.Id % 2 == 0 ? "o" : "")"><i class="bi bi-@e.Icon"></i></span>@EntityMeta.Format(v)</span> }
                                 else if (c.Kind == "enum") { <span class="pill @UiHelpers.PillClass(v)">@EntityMeta.Format(v)</span> }
                                 else if (c.Kind == "bool") { if (v is true) { <i class="bi bi-check-circle-fill text-success"></i> } }

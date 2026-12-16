@@ -7,7 +7,7 @@ using AbhiRam.ERP.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-// AbhiNiyam REST API: the same rules and permissions as the web app, for integrations and a future mobile app.
+// Setu REST API: the same rules and permissions as the web app, for integrations and a future mobile app.
 // Sign in with POST /api/auth/login to get a bearer token, then call the endpoints with "Authorization: Bearer <token>".
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddErpInfrastructure(builder.Configuration);

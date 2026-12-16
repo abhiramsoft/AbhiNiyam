@@ -99,6 +99,10 @@ public class InboxController(IAppDbContext db, IClock clock, INotifier notifier)
         return new InboxRow { Conversation = c, Mine = m, Name = name, Initials = Initials(name), Unread = unread, Others = others };
     }
 
+    /// <summary>A Jitsi Meet room needs no account; the random name keeps it unguessable.</summary>
+    internal static string NewVideoLink() =>
+        "https://meet.jit.si/Setu-" + Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8)).ToLowerInvariant();
+
     public static string Initials(string name)
     {
         var parts = name.Split([' ', ',', '.', '-'], StringSplitOptions.RemoveEmptyEntries);
@@ -106,8 +110,16 @@ public class InboxController(IAppDbContext db, IClock clock, INotifier notifier)
     }
 
     [HttpPost("New"), ValidateAntiForgeryToken]
-    public async Task<IActionResult> New(long[] to, string? title, string body, bool meeting = false, DateTime? meetingStart = null, int? meetingMinutes = null, string? meetingLocation = null)
+    public async Task<IActionResult> New(long[] to, string? title, string body, bool meeting = false, DateTime? meetingStart = null, int? meetingMinutes = null, string? meetingLocation = null, string? meetingMode = null)
     {
+        if (meeting)
+        {
+            meetingLocation = meetingLocation?.Trim();
+            if (meetingMode == "video" || (meetingMode is null && string.IsNullOrEmpty(meetingLocation)))
+                meetingLocation = NewVideoLink();
+            else if (meetingMode == "link" && !(Uri.TryCreate(meetingLocation, UriKind.Absolute, out var u) && u.Scheme == "https"))
+            { Fail("Paste the full meeting link, starting with https://"); return Redirect("/Inbox"); }
+        }
         var me = MeId;
         var people = to.Where(x => x != me).Distinct().ToList();
         if (people.Count == 0) { Fail("Pick at least one person."); return Redirect("/Inbox"); }

@@ -40,6 +40,11 @@ public class Employee : CompanyEntity, IHasDisplayName
     [Multiline, StringLength(1000), Display(Name = "Skills (captured at onboarding)")] public string? Skills { get; set; }
     [Display(Name = "Cost rate per hour (base currency)"), Sensitive] public decimal CostRatePerHour { get; set; }
     [ScaffoldColumn(false)] public string? UserId { get; set; }
+    /// <summary>Profile photo in the file store; set only through the photo upload, never the edit form.</summary>
+    [ScaffoldColumn(false)] public string? PhotoPath { get; set; }
+    [ScaffoldColumn(false)] public string? PhotoContentType { get; set; }
+    /// <summary>Bumped on every photo change so browsers fetch the new one.</summary>
+    [ScaffoldColumn(false)] public int PhotoVersion { get; set; }
 
     public string FullName => string.IsNullOrWhiteSpace(LastName) ? FirstName : $"{FirstName} {LastName}";
     public string DisplayName => $"{FullName} ({EmployeeCode})";
