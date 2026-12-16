@@ -14,7 +14,7 @@ public class PayrollController(IAppDbContext db, PayrollService payroll, IClock 
     public async Task<IActionResult> Index()
     {
         Require("Payroll.View");
-        var runs = await db.Set<PayrollRun>().Include(r => r.Lines).OrderByDescending(r => r.Month).ToListAsync();
+        var runs = await db.Set<PayrollRun>().Include(r => r.Lines).ThenInclude(l => l.Employee).OrderByDescending(r => r.Month).ToListAsync();
         ViewBag.Suggested = PayrollService.MonthStart(clock.Today).AddMonths(clock.Today.Day < 20 ? -1 : 0);
         return View(runs);
     }

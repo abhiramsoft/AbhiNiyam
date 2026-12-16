@@ -19,5 +19,5 @@
         <div class="small"><i class="bi bi-check2-circle me-1 text-success"></i>Last release: @(c.LastRelease is { } l ? $"{l.Version} ({l.ReleasedOn:dd MMM yyyy})" : "none yet")</div>
     </div><div class="card-footer bg-white d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-soft" href="/m/RoadmapItem">Roadmap</a><a class="btn btn-sm btn-outline-secondary" href="/m/Release">Releases</a><a class="btn btn-sm btn-outline-secondary" href="/m/ProductFeedback">Feedback</a><a class="btn btn-sm btn-outline-secondary ms-auto" href="/m/Product/Edit/@p.Id"><i class="bi bi-pencil"></i></a></div></div></div>
 }
-@if (Model.Count == 0) { <div class="col-12"><div class="card"><div class="empty"><i class="bi bi-box-seam"></i><h5>No products yet</h5><p>Setup creates CareConnect, VisionCare and Government AMS.</p></div></div></div> }
+@if (Model.Count == 0) { <div class="col-12"><div class="card"><div class="empty">@Ui.EmptyArt("box-seam")<h5>No products yet</h5><p>Setup creates CareConnect, VisionCare and Government AMS.</p></div></div></div> }
 </div>

@@ -10,13 +10,29 @@
         <a class="btn btn-brand" href="/WorkItems/Create"><i class="bi bi-plus-lg me-1"></i>New task</a>
     </div>
 </div>
+@{
+    var items = Model.Items; var late = items.Count(w => w.IsOpen && w.DueDate < today); var dueToday = items.Count(w => w.IsOpen && w.DueDate == today);
+    var est = items.Sum(w => w.EstimatedHours); var act = items.Sum(w => w.ActualHours);
+    var byProject = items.GroupBy(w => w.Project?.Code ?? "Other").Select((g, i) => (g.Key, (double)g.Count(), new[] { "brand", "accent", "deep", "sky", "peach" }[i % 5]));
+}
+@if (items.Count > 0)
+{
+<div class="stats">
+    <div class="stat hero-stat"><div class="top"><span class="lbl">Tasks in this view</span><span class="ibub sm"><i class="bi bi-list-check"></i></span></div>
+        <div class="d-flex align-items-center justify-content-between"><div class="v">@items.Count</div>@Ui.Ring(est == 0 ? 0 : (double)(act * 100 / est), null, 54, "brand", "Hours used of estimate")</div>
+        <div class="foot"><span>@act.ToString("0.#") of @est.ToString("0.#") estimated hours used</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">Due today</span><span class="ibub o sm"><i class="bi bi-sun"></i></span></div><div class="v">@dueToday</div><div class="foot"><span>@today.ToString("dddd, dd MMM")</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">Overdue</span><span class="ibub soft o sm"><i class="bi bi-alarm"></i></span></div><div class="v @(late > 0 ? "text-danger" : "")">@late</div><div class="foot"><span>@(late == 0 ? "You are on track" : "Pick these up first")</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">By project</span><span class="ibub soft sm"><i class="bi bi-kanban"></i></span></div><div class="mt-3">@Ui.Split(byProject)</div></div>
+</div>
+}
 <div class="card"><div class="table-responsive"><table class="table table-hover js-grid mb-0">
     <thead><tr><th>ID</th><th>Task</th><th>Project</th><th>Start</th><th>Due</th><th>Priority</th><th>Status</th><th class="num">Hours</th><th></th></tr></thead>
     <tbody>
     @foreach (var w in Model.Items)
     {
         <tr>
-            <td class="text-muted small text-nowrap">@w.Key</td><td><a href="/WorkItems/Details/@w.Id" class="fw-semibold">@w.Title</a></td><td>@w.Project?.Name</td>
+            <td class="text-muted small text-nowrap">@w.Key</td><td><a href="/WorkItems/Details/@w.Id" class="fw-semibold text-reset">@w.Title</a>@if (w.EstimatedHours > 0) { <div class="progress mt-1" style="height:4px;max-width:220px"><div class="progress-bar" style="width:@(Math.Min(100, w.ActualHours * 100 / w.EstimatedHours).ToString("0"))%"></div></div> }</td><td><span class="d-inline-flex align-items-center gap-2"><span class="ibub soft sm">@(w.Project?.Code ?? "?")</span>@w.Project?.Name</span></td>
             <td class="text-nowrap" data-order="@(w.StartDate?.ToString("yyyyMMdd"))">@w.StartDate?.ToString("dd MMM")</td>
             <td data-order="@(w.DueDate?.ToString("yyyyMMdd"))" class="text-nowrap @(w.IsOpen && w.DueDate < today ? "text-danger fw-semibold" : "")">@w.DueDate?.ToString("dd MMM")</td>
             <td><span class="pill @UiHelpers.PillClass(w.Priority)">@w.Priority</span></td>
@@ -25,4 +41,6 @@
             <td class="text-end text-nowrap"><a class="btn btn-sm btn-soft" href="/Timesheets?task=@w.Id"><i class="bi bi-stopwatch"></i> Log time</a></td>
         </tr>
     }
-    </tbody></table></div></div>
+    </tbody></table></div>
+    @if (items.Count == 0) { <div class="empty">@Ui.EmptyArt("check2-square")<h5>Nothing in this view</h5><p>Tasks assigned to you show up here. Try “All open” or create a task.</p></div> }
+</div>

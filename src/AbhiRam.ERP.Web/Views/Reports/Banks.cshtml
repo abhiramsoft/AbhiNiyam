@@ -18,5 +18,5 @@
         <div class="small text-muted mt-2">Opening @b.Account.OpeningBalance.ToString("N2") on @b.Account.OpeningDate.ToString("dd MMM yyyy")</div>
     </div><div class="card-footer bg-white"><a class="small" href="/m/BankTransaction">Transactions</a></div></div></div>
 }
-@if (Model.Count == 0) { <div class="col-12"><div class="card"><div class="empty"><i class="bi bi-bank"></i><h5>No bank accounts yet</h5><p>Add the company's current account with its opening balance.</p><a class="btn btn-brand" href="/m/BankAccount/Create">Add bank account</a></div></div></div> }
+@if (Model.Count == 0) { <div class="col-12"><div class="card"><div class="empty">@Ui.EmptyArt("bank")<h5>No bank accounts yet</h5><p>Add the company's current account with its opening balance.</p><a class="btn btn-brand" href="/m/BankAccount/Create">Add bank account</a></div></div></div> }
 </div>

@@ -30,9 +30,9 @@
 </div>
 
 <div class="tiles mb-3">
-            <a class="tile" href="/Timesheets"><span class="ic"><i class="bi bi-clock"></i></span><div><div class="lbl">Hours this week</div><div class="val">@Model.MyHoursThisWeek.ToString("0.#")h @Trend(Model.MyHoursThisWeek, Model.MyHoursLastWeek)</div><div class="sub">vs @Model.MyHoursLastWeek.ToString("0.#")h last week</div></div></a>
-            <a class="tile" href="/WorkItems/My"><span class="ic"><i class="bi bi-list-check"></i></span><div><div class="lbl">Open tasks</div><div class="val">@Model.MyOpenCount @if (Model.MyOverdueCount > 0) { <span class="trend down">@Model.MyOverdueCount late</span> }</div><div class="sub">assigned to you</div></div></a>
-            <a class="tile" href="/WorkItems/My?view=done"><span class="ic"><i class="bi bi-patch-check"></i></span><div><div class="lbl">Completed this month</div><div class="val">@Model.MyDoneThisMonth @Trend(Model.MyDoneThisMonth, Model.MyDoneLastMonth)</div><div class="sub">@Model.MyDoneLastMonth last month</div></div></a>
+            <a class="tile" href="/Timesheets"><span class="ic"><i class="bi bi-clock"></i></span><div><div class="lbl">Hours this week</div><div class="val">@Model.MyHoursThisWeek.ToString("0.#")h @Trend(Model.MyHoursThisWeek, Model.MyHoursLastWeek)</div><div class="sub">vs @Model.MyHoursLastWeek.ToString("0.#")h last week</div></div><span class="tile-viz">@Ui.Bars(Model.MyDays.Select(d => d.Hours), "brand", 70, 34)</span></a>
+            <a class="tile" href="/WorkItems/My"><span class="ic"><i class="bi bi-list-check"></i></span><div><div class="lbl">Open tasks</div><div class="val">@Model.MyOpenCount @if (Model.MyOverdueCount > 0) { <span class="trend down">@Model.MyOverdueCount late</span> }</div><div class="sub">assigned to you</div></div><span class="tile-viz">@Ui.Ring(Model.MyOpenCount == 0 ? 100 : (Model.MyOpenCount - Model.MyOverdueCount) * 100.0 / Model.MyOpenCount, null, 46, Model.MyOverdueCount > 0 ? "accent" : "brand", "Open tasks on time")</span></a>
+            <a class="tile" href="/WorkItems/My?view=done"><span class="ic"><i class="bi bi-patch-check"></i></span><div><div class="lbl">Completed this month</div><div class="val">@Model.MyDoneThisMonth @Trend(Model.MyDoneThisMonth, Model.MyDoneLastMonth)</div><div class="sub">@Model.MyDoneLastMonth last month</div></div><span class="tile-viz">@Ui.Spark(new decimal[] { Model.MyDoneLastMonth, Model.MyDoneThisMonth }, "accent", 70, 34)</span></a>
             <a class="tile" href="/Workflow"><span class="ic"><i class="bi bi-inbox"></i></span><div><div class="lbl">Waiting for you</div><div class="val">@Model.InboxCount</div><div class="sub">approvals and reviews</div></div></a>
         </div>
 
@@ -46,7 +46,7 @@
                     <div class="seg" id="segMonths"><button class="on" data-k="both">Both</button><button data-k="rev">Revenue</button><button data-k="exp">Spending</button></div>
                 }
             </div>
-            <div class="card-body pt-2"><canvas id="chartMain" height="118"></canvas>
+            <div class="card-body pt-2"><div class="chart-box" style="height:290px"><canvas id="chartMain"></canvas></div>
                 <div class="d-flex justify-content-between align-items-center small text-muted mt-2">
                     @if (c is not null)
                     {
@@ -58,6 +58,17 @@
                         <span><span class="dot me-1" style="background:var(--brand)"></span>Hours logged</span><span>Total <b class="text-body fs-6 ms-1">@Model.MyHoursThisWeek.ToString("0.#")h</b></span>
                     }
                 </div>
+                @if (c is not null && c.Projects.Count > 0)
+                {
+                    <div class="proj-rings">
+                    @foreach (var pr in c.Projects.Take(4))
+                    {
+                        var tot = pr.Open + pr.Done;
+                        <a class="pr" href="/Projects/Board/@pr.Project.Id">@Ui.Ring(tot == 0 ? 0 : pr.Done * 100.0 / tot, null, 50, pr.Overdue > 0 ? "accent" : "brand")
+                            <span><b>@pr.Project.Name</b><small>@pr.Open open · @pr.ActualHours.ToString("0.#") h logged</small></span></a>
+                    }
+                    </div>
+                }
             </div>
         </div>
     </div>
@@ -114,14 +125,14 @@
             <div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Project</th><th class="num">Open</th><th class="num">Overdue</th><th class="num">Done</th><th class="num">Hours</th><th>Health</th></tr></thead><tbody>
             @foreach (var p in c.Projects)
             {
-                <tr><td><a href="/Projects/Details/@p.Project.Id">@p.Project.Name</a><div class="small text-muted">@p.Project.Code</div></td><td class="num">@p.Open</td><td class="num @(p.Overdue > 0 ? "text-danger fw-semibold" : "")">@p.Overdue</td><td class="num">@p.Done</td>
+                <tr><td><a class="d-flex align-items-center gap-2 text-decoration-none" href="/Projects/Details/@p.Project.Id">@Ui.Ring(p.Open + p.Done == 0 ? 0 : p.Done * 100.0 / (p.Open + p.Done), null, 40)<span><span class="fw-semibold text-body">@p.Project.Name</span><small class="d-block text-muted">@p.Project.Code</small></span></a></td><td class="num">@p.Open</td><td class="num @(p.Overdue > 0 ? "text-danger fw-semibold" : "")">@p.Overdue</td><td class="num">@p.Done</td>
                     <td class="num" style="min-width:150px">@p.ActualHours.ToString("0.#") / @p.EstHours.ToString("0.#")<div class="progress mt-1"><div class="progress-bar" style="width:@(p.EstHours == 0 ? 0 : Math.Min(100, (int)(p.ActualHours / p.EstHours * 100)))%"></div></div></td>
                     <td><span class="pill @(p.Health == "Green" ? "pill-green" : p.Health == "Amber" ? "pill-orange" : "pill-red")">@p.Health</span></td></tr>
             }
             @if (c.Projects.Count == 0) { <tr><td colspan="6" class="text-muted">No active projects.</td></tr> }
             </tbody></table></div></div></div>
         <div class="col-xl-4"><div class="card h-100"><div class="card-header">Attention needed</div><div class="card-body pt-2">
-            @if (c.Alerts.Count == 0) { <div class="text-muted"><i class="bi bi-check-circle text-success me-1"></i>Nothing needs attention right now.</div> }
+            @if (c.Alerts.Count == 0) { <div class="empty py-2">@Ui.EmptyArt("check2-circle")<h5>All clear</h5><p>Nothing needs attention right now.</p></div> }
             @foreach (var a in c.Alerts)
             {
                 <a class="alert-row text-decoration-none" href="@a.Url"><i class="bi bi-@(a.Severity == "danger" ? "exclamation-octagon-fill text-danger" : a.Severity == "warning" ? "exclamation-triangle-fill text-warning" : "info-circle-fill text-primary")"></i><span class="text-body">@a.Text</span></a>
@@ -135,9 +146,9 @@
     <div class="list-group list-group-flush list-tight">
     @foreach (var p in Model.Inbox.Take(6))
     {
-        <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="@p.Url"><span class="pill pill-blue">@p.Kind</span><span class="fw-semibold text-body flex-grow-1">@p.Title</span><small class="text-muted">@p.Detail</small></a>
+        <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="@p.Url"><span class="ibub sm">@Ui.Initials(p.Kind)</span><span class="pill pill-blue">@p.Kind</span><span class="fw-semibold text-body flex-grow-1">@p.Title</span><small class="text-muted">@p.Detail</small></a>
     }
-    @if (Model.Inbox.Count == 0) { <div class="list-group-item text-muted">Nothing waiting for you.</div> }
+    @if (Model.Inbox.Count == 0) { <div class="list-group-item text-muted d-flex align-items-center gap-3 py-3"><span class="ibub soft"><i class="bi bi-inbox"></i></span><span><b class="text-body d-block">Inbox zero</b>Nothing is waiting for your approval.</span></div> }
     </div>
 </div>
 
@@ -156,7 +167,7 @@
     const chart = new Chart(el, { type: 'line', data: { labels, datasets: [
         { label: 'Revenue', data: rev, borderColor: '#2F73E0', backgroundColor: grad('rgba(47,115,224,.18)'), fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5 },
         { label: 'Spending', data: exp, borderColor: '#FF8333', backgroundColor: 'transparent', tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5 }] },
-        options: { interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, suggestedMax: 10000, border: { display: false }, ticks: { callback: v => '₹' + Number(v).toLocaleString('en-IN') } }, x: { grid: { display: false }, border: { display: false } } } } });
+        options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, suggestedMax: 10000, border: { display: false }, ticks: { callback: v => '₹' + Number(v).toLocaleString('en-IN') } }, x: { grid: { display: false }, border: { display: false } } } } });
     document.querySelectorAll('#segMonths button').forEach(b => b.addEventListener('click', () => {
         document.querySelectorAll('#segMonths button').forEach(x => x.classList.toggle('on', x === b));
         chart.data.datasets[0].hidden = b.dataset.k === 'exp'; chart.data.datasets[1].hidden = b.dataset.k === 'rev'; chart.update();

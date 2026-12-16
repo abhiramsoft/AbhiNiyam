@@ -24,7 +24,7 @@
     {
         var u = r.User;
         <tr>
-            <td class="fw-semibold">@u.FullName</td><td>@u.Email</td><td>@(r.Employee?.EmployeeCode)</td>
+            <td>@Ui.Person(u.FullName)</td><td>@u.Email</td><td>@(r.Employee?.EmployeeCode)</td>
             <td>@foreach (var role in r.Roles) { <span class="pill @UiHelpers.PillClass(role) me-1">@role</span> }</td>
             <td>@(r.LastLoginUtc is { } l ? Time.Local(l).ToString("dd MMM yyyy h:mm tt") : "Never")</td>
             <td>@if (u.IsActive) { <span class="pill pill-green">Active</span> } else { <span class="pill pill-red">Disabled</span> } @if (u.TwoFactorEnabled) { <i class="bi bi-shield-check text-success ms-1" title="Two-step sign-in on"></i> }</td>

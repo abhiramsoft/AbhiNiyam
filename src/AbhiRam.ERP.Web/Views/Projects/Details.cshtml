@@ -8,7 +8,7 @@
 }
 <div class="page-head">
     <div><div class="crumbs"><a href="/">Home</a> / <a href="/Projects">Projects</a></div>
-        <h1><span class="pill pill-blue me-2 align-middle">@p.Code</span>@p.Name</h1>
+        <h1><span class="ibub" style="width:46px;height:46px;border-radius:14px;font-size:.9rem;font-weight:800">@p.Code</span>@p.Name</h1>
         <div class="sub">@Model.ProductName @(Model.ManagerName is null ? "" : "· Manager " + Model.ManagerName) @(Model.LeadName is null ? "" : "· Tech lead " + Model.LeadName)</div></div>
     <div class="d-flex gap-2">
         <a class="btn btn-soft" href="/Projects/Board/@p.Id"><i class="bi bi-kanban me-1"></i>Board</a>
@@ -28,7 +28,7 @@
             <thead><tr><th>ID</th><th>Title</th><th>Assignee</th><th>Due</th><th>Priority</th><th>Status</th><th class="num">Hours</th></tr></thead><tbody>
             @foreach (var w in Model.Items)
             {
-                <tr><td class="text-muted small">@w.Key</td><td><a href="/WorkItems/Details/@w.Id">@w.Title</a></td><td>@w.Assignee?.FullName</td>
+                <tr><td class="text-muted small">@w.Key</td><td><a href="/WorkItems/Details/@w.Id">@w.Title</a></td><td>@Ui.Person(w.Assignee?.FullName)</td>
                     <td data-order="@(w.DueDate?.ToString("yyyyMMdd"))" class="@(w.IsOpen && w.DueDate < today ? "text-danger fw-semibold" : "")">@w.DueDate?.ToString("dd MMM")</td>
                     <td><span class="pill @UiHelpers.PillClass(w.Priority)">@w.Priority</span></td><td><span class="pill @UiHelpers.PillClass(w.Status)">@EntityMeta.Format(w.Status)</span></td>
                     <td class="num">@w.ActualHours.ToString("0.##") / @w.EstimatedHours.ToString("0.##")</td></tr>
@@ -41,7 +41,7 @@
             @foreach (var m in p.Members.OrderBy(m => m.Role))
             {
                 <div class="list-group-item d-flex justify-content-between align-items-center">
-                    <span><span class="erp-avatar me-2">@(m.Employee?.FirstName[..1])</span>@m.Employee?.FullName<br /><small class="text-muted ms-5">@EntityMeta.Format(m.Role) · @m.AllocationPercent% · @Model.HoursByPerson.GetValueOrDefault(m.EmployeeId).ToString("0.#") h</small></span>
+                    <span class="d-flex align-items-center gap-2">@Ui.Avatar(m.Employee?.FullName)<span>@m.Employee?.FullName<br /><small class="text-muted">@EntityMeta.Format(m.Role) · @m.AllocationPercent% · @Model.HoursByPerson.GetValueOrDefault(m.EmployeeId).ToString("0.#") h</small></span></span>
                     @if (Model.CanLead) { <form method="post" action="/Projects/RemoveMember/@p.Id" data-confirm="Remove @m.Employee?.FullName from the project?">@Html.AntiForgeryToken()<input type="hidden" name="memberId" value="@m.Id" /><button class="btn btn-sm btn-icon text-danger"><i class="bi bi-x-lg"></i></button></form> }
                 </div>
             }
