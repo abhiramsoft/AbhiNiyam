@@ -5,7 +5,7 @@ application and never run automatically: run them yourself in SSMS or Azure Data
 
 | Script | What it inserts |
 |---|---|
-| `2027-01_team_task_plan.sql` | **Deletes** the tasks loaded by any earlier task-plan script, then inserts 463 dated tasks, 4 Jan to 5 Jul 2027, around one goal: understand CareConnect, find US leads, win the first US client and connect CareConnect to it. Upender (116), the QA manager (116), Summith (116: CareConnect development) and Sricharan (115: CareConnect testing and US lead research). Also adds the interns as employees and project members if they are missing. |
+| `2027-01_team_task_plan.sql` | **Deletes** the tasks loaded by any earlier task-plan script, then inserts 567 dated tasks, 4 Jan to 5 Jul 2027, around one goal: understand CareConnect, find US leads, win the first US client and connect CareConnect to it. Upender (142), the QA manager (142), Summith (142: CareConnect development) and Sricharan (141: CareConnect testing and US lead research). All four also get one growth task a week (learn our products, marketing, sales, advertising) in a *Marketing and sales* (MKT) project. Also adds the interns as employees and project members if they are missing. |
 
 Before running: finish the setup wizard, add the QA manager under HR > Employees with
 employment type *Founder*, and check the names at the top of the script. The script runs in one
