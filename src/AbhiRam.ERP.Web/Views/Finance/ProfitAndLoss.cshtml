@@ -15,7 +15,7 @@
 </div>
 @section Scripts {<script>
 new Chart(document.getElementById('pl'), { type: 'line', data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(months.Select(m => m.Month.ToString("MMM yy")))), datasets: [
-  { label: 'Revenue', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(months.Select(m => m.Revenue))), borderColor: '#007BFF', backgroundColor: 'rgba(0,123,255,.12)', fill: true, tension: .35 },
-  { label: 'Expenses', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(months.Select(m => m.Expense))), borderColor: '#FF6F00', backgroundColor: 'rgba(255,111,0,.10)', fill: true, tension: .35 }] },
+  { label: 'Revenue', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(months.Select(m => m.Revenue))), borderColor: '#2F73E0', backgroundColor: 'rgba(47,115,224,.12)', fill: true, tension: .35 },
+  { label: 'Expenses', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(months.Select(m => m.Expense))), borderColor: '#FF8333', backgroundColor: 'rgba(255,131,51,.10)', fill: true, tension: .35 }] },
   options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } } });
 </script>}

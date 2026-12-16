@@ -19,7 +19,7 @@
 @if (l.Status == OfferLetterStatus.Draft) { <div class="alert alert-info d-print-none small">Draft. A second person (for example the other founder) approves it as final before it is sent. Use your browser's Print and choose "Save as PDF" to get a PDF.</div> }
 <div class="letter">
     <div class="lh">
-        <div class="d-flex align-items-center gap-3"><span class="erp-logo" style="width:46px;height:46px;font-size:1.1rem">AR</span>
+        <div class="d-flex align-items-center gap-3"><img src="~/img/abhiram-wordmark.png" alt="abhiram" style="height:40px;width:auto" />
             <div><div class="co">@(c?.LegalName ?? "Abhi Ram Software Solutions Pvt. Ltd.")</div><div class="small text-muted">@c?.RegisteredAddress</div>
                 <div class="small text-muted">@(c?.Cin is null ? "" : "CIN " + c.Cin) @(c?.Gstin is null ? "" : "· GSTIN " + c.Gstin) @(c?.Website is null ? "" : "· " + c.Website)</div></div></div>
         <div class="tag text-end">@(c?.Tagline ?? "Innovation, Trust, and Experience.")</div>
@@ -41,7 +41,7 @@
                 @foreach (var x in l.Lines.Where(x => x.Kind == PayLineKind.Deduction).OrderBy(x => x.SortOrder)) { <tr><td>@x.Name</td><td class="text-end">(@M(x.MonthlyAmount))</td><td class="text-end">(@M(x.MonthlyAmount * 12))</td></tr> }
                 <tr><th>Total deductions</th><th class="text-end">(@M(l.MonthlyDeductions))</th><th class="text-end">(@M(l.MonthlyDeductions * 12))</th></tr>
             }
-            <tr style="background:#eef5ff"><th>Net pay (take-home)</th><th class="text-end">@M(l.NetMonthly)</th><th class="text-end">@M(l.NetMonthly * 12)</th></tr>
+            <tr style="background:#F0F4FD"><th>Net pay (take-home)</th><th class="text-end">@M(l.NetMonthly)</th><th class="text-end">@M(l.NetMonthly * 12)</th></tr>
             @if (l.Lines.Any(x => x.Kind == PayLineKind.EmployerContribution))
             {
                 <tr><td colspan="3"><strong>Employer contributions</strong> (paid by the company in addition to pay)</td></tr>

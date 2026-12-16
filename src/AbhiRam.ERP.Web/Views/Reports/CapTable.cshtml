@@ -15,5 +15,5 @@
     @foreach (var e in hist) { <tr><td>@e.EntryDate.ToString("dd MMM yyyy")</td><td>@names.GetValueOrDefault(e.ShareholderId)</td><td>@EntityMeta.Format(e.EntryType)</td><td class="num">@e.SignedShares.ToString("N0")</td><td class="num">@e.FaceValue</td><td class="small">@e.Notes</td></tr> }
     </tbody></table></div></div>
 @section Scripts {<script>
-new Chart(document.getElementById('cap'), { type: 'doughnut', data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(r => r.Holder.FullName))), datasets: [{ data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(r => r.Percent))), backgroundColor: ['#007BFF', '#FF6F00', '#4A4A4A', '#80bdff', '#ffb380', '#9aa0a6'] }] }, options: { cutout: '60%', plugins: { legend: { position: 'bottom' } } } });
+new Chart(document.getElementById('cap'), { type: 'doughnut', data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(r => r.Holder.FullName))), datasets: [{ data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(r => r.Percent))), backgroundColor: ['#2F73E0', '#FF8333', '#5B6577', '#9CBDF2', '#ffb380', '#9aa0a6'] }] }, options: { cutout: '60%', plugins: { legend: { position: 'bottom' } } } });
 </script>}
