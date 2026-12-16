@@ -5,11 +5,13 @@ application and never run automatically: run them yourself in SSMS or Azure Data
 
 | Script | What it inserts |
 |---|---|
-| `2027-01_team_task_plan.sql` | 485 dated tasks, 4 Jan to 5 Jul 2027: Upender (136) and the QA manager (118) in a new *Company operations* (OPS) project, Summith (116: CareConnect, then Government AMS) and Sricharan (115: VisionCare, then Government AMS). Also adds the two interns as employees and project members if they are missing. |
+| `2027-01_team_task_plan.sql` | **Deletes** the tasks loaded by any earlier task-plan script, then inserts 463 dated tasks, 4 Jan to 5 Jul 2027, around one goal: understand CareConnect, find US leads, win the first US client and connect CareConnect to it. Upender (116), the QA manager (116), Summith (116: CareConnect development) and Sricharan (115: CareConnect testing and US lead research). Also adds the interns as employees and project members if they are missing. |
 
 Before running: finish the setup wizard, add the QA manager under HR > Employees with
 employment type *Founder*, and check the names at the top of the script. The script runs in one
-transaction and skips tasks that already exist, so running it twice is safe.
+transaction. It only deletes tasks that a task-plan script created (CreatedBy starts with
+`sql:team-task-plan-2027`); tasks typed into the ERP stay, and timesheet hours logged against a
+deleted task are kept. Running it again replaces the plan with a fresh copy.
 
-The intern tasks come from `Intern_6_Month_Daily_Task_Plan_2027.xlsx`; the founder and QA tasks
-from the six-month founder and QA manager plan (weekly rhythm, monthly focus and checkpoints).
+A readable copy of the same plan (one sheet per person) is kept with the project files as
+`Team_6_Month_Plan_2027.xlsx`.

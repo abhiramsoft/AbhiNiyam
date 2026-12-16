@@ -1,11 +1,27 @@
 /* =====================================================================================
-   AbhiNiyam ERP: team task plan, 4 Jan to 5 Jul 2027
-   Inserts the planned tasks for the four people at Abhi Ram Software Solutions:
-     * Upender (founder)            daily tasks from the six-month founder plan, project OPS
-     * QA manager (second founder)  daily tasks from the six-month QA plan, project OPS
-     * Summith (Intern 1)           116 daily tasks: CareConnect, then Government AMS from May
-     * Sricharan (Intern 2)         115 daily tasks: VisionCare, then Government AMS from May
-   Sources: Intern_6_Month_Daily_Task_Plan_2027.xlsx and "Six-month plan: Founder and QA Manager".
+   AbhiNiyam ERP: team task plan, 4 Jan to 5 Jul 2027 (version 2, simple startup plan)
+
+   One goal for the whole team for six months:
+     understand CareConnect -> find US leads -> win the first US client -> connect CareConnect
+     to that client and go live.
+
+   Who does what (one main task per working day, Mon to Fri, Telangana holidays skipped):
+     * Upender (founder)        116 tasks: product, US sales and leads, money, the interns
+     * QA manager (2nd founder) 116 tasks: testing, guiding the interns, LinkedIn and demo content
+     * Summith (Intern 1)       116 tasks: CareConnect development (4 to 5 hours a day)
+     * Sricharan (Intern 2)     115 tasks: CareConnect testing, US lead research, small coding
+   Every task title starts with its type: Learn, Setup, Build, Test, Market, Sales, Product,
+   Money, Team or Review. CareConnect work goes to project CC; money, team and review tasks
+   of the founders go to project OPS. VisionCare and Government AMS are paused for now.
+
+   WHAT THIS SCRIPT DOES (one transaction, all or nothing)
+     1. DELETES every task loaded by an earlier task-plan script (the old 485-task plan, and
+        this plan if it was loaded before). Only tasks created by these scripts are touched;
+        tasks you typed into the ERP yourself stay. Timesheet hours already logged against
+        a deleted task are kept (they stay on the project, just not linked to the task).
+     2. INSERTS the new plan above, with task keys starting again from CC-001 / OPS-001
+        (or after the highest key still in use).
+   So running it again simply replaces the plan with a fresh copy.
 
    HOW TO RUN
      1. Finish the ERP setup wizard first (company + Upender's login), and create the QA
@@ -13,8 +29,6 @@
      2. Check the four names below. Missing interns are created as employees (status Onboarding);
         give them logins later under Administration > Users.
      3. Run the whole script in SSMS / Azure Data Studio against the ERP database.
-   The script only INSERTS. It runs in one transaction and is safe to re-run: a task that
-   already exists for the same person, project, title and date is skipped.
    ===================================================================================== */
 SET NOCOUNT ON;
 SET QUOTED_IDENTIFIER ON;
@@ -27,9 +41,9 @@ SET XACT_ABORT ON;
 
 DECLARE @FounderFirstName nvarchar(100) = N'Upender';
 DECLARE @QaFirstName      nvarchar(100) = NULL;        -- first name of the QA manager; NULL = the other founder on file
-DECLARE @Intern1FirstName nvarchar(100) = N'Summith';  -- CareConnect, joins 4 Jan 2027
-DECLARE @Intern2FirstName nvarchar(100) = N'Sricharan';-- VisionCare, joins 6 Jan 2027
-DECLARE @By nvarchar(100) = N'sql:team-task-plan-2027';
+DECLARE @Intern1FirstName nvarchar(100) = N'Summith';  -- CareConnect development, joins 4 Jan 2027
+DECLARE @Intern2FirstName nvarchar(100) = N'Sricharan';-- CareConnect testing and leads, joins 6 Jan 2027
+DECLARE @By nvarchar(100) = N'sql:team-task-plan-2027-v2';
 DECLARE @Now datetime2 = SYSUTCDATETIME();
 
 IF OBJECT_ID('tempdb..#Plan') IS NOT NULL DROP TABLE #Plan;
@@ -39,3417 +53,2347 @@ CREATE TABLE #Plan (
     TaskDate date NOT NULL, EstimatedHours decimal(18,4) NOT NULL, Priority int NOT NULL);
 
 INSERT INTO #Plan (Person, ProjectCode, Title, Description, AcceptanceCriteria, TaskDate, EstimatedHours, Priority) VALUES
-(N'INTERN1', N'CC', N'Day 1: Welcome, policies, agreement, documents', N'Onboarding items 1-4. Company introduction (vision, products: CareConnect, VisionCare, Government AMS; tagline ''Innovation, Trust, and Experience''). Walk through company policies (working hours, attendance, leave, confidentiality, acceptable use). Review and sign the internship agreement and NDA. Submit joining documents (ID proof, address proof, education certificates, bank details for stipend, photo).
+(N'FOUNDER', N'OPS', N'Team: Welcome Summith and set up logins', N'What to do: Give Summith email, GitHub, ERP logins and the agreement and NDA. Explain the company and CareConnect in plain words.
 
-Deliverable: Signed internship agreement and NDA on file; document checklist complete; intern profile created.
+Done when: Summith has every login and signed papers.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 1 · Team · This month: January: understand CareConnect and who our US buyers are', N'Summith has every login and signed papers.', '2027-01-04', 3.0, 2),
+(N'FOUNDER', N'CC', N'Learn: Write CareConnect in one line', N'What to do: Finish this line: "CareConnect helps [who] in the US to [do what] so that [result]." Try 5 versions, pick one with the QA founder.
 
-Plan: day 1, week 1, month 1 · Onboarding · Onboarding', N'Signed internship agreement and NDA on file; document checklist complete; intern profile created.', '2027-01-04', 4.5, 2),
-(N'INTERN1', N'CC', N'Day 2: Email, system, GitHub access and dev environment', N'Onboarding items 5-7. Activate company email. Get GitHub access to the CareConnect repository and AbhiNiyam (read). Install: Visual Studio 2022+ (or latest), .NET 10 SDK, SQL Server Developer Edition + SSMS, Git, VS Code, Postman. Create and run a ''Hello World'' ASP.NET Core MVC app connected to local SQL Server.
+Done when: One line chosen and pinned in the ERP.
 
-Deliverable: Screenshot of running MVC app; first commit pushed to a personal sandbox branch; access checklist signed off by mentor.
+Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'One line chosen and pinned in the ERP.', '2027-01-05', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Team: Welcome Sricharan', N'What to do: Same as Summith: logins, papers, a simple intro.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Sricharan has every login and signed papers.
 
-Plan: day 2, week 1, month 1 · Onboarding · Onboarding', N'Screenshot of running MVC app; first commit pushed to a personal sandbox branch; access checklist signed off by mentor.', '2027-01-05', 4.5, 2),
-(N'INTERN1', N'CC', N'Day 3: Skill profile assessment and mentor assignment', N'Onboarding item 11. Mentor assigned and introduced; agree daily stand-up time. Complete a self-assessment and a 2-hour practical: C# (classes, LINQ, async), SQL (joins, group by), HTML/CSS/JS basics, Git. Mentor records actual levels in the Skill Profile sheet. Do not assume skills: the pace of weeks 2-4 is adjusted to this result.
+Week 1 · Team · This month: January: understand CareConnect and who our US buyers are', N'Sricharan has every login and signed papers.', '2027-01-06', 3.0, 2),
+(N'FOUNDER', N'CC', N'Learn: Pick our first US buyer type', N'What to do: Choose one starting group (example: small labs that send results to clinics, or health-tech startups that need EHR data). Write why.
 
-Deliverable: Skill Profile sheet filled (self rating + mentor rating per skill); learning plan adjustments noted.
+Done when: Choice written down, agreed with the QA founder.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Choice written down, agreed with the QA founder.', '2027-01-07', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Money: Friday: money check and December books', N'What to do: Record December bank entries in the ERP and check cash in hand.
 
-Plan: day 3, week 1, month 1 · Onboarding · Onboarding', N'Skill Profile sheet filled (self rating + mentor rating per skill); learning plan adjustments noted.', '2027-01-06', 4.5, 2),
-(N'INTERN1', N'CC', N'Day 4: Product architecture introduction', N'Onboarding item 8. Mentor walks through CareConnect: purpose, users, modules, solution structure, database, deployment. Intern reads existing docs and README and draws the architecture as they understand it.
+Done when: December books done; cash checked.
 
-Deliverable: One-page architecture notes + diagram reviewed by mentor; list of open questions.
+Week 1 · Money · This month: January: understand CareConnect and who our US buyers are', N'December books done; cash checked.', '2027-01-08', 3.0, 3),
+(N'FOUNDER', N'CC', N'Market: Make the LinkedIn company page and fix your own profile', N'What to do: Company page with logo, one line and the website link. Update your profile to say what you help US healthcare do.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Both pages live.
 
-Plan: day 4, week 1, month 1 · Onboarding · Onboarding', N'One-page architecture notes + diagram reviewed by mentor; list of open questions.', '2027-01-07', 4.5, 2),
-(N'INTERN1', N'CC', N'Day 5: Coding standards, security guidelines, first task', N'Onboarding items 9, 10, 12. Coding standards (naming, folder structure, async, no business logic in controllers, PR size). Security guidelines: secrets never in code, OWASP basics, healthcare data: use synthetic data only, never real patient data. First small task assigned (e.g. README fix, add one unit test, small UI text fix).
+Week 2 · Market · This month: January: understand CareConnect and who our US buyers are', N'Both pages live.', '2027-01-11', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Money: Set up how US clients will pay us', N'What to do: Check with the bank how foreign payments come in (SWIFT, or Wise, Payoneer, Skydo). Compare fees. Pick one.
 
-Deliverable: First pull request raised and reviewed; onboarding checklist 12/12 complete.
+Done when: One way chosen and the account opened or applied for.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 2 · Money · This month: January: understand CareConnect and who our US buyers are', N'One way chosen and the account opened or applied for.', '2027-01-12', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Review: Short week: founders'' check-in', N'What to do: 30 minutes with the QA founder: what went well, what to change.
 
-Evaluation: Weekly evaluation, week 1; Sprint checkpoint: Onboarding checklist 12/12; skill profile recorded by mentor.
+Done when: Notes saved.
 
-Plan: day 5, week 1, month 1 · Onboarding · Onboarding', N'First pull request raised and reviewed; onboarding checklist 12/12 complete.', '2027-01-08', 4.5, 3),
-(N'INTERN1', N'CC', N'Git workflow and code review', N'Branching model (main/develop/feature), commit message convention, pull requests, resolving merge conflicts, responding to review comments. Practice in sandbox repo.
+Week 2 · Review · This month: January: understand CareConnect and who our US buyers are', N'Notes saved.', '2027-01-13', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Money: File the LUT for export of services on the GST portal', N'What to do: Selling to US clients is "export of services". With an LUT you do not charge GST on those invoices. File it (a tax helper can do it for a small fee).
 
-Deliverable: PR with at least one review round addressed; merge conflict resolved.
+Done when: LUT filed and acknowledgement saved.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 3 · Money · This month: January: understand CareConnect and who our US buyers are', N'LUT filed and acknowledgement saved.', '2027-01-18', 3.0, 3),
+(N'FOUNDER', N'CC', N'Market: Website: one simple page for CareConnect', N'What to do: One page: problem, what CareConnect does, 3 screenshots, "Book a call" button. Keep it simple; better live than perfect.
 
-Plan: day 6, week 2, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'PR with at least one review round addressed; merge conflict resolved.', '2027-01-11', 4.5, 2),
-(N'INTERN1', N'CC', N'C# essentials refresher', N'Types, collections, LINQ, exceptions, async/await, records, nullable reference types. 10 short exercises with xUnit tests (depth based on Day 3 skill profile).
+Done when: Page live.
 
-Deliverable: Exercises repo with passing tests.
+Week 3 · Market · This month: January: understand CareConnect and who our US buyers are', N'Page live.', '2027-01-19', 3.0, 2),
+(N'FOUNDER', N'CC', N'Learn: Learn how US healthcare buys software', N'What to do: Read about how small US labs and clinics choose vendors, what they ask (HIPAA, BAA, security questions). One page of notes.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Notes shared with the team.
 
-Plan: day 7, week 2, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Exercises repo with passing tests.', '2027-01-12', 4.5, 2),
-(N'INTERN1', N'CC', N'OOP, SOLID and dependency injection', N'Interfaces, composition, SOLID with examples; .NET DI lifetimes (singleton/scoped/transient). Refactor an exercise to use DI.
+Week 3 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Notes shared with the team.', '2027-01-20', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Book a calendar link for US calls', N'What to do: Make a free calendar link with slots in US mornings (our evening, about 7:30 to 10:30 pm IST).
 
-Deliverable: Refactored exercise + short note explaining each SOLID principle with own example.
+Done when: Link on the website and LinkedIn.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 3 · Sales · This month: January: understand CareConnect and who our US buyers are', N'Link on the website and LinkedIn.', '2027-01-21', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Money: Friday: weekly money check', N'What to do: Record bank entries; check spend against ₹35,000 a month.
 
-Evaluation: Weekly evaluation, week 2
+Done when: Books up to date.
 
-Plan: day 8, week 2, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Refactored exercise + short note explaining each SOLID principle with own example.', '2027-01-13', 4.5, 3),
-(N'INTERN1', N'CC', N'SQL Server fundamentals', N'Tables, primary/foreign keys, constraints, joins, group by, indexes, decimal vs float for money, UTC timestamps. Design a small schema (e.g. Tasks, Timesheets) and write 15 queries.
+Week 3 · Money · This month: January: understand CareConnect and who our US buyers are', N'Books up to date.', '2027-01-22', 3.0, 3),
+(N'FOUNDER', N'CC', N'Learn: Make a simple security and HIPAA sheet for buyers', N'What to do: One page: how we keep data safe, where it is stored, who can see it, that we sign a BAA.
 
-Deliverable: SQL script (schema + queries) committed; mentor review.
+Done when: Sheet ready to send to leads.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 4 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Sheet ready to send to leads.', '2027-01-25', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Write the first outreach messages', N'What to do: 3 short LinkedIn messages and 1 email. Friendly, about their problem, no hard selling.
 
-Plan: day 9, week 3, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'SQL script (schema + queries) committed; mentor review.', '2027-01-18', 4.5, 2),
-(N'INTERN1', N'CC', N'SQL Server: transactions, procedures, query plans', N'Transactions and isolation basics, stored procedures vs EF Core, reading an execution plan, adding the right index.
+Done when: Messages ready, saved in the shared folder.
 
-Deliverable: Before/after query plan screenshots showing index effect.
+Week 4 · Sales · This month: January: understand CareConnect and who our US buyers are', N'Messages ready, saved in the shared folder.', '2027-01-27', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Check Sricharan''s first 25 leads', N'What to do: Are they the right buyer type? Pick the 10 best to contact first.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Top 10 marked in the CRM.
 
-Plan: day 10, week 3, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Before/after query plan screenshots showing index effect.', '2027-01-19', 4.5, 2),
-(N'INTERN1', N'CC', N'ASP.NET Core MVC fundamentals', N'Controllers, Razor views, layouts, partial views, ViewModels, tag helpers, routing. Start a mini app: ''Task Tracker''.
+Week 4 · Sales · This month: January: understand CareConnect and who our US buyers are', N'Top 10 marked in the CRM.', '2027-01-28', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Team: Month 1 reviews with both interns', N'What to do: 20 minutes each: what they learned, what was hard, what to change.
 
-Deliverable: Mini app with list/create/edit pages (in-memory).
+Done when: Notes saved in the ERP.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 4 · Team · This month: January: understand CareConnect and who our US buyers are', N'Notes saved in the ERP.', '2027-01-29', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Money: Pay January stipends and file the GST return', N'What to do: Pay both interns ₹10,000 by the 5th and record it in the ERP. File the GST return (nil if no sales) with the tax helper.
 
-Plan: day 11, week 3, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Mini app with list/create/edit pages (in-memory).', '2027-01-20', 4.5, 2),
-(N'INTERN1', N'CC', N'EF Core code-first with SQL Server', N'DbContext, entities, relationships, migrations, async queries, soft delete with global query filters. Connect the Task Tracker to SQL Server.
+Done when: Stipends paid and recorded; GST filed.
 
-Deliverable: Task Tracker persisting to SQL Server via migrations.
+Week 5 · Money · This month: February: make the demo and start finding US leads', N'Stipends paid and recorded; GST filed.', '2027-02-01', 3.0, 3),
+(N'FOUNDER', N'CC', N'Product: Agree the demo story with Summith', N'What to do: Demo: a lab sends results (HL7), CareConnect turns them into FHIR and sends them to a clinic app. List what''s missing.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Demo task list in the ERP.
 
-Plan: day 12, week 3, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Task Tracker persisting to SQL Server via migrations.', '2027-01-21', 4.5, 2),
-(N'INTERN1', N'CC', N'Validation and UI: Bootstrap 5, jQuery, DataTables', N'FluentValidation, client + server validation, Bootstrap 5 forms, jQuery AJAX calls, DataTables grid with search and paging.
+Week 5 · Product · This month: February: make the demo and start finding US leads', N'Demo task list in the ERP.', '2027-02-02', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Send 10 LinkedIn connection requests to leads', N'What to do: Use Sricharan''s lead list. Personal note, no selling.
 
-Deliverable: Task Tracker with validated forms and a searchable DataTables grid.
+Done when: 10 sent; logged in the CRM.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 5 · Sales · This month: February: make the demo and start finding US leads', N'10 sent; logged in the CRM.', '2027-02-03', 3.0, 3),
+(N'FOUNDER', N'CC', N'Market: Write your first LinkedIn post', N'What to do: Simple post: why healthcare data still moves by fax and files, and what we are building.
 
-Evaluation: Weekly evaluation, week 3
+Done when: Post published.
 
-Plan: day 13, week 3, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Task Tracker with validated forms and a searchable DataTables grid.', '2027-01-22', 4.5, 3),
-(N'INTERN1', N'CC', N'Testing, logging and error handling', N'xUnit + Moq unit tests for services, Serilog structured logging, centralized exception middleware, user-friendly error page.
+Week 5 · Market · This month: February: make the demo and start finding US leads', N'Post published.', '2027-02-04', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Friday: lead review', N'What to do: Look at the CRM: who replied, who to follow up.
 
-Deliverable: At least 10 unit tests; logs written to file/console.
+Done when: Next steps noted for each lead.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 5 · Sales · This month: February: make the demo and start finding US leads', N'Next steps noted for each lead.', '2027-02-05', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Make a free Upwork profile for integration work', N'What to do: Many US healthcare companies hire HL7 and FHIR help on Upwork. Set up a profile for the company with CareConnect as proof.
 
-Plan: day 14, week 4, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'At least 10 unit tests; logs written to file/console.', '2027-01-25', 4.5, 2),
-(N'INTERN1', N'CC', N'ASP.NET Core Web API and mini-project demo', N'REST endpoints with DTOs, status codes, Swagger/OpenAPI. Demo the complete Task Tracker to mentor.
+Done when: Profile live.
 
-Deliverable: Task Tracker API documented in Swagger; demo done; fundamentals checkpoint score recorded.
+Week 6 · Sales · This month: February: make the demo and start finding US leads', N'Profile live.', '2027-02-08', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Send 10 more LinkedIn requests', N'What to do: Same as last week.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: 10 sent; logged.
 
-Evaluation: Sprint checkpoint: Fundamentals checkpoint: mini-app demo + code review (rubric).
+Week 6 · Sales · This month: February: make the demo and start finding US leads', N'10 sent; logged.', '2027-02-09', 3.0, 3),
+(N'FOUNDER', N'CC', N'Product: Review Summith''s HL7 to FHIR code', N'What to do: Review pull requests; explain one thing to learn.
 
-Plan: day 15, week 4, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Task Tracker API documented in Swagger; demo done; fundamentals checkpoint score recorded.', '2027-01-27', 4.5, 3),
-(N'INTERN1', N'CC', N'Buffer / catch-up day', N'Finish carried-over tasks, address review comments, or pick a backlog item agreed with mentor.
+Done when: Reviews done.
 
-Deliverable: Carry-over list cleared or updated.
+Week 6 · Product · This month: February: make the demo and start finding US leads', N'Reviews done.', '2027-02-10', 3.0, 2),
+(N'FOUNDER', N'CC', N'Market: Second LinkedIn post', N'What to do: Share one thing we learned about HL7 or FHIR, in plain words.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Post published.
 
-Plan: day 16, week 4, month 1 · Buffer · Buffer', N'Carry-over list cleared or updated.', '2027-01-28', 4.5, 2),
-(N'INTERN1', N'CC', N'Interoperability overview and glossary', N'Why hospitals need integration engines; HL7 v2 vs FHIR vs CDA; message types ADT, ORM, ORU, SIU; segments MSH, EVN, PID, PV1, OBR, OBX. Build a glossary.
+Week 6 · Market · This month: February: make the demo and start finding US leads', N'Post published.', '2027-02-11', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Friday: lead review', N'What to do: Update every lead in the CRM.
 
-Deliverable: Glossary of 40+ terms in the project wiki.
+Done when: CRM up to date.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 6 · Sales · This month: February: make the demo and start finding US leads', N'CRM up to date.', '2027-02-12', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Apply to 5 Upwork integration jobs', N'What to do: Use Sricharan''s job list. Short, specific proposals.
 
-Evaluation: Weekly evaluation, week 4
+Done when: 5 proposals sent.
 
-Plan: day 17, week 4, month 1 · CareConnect · Healthcare integration domain', N'Glossary of 40+ terms in the project wiki.', '2027-01-29', 4.5, 3),
-(N'INTERN1', N'CC', N'HL7 v2 message structure deep dive', N'Delimiters (| ^ ~ \ &), segments, fields, components, repetitions, escape sequences, MSH-9 message type, MSH-10 control ID. Hand-parse 5 synthetic messages.
+Week 7 · Sales · This month: February: make the demo and start finding US leads', N'5 proposals sent.', '2027-02-15', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Send 10 more LinkedIn requests and follow up replies', N'What to do: Reply within a day to anyone who responds.
 
-Deliverable: Annotated breakdown of 5 messages.
+Done when: 10 sent; replies answered.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 7 · Sales · This month: February: make the demo and start finding US leads', N'10 sent; replies answered.', '2027-02-16', 3.0, 3),
+(N'FOUNDER', N'CC', N'Learn: Practise a 15-minute discovery call', N'What to do: Write 8 questions to ask a lead about their data problem (what systems, what is painful, who decides, budget). Practise with the QA founder.
 
-Plan: day 18, week 5, month 1 · CareConnect · Healthcare integration domain', N'Annotated breakdown of 5 messages.', '2027-02-01', 4.5, 2),
-(N'INTERN1', N'CC', N'FHIR R4 basics', N'Resources (Patient, Encounter, Observation, DiagnosticReport), RESTful interactions, JSON and XML representations, bundles. Explore a public FHIR test server with Postman using synthetic data.
+Done when: Question list ready; practised once.
 
-Deliverable: Postman collection with 10 FHIR requests.
+Week 7 · Learn · This month: February: make the demo and start finding US leads', N'Question list ready; practised once.', '2027-02-17', 3.0, 2),
+(N'FOUNDER', N'CC', N'Market: Third LinkedIn post', N'What to do: A short screen video of the demo in progress.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Monthly evaluation (month 1): self-assessment + mentor review using the rubric; update learning plan (1.5 h)
+Done when: Post published.
 
-Evaluation: Monthly evaluation, month 1
+Week 7 · Market · This month: February: make the demo and start finding US leads', N'Post published.', '2027-02-18', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Friday: lead review', N'What to do: Count: contacted, replied, calls booked.
 
-Plan: day 19, week 5, month 1 · CareConnect · Healthcare integration domain', N'Postman collection with 10 FHIR requests.', '2027-02-02', 4.5, 3),
-(N'INTERN1', N'CC', N'Transport: MLLP, SFTP, REST, ACK/NACK', N'MLLP framing (0x0B ... 0x1C 0x0D), ACK codes AA/AE/AR, SFTP file drops, REST APIs, when each is used.
+Done when: Numbers in the weekly note.
 
-Deliverable: One-page comparison note with sequence diagrams.
+Week 7 · Sales · This month: February: make the demo and start finding US leads', N'Numbers in the weekly note.', '2027-02-19', 3.0, 3),
+(N'FOUNDER', N'CC', N'Product: Approve the demo', N'What to do: Run the full demo story. Note last fixes.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Demo approved for leads.
 
-Plan: day 20, week 5, month 2 · CareConnect · Healthcare integration domain', N'One-page comparison note with sequence diagrams.', '2027-02-03', 4.5, 2),
-(N'INTERN1', N'CC', N'CareConnect codebase and backlog study', N'Read CareConnect solution, data model and open backlog items; pair with mentor on one backlog item.
+Week 8 · Product · This month: February: make the demo and start finding US leads', N'Demo approved for leads.', '2027-02-22', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Send 10 more LinkedIn requests', N'What to do: Same as before.
 
-Deliverable: Codebase walkthrough notes; domain quiz taken.
+Done when: 10 sent; logged.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 8 · Sales · This month: February: make the demo and start finding US leads', N'10 sent; logged.', '2027-02-23', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Email 10 top leads with the demo video', N'What to do: Short email with the 3-minute video and calendar link.
 
-Evaluation: Sprint checkpoint: Domain quiz (target 70%+); mentor Q&A on HL7 v2 vs FHIR.
+Done when: 10 emails sent.
 
-Plan: day 21, week 5, month 2 · CareConnect · Healthcare integration domain', N'Codebase walkthrough notes; domain quiz taken.', '2027-02-04', 4.5, 3),
-(N'INTERN1', N'CC', N'Parser design with tests first', N'Design Message/Segment/Field/Component classes. Write failing unit tests from the 5 annotated sample messages.
+Week 8 · Sales · This month: February: make the demo and start finding US leads', N'10 emails sent.', '2027-02-24', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Money: Month-end: close February books and check cash', N'What to do: Record all bank entries; compare spend with budget.
 
-Deliverable: Design note + red test suite.
+Done when: February books done.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 8 · Money · This month: February: make the demo and start finding US leads', N'February books done.', '2027-02-25', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Team: Month 2 reviews with both interns', N'What to do: 20 minutes each.
 
-Evaluation: Weekly evaluation, week 5
+Done when: Notes saved.
 
-Plan: day 22, week 5, month 2 · CareConnect · HL7 v2 parser', N'Design note + red test suite.', '2027-02-05', 4.5, 3),
-(N'INTERN1', N'CC', N'Delimiter detection and segment splitting', N'Read encoding characters from MSH-1/MSH-2; split segments on CR; handle LF/CRLF variants.
+Week 8 · Team · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-26', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Money: Pay February stipends and file GST', N'What to do: Pay by the 5th, record in the ERP; file GST with the tax helper.
 
-Deliverable: Tests for delimiters pass.
+Done when: Done and recorded.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 9 · Money · This month: March: talk to US leads and offer a small paid pilot', N'Done and recorded.', '2027-03-01', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: First discovery calls', N'What to do: Aim for 2 calls this week with US leads (evenings). Take notes; Summith or Sricharan listen in.
 
-Plan: day 23, week 6, month 2 · CareConnect · HL7 v2 parser', N'Tests for delimiters pass.', '2027-02-08', 4.5, 2),
-(N'INTERN1', N'CC', N'Fields, components and repetitions', N'Parse fields, components (^), sub-components (&), repetitions (~); 1-based HL7 field indexing.
+Done when: Call notes in the CRM.
 
-Deliverable: Field/component tests pass.
+Week 9 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'Call notes in the CRM.', '2027-03-02', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Apply to 5 more Upwork jobs', N'What to do: Same approach as before.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: 5 sent.
 
-Plan: day 24, week 6, month 2 · CareConnect · HL7 v2 parser', N'Field/component tests pass.', '2027-02-09', 4.5, 2),
-(N'INTERN1', N'CC', N'Escape sequences and typed accessors', N'Handle \F\ \S\ \T\ \R\ \E\; typed accessors for MSH, PID, PV1 (e.g. PatientId, Name, DOB).
+Week 9 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'5 sent.', '2027-03-03', 3.0, 3),
+(N'FOUNDER', N'CC', N'Market: LinkedIn post: what US leads are telling us', N'What to do: Share one common problem you heard (no names).
 
-Deliverable: Accessor tests pass.
+Done when: Post published.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 9 · Market · This month: March: talk to US leads and offer a small paid pilot', N'Post published.', '2027-03-04', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Friday: lead review', N'What to do: Contacted, replied, calls, next steps.
 
-Plan: day 25, week 6, month 2 · CareConnect · HL7 v2 parser', N'Accessor tests pass.', '2027-02-10', 4.5, 2),
-(N'INTERN1', N'CC', N'Message validation rules', N'Required segments per message type, required fields, max lengths, date format checks; return a list of validation errors (not exceptions).
+Done when: CRM up to date.
 
-Deliverable: Validation result model + tests for valid/invalid messages.
+Week 9 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'CRM up to date.', '2027-03-05', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Discovery calls and follow-ups', N'What to do: Calls booked from outreach; send a short thank-you and next step after each.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Follow-ups sent within a day.
 
-Plan: day 26, week 6, month 2 · CareConnect · HL7 v2 parser', N'Validation result model + tests for valid/invalid messages.', '2027-02-11', 4.5, 2),
-(N'INTERN1', N'CC', N'Persist messages to SQL Server', N'Tables: Messages (raw, type, control ID, status, received UTC), MessageErrors. EF Core entities + migration + indexes on ControlId and ReceivedUtc.
+Week 10 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'Follow-ups sent within a day.', '2027-03-08', 3.0, 3),
+(N'FOUNDER', N'CC', N'Product: Decide what to add from call feedback', N'What to do: Pick the top 3 requests leads asked for. Add to Summith''s tasks.
 
-Deliverable: Migration applied; repository tests.
+Done when: 3 tasks in the ERP.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 10 · Product · This month: March: talk to US leads and offer a small paid pilot', N'3 tasks in the ERP.', '2027-03-09', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Review: Short week: founders'' check-in', N'What to do: What is working in sales, what is not. Change one thing.
 
-Evaluation: Weekly evaluation, week 6
+Done when: Notes saved.
 
-Plan: day 27, week 6, month 2 · CareConnect · HL7 v2 parser', N'Migration applied; repository tests.', '2027-02-12', 4.5, 3),
-(N'INTERN1', N'CC', N'Message list screen', N'MVC page with DataTables server-side paging, filters (type, status, date).
+Week 10 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Notes saved.', '2027-03-12', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Offer a small paid pilot', N'What to do: Make a simple pilot offer: one integration, fixed price, 4 to 6 weeks. Keep the price low to get the first logo.
 
-Deliverable: Working list page with filters.
+Done when: One-page pilot offer ready.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 11 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'One-page pilot offer ready.', '2027-03-15', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Send the pilot offer to the 5 warmest leads', N'What to do: Personal email to each with the offer.
 
-Plan: day 28, week 7, month 2 · CareConnect · HL7 v2 parser', N'Working list page with filters.', '2027-02-15', 4.5, 2),
-(N'INTERN1', N'CC', N'Message detail and upload screens', N'Detail view showing segment/field tree; paste/upload HL7 message and show validation result.
+Done when: 5 offers sent.
 
-Deliverable: Upload + detail screens working end to end.
+Week 11 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'5 offers sent.', '2027-03-16', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Apply to 5 more Upwork jobs', N'What to do: Same as before.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: 5 sent.
 
-Plan: day 29, week 7, month 2 · CareConnect · HL7 v2 parser', N'Upload + detail screens working end to end.', '2027-02-16', 4.5, 2),
-(N'INTERN1', N'CC', N'Edge cases and test hardening', N'Empty fields, trailing delimiters, Z-segments, very large messages. Add 20 more synthetic test messages.
+Week 11 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'5 sent.', '2027-03-17', 3.0, 3),
+(N'FOUNDER', N'CC', N'Market: LinkedIn post: the demo video', N'What to do: Post the 3-minute demo.
 
-Deliverable: Test suite expanded; coverage noted.
+Done when: Post published.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 11 · Market · This month: March: talk to US leads and offer a small paid pilot', N'Post published.', '2027-03-18', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Friday: lead review', N'What to do: Update the CRM.
 
-Evaluation: Sprint checkpoint: Parser passes all sample-message tests; code review: structure and test quality.
+Done when: CRM up to date.
 
-Plan: day 30, week 7, month 2 · CareConnect · HL7 v2 parser', N'Test suite expanded; coverage noted.', '2027-02-17', 4.5, 3),
-(N'INTERN1', N'CC', N'ACK message generation', N'Build AA/AE/AR ACK with MSA segment referencing MSH-10; tests.
+Week 11 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'CRM up to date.', '2027-03-19', 3.0, 3),
+(N'FOUNDER', N'CC', N'Learn: Prepare a simple contract and BAA', N'What to do: Find a simple services agreement and a BAA template. Have a lawyer or legal service check them once.
 
-Deliverable: ACK builder with tests.
+Done when: Templates ready to send.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 12 · Learn · This month: March: talk to US leads and offer a small paid pilot', N'Templates ready to send.', '2027-03-22', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Follow up every open offer', N'What to do: One polite follow-up each.
 
-Plan: day 31, week 7, month 2 · CareConnect · ACK generation and FHIR mapping', N'ACK builder with tests.', '2027-02-18', 4.5, 2),
-(N'INTERN1', N'CC', N'FHIR SDK and Patient mapping', N'Add the Firely .NET SDK (Hl7.Fhir.R4); map PID to FHIR Patient (identifiers, name, gender, birthDate, address, telecom).
+Done when: Follow-ups sent.
 
-Deliverable: Patient mapping tests pass; JSON output validated.
+Week 12 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'Follow-ups sent.', '2027-03-24', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Review: Short week: founders'' check-in', N'What to do: Pipeline and cash check.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Notes saved.
 
-Evaluation: Weekly evaluation, week 7
+Week 12 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Notes saved.', '2027-03-25', 3.0, 2),
+(N'FOUNDER', N'CC', N'Product: Put CareConnect on a cloud test server with Summith', N'What to do: Small Azure server for leads to try. Keep the cost low.
 
-Plan: day 32, week 7, month 2 · CareConnect · ACK generation and FHIR mapping', N'Patient mapping tests pass; JSON output validated.', '2027-02-19', 4.5, 3),
-(N'INTERN1', N'CC', N'Encounter mapping', N'Map PV1 (patient class, location, attending doctor, admit time) to Encounter.
+Done when: Test site works.
 
-Deliverable: Encounter mapping tests.
+Week 13 · Product · This month: March: talk to US leads and offer a small paid pilot', N'Test site works.', '2027-03-29', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: More calls and follow-ups', N'What to do: Aim for 3 calls this week.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Notes in the CRM.
 
-Plan: day 33, week 8, month 2 · CareConnect · ACK generation and FHIR mapping', N'Encounter mapping tests.', '2027-02-22', 4.5, 2),
-(N'INTERN1', N'CC', N'Observation mapping from ORU', N'Map OBR/OBX to DiagnosticReport and Observation (value types NM, ST, CE, units, reference range).
+Week 13 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'Notes in the CRM.', '2027-03-30', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Money: Close March and the financial year books', N'What to do: Record every entry up to 31 March in the ERP; keep bank statements.
 
-Deliverable: Observation mapping tests.
+Done when: FY 2026-27 books closed in the ERP.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 13 · Money · This month: March: talk to US leads and offer a small paid pilot', N'FY 2026-27 books closed in the ERP.', '2027-03-31', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Apply to 5 more Upwork jobs', N'What to do: Same as before.
 
-Plan: day 34, week 8, month 2 · CareConnect · ACK generation and FHIR mapping', N'Observation mapping tests.', '2027-02-23', 4.5, 2),
-(N'INTERN1', N'CC', N'Configurable mapping model', N'Tables for mapping profiles and rules (source path, target path, transform type, default value). Seed rules for Patient.
+Done when: 5 sent.
 
-Deliverable: Migration + seeded mapping profile.
+Week 13 · Sales · This month: April: win the first US client and start the integration', N'5 sent.', '2027-04-01', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Team: Month 3 reviews with both interns', N'What to do: 20 minutes each.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Notes saved.
 
-Plan: day 35, week 8, month 2 · CareConnect · ACK generation and FHIR mapping', N'Migration + seeded mapping profile.', '2027-02-24', 4.5, 2),
-(N'INTERN1', N'CC', N'Mapping engine', N'Engine that applies DB-driven rules; transforms: date format, code lookup, concatenation, default. Unit tests.
+Week 13 · Team · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-02', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Close the first US client', N'What to do: Push the best lead to a yes: answer last questions, send contract and BAA, agree start date. If no yes yet, keep the top 3 warm and pick the best lead as a "design partner" for free.
 
-Deliverable: Engine produces same output as hand-coded Patient mapping.
+Done when: Signed client, or design partner agreed.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 14 · Sales · This month: April: win the first US client and start the integration', N'Signed client, or design partner agreed.', '2027-04-06', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Money: Pay March stipends and file GST', N'What to do: Pay by the 5th, record in the ERP; file GST.
 
-Plan: day 36, week 8, month 2 · CareConnect · ACK generation and FHIR mapping', N'Engine produces same output as hand-coded Patient mapping.', '2027-02-25', 4.5, 2),
-(N'INTERN1', N'CC', N'JSON/XML output and conversion', N'Serialize FHIR resources as JSON and XML; XML/JSON conversion utility; schema validation.
+Done when: Done and recorded.
 
-Deliverable: Both formats validated for sample messages.
+Week 14 · Money · This month: April: win the first US client and start the integration', N'Done and recorded.', '2027-04-08', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Review: Short week: founders'' check-in', N'What to do: Plan the integration work.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Notes saved.
 
-Evaluation: Weekly evaluation, week 8
+Week 14 · Review · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-09', 3.0, 2),
+(N'FOUNDER', N'CC', N'Product: Client kick-off call', N'What to do: With the client: their systems, message types, how data moves, test system access, deadlines. Interns listen in.
 
-Plan: day 37, week 8, month 2 · CareConnect · ACK generation and FHIR mapping', N'Both formats validated for sample messages.', '2027-02-26', 4.5, 3),
-(N'INTERN1', N'CC', N'Mapping admin UI', N'CRUD screens for mapping profiles/rules with validation and a ''test mapping'' preview.
+Done when: Kick-off notes and the integration task list in the ERP.
 
-Deliverable: Admin can edit a rule and preview the result.
+Week 15 · Product · This month: April: win the first US client and start the integration', N'Kick-off notes and the integration task list in the ERP.', '2027-04-12', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Money: Send the first invoice (if signed)', N'What to do: Export invoice with LUT wording, in USD. Record it in the ERP.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Invoice sent and recorded.
 
-Plan: day 38, week 9, month 2 · CareConnect · ACK generation and FHIR mapping', N'Admin can edit a rule and preview the result.', '2027-03-01', 4.5, 2),
-(N'INTERN1', N'CC', N'Mapping regression test pack', N'Run 20 synthetic messages through mappings; compare against expected JSON fixtures.
+Week 15 · Money · This month: April: win the first US client and start the integration', N'Invoice sent and recorded.', '2027-04-13', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Review: Short week: founders'' check-in', N'What to do: Check the plan for the integration.
 
-Deliverable: Regression pack in CI-ready test project.
+Done when: Notes saved.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Monthly evaluation (month 2): self-assessment + mentor review using the rubric; update learning plan (1.5 h)
+Week 15 · Review · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-16', 3.0, 2),
+(N'FOUNDER', N'CC', N'Product: Get test access from the client', N'What to do: VPN, SFTP or API keys to their test system. Store passwords safely, never in code.
 
-Evaluation: Monthly evaluation, month 2; Sprint checkpoint: Mapping accuracy on 20 synthetic messages; code review of mapping engine design.
+Done when: Test access working.
 
-Plan: day 39, week 9, month 2 · CareConnect · ACK generation and FHIR mapping', N'Regression pack in CI-ready test project.', '2027-03-02', 4.5, 3),
-(N'INTERN1', N'CC', N'Buffer / catch-up day', N'Finish carried-over tasks, address review comments, or pick a backlog item agreed with mentor.
+Week 16 · Product · This month: April: win the first US client and start the integration', N'Test access working.', '2027-04-19', 3.0, 2),
+(N'FOUNDER', N'CC', N'Product: Review the client mapping work', N'What to do: Check Summith''s mappings against the client''s spec.
 
-Deliverable: Carry-over list cleared or updated.
+Done when: Review done; issues added.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 16 · Product · This month: April: win the first US client and start the integration', N'Review done; issues added.', '2027-04-20', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Keep 10 other leads warm', N'What to do: One useful message or update to each.
 
-Plan: day 40, week 9, month 3 · Buffer · Buffer', N'Carry-over list cleared or updated.', '2027-03-03', 4.5, 2),
-(N'INTERN1', N'CC', N'Channel model', N'Channel entity: name, source type (REST/MLLP/SFTP/File), port/path, destination, mapping profile, enabled flag. CRUD screens.
+Done when: 10 touches logged.
 
-Deliverable: Channels can be created and edited.
+Week 16 · Sales · This month: April: win the first US client and start the integration', N'10 touches logged.', '2027-04-21', 3.0, 3),
+(N'FOUNDER', N'CC', N'Market: LinkedIn post: we started our first US integration', N'What to do: Keep client name out unless allowed.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Post published.
 
-Plan: day 41, week 9, month 3 · CareConnect · Channels, REST and MLLP', N'Channels can be created and edited.', '2027-03-04', 4.5, 2),
-(N'INTERN1', N'CC', N'REST inbound endpoint', N'POST /api/channels/{id}/messages accepting HL7 text or FHIR JSON; API-key auth; returns ACK or OperationOutcome.
+Week 16 · Market · This month: April: win the first US client and start the integration', N'Post published.', '2027-04-22', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Friday: weekly client update', N'What to do: Short email to the client: done, next, any blockers.
 
-Deliverable: Endpoint working in Swagger/Postman.
+Done when: Update sent.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 16 · Sales · This month: April: win the first US client and start the integration', N'Update sent.', '2027-04-23', 3.0, 3),
+(N'FOUNDER', N'CC', N'Product: First message accepted by the client''s test system', N'What to do: Work with Summith until one message goes through.
 
-Evaluation: Weekly evaluation, week 9
+Done when: Message accepted.
 
-Plan: day 42, week 9, month 3 · CareConnect · Channels, REST and MLLP', N'Endpoint working in Swagger/Postman.', '2027-03-05', 4.5, 3),
-(N'INTERN1', N'CC', N'API integration tests', N'WebApplicationFactory integration tests for happy path, invalid message, bad API key.
+Week 17 · Product · This month: April: win the first US client and start the integration', N'Message accepted.', '2027-04-26', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Weekly client update', N'What to do: Done, next, blockers.
 
-Deliverable: Integration tests pass.
+Done when: Update sent.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 17 · Sales · This month: April: win the first US client and start the integration', N'Update sent.', '2027-04-27', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Apply to 5 Upwork jobs', N'What to do: Same as before.
 
-Plan: day 43, week 10, month 3 · CareConnect · Channels, REST and MLLP', N'Integration tests pass.', '2027-03-08', 4.5, 2),
-(N'INTERN1', N'CC', N'MLLP framing encoder/decoder', N'Encode/decode MLLP frames, handle partial reads and multiple frames in one buffer; unit tests.
+Done when: 5 sent.
 
-Deliverable: Framing tests pass.
+Week 17 · Sales · This month: April: win the first US client and start the integration', N'5 sent.', '2027-04-28', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Money: Close April books', N'What to do: Record entries; check cash.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: April books done.
 
-Plan: day 44, week 10, month 3 · CareConnect · Channels, REST and MLLP', N'Framing tests pass.', '2027-03-09', 4.5, 2),
-(N'INTERN1', N'CC', N'MLLP listener as hosted service', N'BackgroundService with TcpListener per enabled MLLP channel; parse, store, reply with ACK; graceful shutdown.
+Week 17 · Money · This month: April: win the first US client and start the integration', N'April books done.', '2027-04-29', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Team: Month 4 reviews with both interns', N'What to do: 20 minutes each.
 
-Deliverable: Listener receives and ACKs a message.
+Done when: Notes saved.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 17 · Team · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-30', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Money: Pay April stipends and file GST', N'What to do: Pay by the 5th, record; file GST (with export invoices if any).
 
-Evaluation: Weekly evaluation, week 10
+Done when: Done and recorded.
 
-Plan: day 45, week 10, month 3 · CareConnect · Channels, REST and MLLP', N'Listener receives and ACKs a message.', '2027-03-12', 4.5, 3),
-(N'INTERN1', N'CC', N'MLLP test client tool', N'Small console app to send sample files over MLLP and print the ACK.
+Week 18 · Money · This month: May: build, test and go live with the client', N'Done and recorded.', '2027-05-03', 3.0, 3),
+(N'FOUNDER', N'CC', N'Product: Client testing round 1', N'What to do: Run the round with the client. Collect issues for Summith and Sricharan.
 
-Deliverable: Test client in repo with usage notes.
+Done when: Round 1 issue list complete.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 18 · Product · This month: May: build, test and go live with the client', N'Round 1 issue list complete.', '2027-05-04', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Weekly client update', N'What to do: Done, next, blockers.
 
-Plan: day 46, week 11, month 3 · CareConnect · Channels, REST and MLLP', N'Test client in repo with usage notes.', '2027-03-15', 4.5, 2),
-(N'INTERN1', N'CC', N'Routing rules', N'Route by message type, trigger event or sending facility to one or more destinations; rule evaluation tests.
+Done when: Update sent.
 
-Deliverable: Routing tests pass.
+Week 18 · Sales · This month: May: build, test and go live with the client', N'Update sent.', '2027-05-05', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Calls with 2 look-alike leads', N'What to do: Use Sricharan''s look-alike list.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Notes in the CRM.
 
-Plan: day 47, week 11, month 3 · CareConnect · Channels, REST and MLLP', N'Routing tests pass.', '2027-03-16', 4.5, 2),
-(N'INTERN1', N'CC', N'Destination connectors', N'Destinations: write file to folder, HTTP POST to endpoint (FHIR JSON). Status tracking per destination.
+Week 18 · Sales · This month: May: build, test and go live with the client', N'Notes in the CRM.', '2027-05-06', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Friday: pipeline review', N'What to do: Update the CRM.
 
-Deliverable: Message delivered to both destination types.
+Done when: CRM up to date.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 18 · Sales · This month: May: build, test and go live with the client', N'CRM up to date.', '2027-05-07', 3.0, 3),
+(N'FOUNDER', N'CC', N'Product: Client testing round 2', N'What to do: Run the round and agree sign-off.
 
-Plan: day 48, week 11, month 3 · CareConnect · Channels, REST and MLLP', N'Message delivered to both destination types.', '2027-03-17', 4.5, 2),
-(N'INTERN1', N'CC', N'Channel dashboard', N'Per-channel received/processed/error counts for today and last 7 days (Chart.js).
+Done when: Client signs off or last issues listed.
 
-Deliverable: Dashboard showing live counts.
+Week 19 · Product · This month: May: build, test and go live with the client', N'Client signs off or last issues listed.', '2027-05-10', 3.0, 2),
+(N'FOUNDER', N'CC', N'Product: Plan the go-live', N'What to do: Date, time window, who watches, how to roll back. Share with the client.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Go-live plan agreed.
 
-Evaluation: Sprint checkpoint: End-to-end demo: send via MLLP test client, receive ACK, see message routed; integration tests pass.
+Week 19 · Product · This month: May: build, test and go live with the client', N'Go-live plan agreed.', '2027-05-11', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Weekly client update', N'What to do: Done, next, blockers.
 
-Plan: day 49, week 11, month 3 · CareConnect · Channels, REST and MLLP', N'Dashboard showing live counts.', '2027-03-18', 4.5, 3),
-(N'INTERN1', N'CC', N'SFTP ingestion', N'Poll a local test SFTP server (Docker) with SSH.NET; download, process, move to archive/error folders. Credentials from configuration, never code.
+Done when: Update sent.
 
-Deliverable: Files picked up and processed end to end.
+Week 19 · Sales · This month: May: build, test and go live with the client', N'Update sent.', '2027-05-12', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Send the look-alike email to 20 leads', N'What to do: Use the approved draft.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: 20 sent; logged.
 
-Evaluation: Weekly evaluation, week 11
+Week 19 · Sales · This month: May: build, test and go live with the client', N'20 sent; logged.', '2027-05-13', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Friday: pipeline review', N'What to do: Update the CRM.
 
-Plan: day 50, week 11, month 3 · CareConnect · SFTP, error handling and reliability', N'Files picked up and processed end to end.', '2027-03-19', 4.5, 3),
-(N'INTERN1', N'CC', N'Error queue', N'Error categories (parse, validation, mapping, delivery); error table; error list screen.
+Done when: CRM up to date.
 
-Deliverable: Errors visible with category and detail.
+Week 19 · Sales · This month: May: build, test and go live with the client', N'CRM up to date.', '2027-05-14', 3.0, 3),
+(N'FOUNDER', N'CC', N'Product: Go-live with the client', N'What to do: Run the go-live with Summith. Stay on call through the client''s window.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Live and stable.
 
-Plan: day 51, week 12, month 3 · CareConnect · SFTP, error handling and reliability', N'Errors visible with category and detail.', '2027-03-22', 4.5, 2),
-(N'INTERN1', N'CC', N'Retry with backoff', N'Polly retry with exponential backoff for deliveries; max attempts configurable per channel.
+Week 20 · Product · This month: May: build, test and go live with the client', N'Live and stable.', '2027-05-18', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Ask the client for feedback and a quote', N'What to do: Ask what they like and if we can use a quote or their logo.
 
-Deliverable: Simulated outage recovered by retries.
+Done when: Answer noted.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 20 · Sales · This month: May: build, test and go live with the client', N'Answer noted.', '2027-05-19', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Money: Invoice the next milestone', N'What to do: Send the invoice; record it; check the payment arrives with the export paperwork (FIRC or e-BRC).
 
-Plan: day 52, week 12, month 3 · CareConnect · SFTP, error handling and reliability', N'Simulated outage recovered by retries.', '2027-03-24', 4.5, 2),
-(N'INTERN1', N'CC', N'Dead-letter and manual reprocess', N'Move to dead-letter after max retries; UI to edit (with audit) and reprocess.
+Done when: Invoice sent; payment tracked.
 
-Deliverable: Reprocess works and is audited.
+Week 20 · Money · This month: May: build, test and go live with the client', N'Invoice sent; payment tracked.', '2027-05-20', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Review: Friday: founders'' check-in', N'What to do: What we learned from the first client.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Notes saved.
 
-Evaluation: Weekly evaluation, week 12
+Week 20 · Review · This month: May: build, test and go live with the client', N'Notes saved.', '2027-05-21', 3.0, 2),
+(N'FOUNDER', N'CC', N'Market: Publish the "how we did it" story', N'What to do: Short story on the website and LinkedIn (client name only if allowed).
 
-Plan: day 53, week 12, month 3 · CareConnect · SFTP, error handling and reliability', N'Reprocess works and is audited.', '2027-03-25', 4.5, 3),
-(N'INTERN1', N'CC', N'Audit logging', N'Audit table for config changes and reprocess actions: user, action, before/after, UTC time.
+Done when: Story live.
 
-Deliverable: Audit entries created for each change.
+Week 21 · Market · This month: May: build, test and go live with the client', N'Story live.', '2027-05-24', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Ask the client about more work', N'What to do: Other systems they need to connect? Referrals?
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Answer noted in the CRM.
 
-Plan: day 54, week 13, month 3 · CareConnect · SFTP, error handling and reliability', N'Audit entries created for each change.', '2027-03-29', 4.5, 2),
-(N'INTERN1', N'CC', N'Duplicate detection', N'Detect duplicates by channel + MSH-10 control ID within a configurable window.
+Week 21 · Sales · This month: May: build, test and go live with the client', N'Answer noted in the CRM.', '2027-05-25', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Send the story to 20 leads', N'What to do: Personal note with the link.
 
-Deliverable: Duplicate test passes.
+Done when: 20 sent.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 21 · Sales · This month: May: build, test and go live with the client', N'20 sent.', '2027-05-26', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Money: Close May books', N'What to do: Record entries; check cash.
 
-Plan: day 55, week 13, month 3 · CareConnect · SFTP, error handling and reliability', N'Duplicate test passes.', '2027-03-30', 4.5, 2),
-(N'INTERN1', N'CC', N'Structured logging and correlation IDs', N'Serilog enrichers, correlation ID from receipt to delivery; log search tips.
+Done when: May books done.
 
-Deliverable: One message traceable across logs.
+Week 21 · Money · This month: May: build, test and go live with the client', N'May books done.', '2027-05-27', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Team: Month 5 reviews with both interns', N'What to do: 20 minutes each.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Notes saved.
 
-Plan: day 56, week 13, month 3 · CareConnect · SFTP, error handling and reliability', N'One message traceable across logs.', '2027-03-31', 4.5, 2),
-(N'INTERN1', N'CC', N'Load test', N'Send 1,000 messages via MLLP test client; measure throughput and errors; find one bottleneck.
+Week 21 · Team · This month: May: build, test and go live with the client', N'Notes saved.', '2027-05-28', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Money: Pay May stipends and file GST', N'What to do: Pay by the 5th, record; file GST.
 
-Deliverable: Load test report with numbers.
+Done when: Done and recorded.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 22 · Money · This month: May: build, test and go live with the client', N'Done and recorded.', '2027-05-31', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Second client: push the warmest lead', N'What to do: Send the pilot offer with the story as proof.
 
-Plan: day 57, week 13, month 3 · CareConnect · SFTP, error handling and reliability', N'Load test report with numbers.', '2027-04-01', 4.5, 2),
-(N'INTERN1', N'CC', N'Performance fix', N'Fix the bottleneck found (batching, indexes, async I/O) and re-measure.
+Done when: Offer sent.
 
-Deliverable: Before/after comparison.
+Week 22 · Sales · This month: June: support the client, share the story, plan the next 6 months', N'Offer sent.', '2027-06-01', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Calls with 3 leads', N'What to do: Book and run calls.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Monthly evaluation (month 3): self-assessment + mentor review using the rubric; update learning plan (1.5 h)
+Done when: Notes in the CRM.
 
-Evaluation: Monthly evaluation, month 3; Sprint checkpoint: Failure-injection test: messages survive destination outage and are retried; load test result recorded.
+Week 22 · Sales · This month: June: support the client, share the story, plan the next 6 months', N'Notes in the CRM.', '2027-06-03', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Friday: pipeline review', N'What to do: Update the CRM.
 
-Plan: day 58, week 13, month 3 · CareConnect · SFTP, error handling and reliability', N'Before/after comparison.', '2027-04-02', 4.5, 3),
-(N'INTERN1', N'CC', N'Buffer / catch-up day', N'Finish carried-over tasks, address review comments, or pick a backlog item agreed with mentor.
+Done when: CRM up to date.
 
-Deliverable: Carry-over list cleared or updated.
+Week 22 · Sales · This month: June: support the client, share the story, plan the next 6 months', N'CRM up to date.', '2027-06-04', 3.0, 3),
+(N'FOUNDER', N'CC', N'Learn: Look at VisionCare and Government AMS again', N'What to do: Decide when each restarts, based on the CareConnect pipeline and cash.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Decision written down.
 
-Plan: day 59, week 14, month 4 · Buffer · Buffer', N'Carry-over list cleared or updated.', '2027-04-06', 4.5, 2),
-(N'INTERN1', N'CC', N'Tenant model', N'Tenant entity; TenantId on channels, messages, mappings; migration.
+Week 23 · Learn · This month: June: support the client, share the story, plan the next 6 months', N'Decision written down.', '2027-06-07', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Second client follow-ups', N'What to do: Answer questions; send the contract.
 
-Deliverable: Migration applied.
+Done when: Follow-ups sent.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 23 · Sales · This month: June: support the client, share the story, plan the next 6 months', N'Follow-ups sent.', '2027-06-08', 3.0, 3),
+(N'FOUNDER', N'CC', N'Product: Plan CareConnect for the next 6 months', N'What to do: What to build next, based on what clients asked.
 
-Plan: day 60, week 14, month 4 · CareConnect · Multi-tenancy, security and monitoring', N'Migration applied.', '2027-04-08', 4.5, 2),
-(N'INTERN1', N'CC', N'Tenant resolution and isolation', N'Resolve tenant from API key/user; EF Core global query filters; tests proving tenant A cannot read tenant B data.
+Done when: Short list agreed with the QA founder.
 
-Deliverable: Isolation tests pass.
+Week 23 · Product · This month: June: support the client, share the story, plan the next 6 months', N'Short list agreed with the QA founder.', '2027-06-09', 3.0, 2),
+(N'FOUNDER', N'CC', N'Market: LinkedIn post: 6 months of building in public', N'What to do: What we learned.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Post published.
 
-Evaluation: Weekly evaluation, week 14
+Week 23 · Market · This month: June: support the client, share the story, plan the next 6 months', N'Post published.', '2027-06-10', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Friday: pipeline review', N'What to do: Update the CRM.
 
-Plan: day 61, week 14, month 4 · CareConnect · Multi-tenancy, security and monitoring', N'Isolation tests pass.', '2027-04-09', 4.5, 3),
-(N'INTERN1', N'CC', N'Roles and permissions', N'ASP.NET Core Identity roles: Admin, Operator, Viewer; server-side policy checks on every action.
+Done when: CRM up to date.
 
-Deliverable: Unauthorized actions return 403 in tests.
+Week 23 · Sales · This month: June: support the client, share the story, plan the next 6 months', N'CRM up to date.', '2027-06-11', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Team: Decide on the interns after June', N'What to do: Full-time offer, extend or end with a certificate. Talk with the QA founder.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Decision made for each intern.
 
-Plan: day 62, week 15, month 4 · CareConnect · Multi-tenancy, security and monitoring', N'Unauthorized actions return 403 in tests.', '2027-04-12', 4.5, 2),
-(N'INTERN1', N'CC', N'Monitoring dashboard', N'Chart.js: volume per hour, error rate, average processing time; filters by tenant/channel/date.
+Week 24 · Team · This month: June: support the client, share the story, plan the next 6 months', N'Decision made for each intern.', '2027-06-14', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Money: Plan the next 6 months of money', N'What to do: Cash in bank, expected income, spend. Decide if a CA is needed from July.
 
-Deliverable: Dashboard working with synthetic load.
+Done when: Simple money plan written.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 24 · Money · This month: June: support the client, share the story, plan the next 6 months', N'Simple money plan written.', '2027-06-15', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Weekly client update and pipeline review', N'What to do: Client check-in and CRM update.
 
-Plan: day 63, week 15, month 4 · CareConnect · Multi-tenancy, security and monitoring', N'Dashboard working with synthetic load.', '2027-04-13', 4.5, 2),
-(N'INTERN1', N'CC', N'Alerts', N'Error-rate threshold alerts via email service stub (interface, no real sending in dev).
+Done when: Done.
 
-Deliverable: Alert raised in test scenario.
+Week 24 · Sales · This month: June: support the client, share the story, plan the next 6 months', N'Done.', '2027-06-17', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Review: Friday: founders'' check-in', N'What to do: Agree the next 6-month goals.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Notes saved.
 
-Evaluation: Weekly evaluation, week 15
+Week 24 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Notes saved.', '2027-06-18', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Team: Write intern certificates and feedback', N'What to do: Certificates and written feedback for both interns.
 
-Plan: day 64, week 15, month 4 · CareConnect · Multi-tenancy, security and monitoring', N'Alert raised in test scenario.', '2027-04-16', 4.5, 3),
-(N'INTERN1', N'CC', N'Message search', N'Search by patient ID, control ID, message type, status, date range; supporting indexes.
+Done when: Ready to hand over.
 
-Deliverable: Search returns in under 1 second on 10k rows.
+Week 25 · Team · This month: June: support the client, share the story, plan the next 6 months', N'Ready to hand over.', '2027-06-21', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Calls with leads', N'What to do: Keep the pipeline moving.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Notes in the CRM.
 
-Plan: day 65, week 16, month 4 · CareConnect · Multi-tenancy, security and monitoring', N'Search returns in under 1 second on 10k rows.', '2027-04-19', 4.5, 2),
-(N'INTERN1', N'CC', N'Retention and purge job', N'Configurable retention per tenant; background purge job with audit entry.
+Week 25 · Sales · This month: June: support the client, share the story, plan the next 6 months', N'Notes in the CRM.', '2027-06-22', 3.0, 3),
+(N'FOUNDER', N'CC', N'Product: Write the next 6-month plan', N'What to do: One page with goals for July to December.
 
-Deliverable: Purge job tested.
+Done when: Plan shared.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 25 · Product · This month: June: support the client, share the story, plan the next 6 months', N'Plan shared.', '2027-06-23', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Money: Close June books', N'What to do: Record entries; check cash.
 
-Plan: day 66, week 16, month 4 · CareConnect · Multi-tenancy, security and monitoring', N'Purge job tested.', '2027-04-20', 4.5, 2),
-(N'INTERN1', N'CC', N'Security review', N'OWASP checklist: input validation, CSRF, XSS, file upload checks, secrets via user-secrets/Key Vault config, HTTPS.
+Done when: June books done.
 
-Deliverable: Checklist completed; issues fixed or logged.
+Week 25 · Money · This month: June: support the client, share the story, plan the next 6 months', N'June books done.', '2027-06-24', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Friday: pipeline review', N'What to do: Update the CRM.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: CRM up to date.
 
-Plan: day 67, week 16, month 4 · CareConnect · Multi-tenancy, security and monitoring', N'Checklist completed; issues fixed or logged.', '2027-04-21', 4.5, 2),
-(N'INTERN1', N'CC', N'Security fixes', N'Fix issues found in the review; add tests for each.
+Week 25 · Sales · This month: June: support the client, share the story, plan the next 6 months', N'CRM up to date.', '2027-06-25', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Team: Interns'' final demos', N'What to do: Watch both final demos and give feedback.
 
-Deliverable: All high issues closed.
+Done when: Done.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 26 · Team · This month: June: support the client, share the story, plan the next 6 months', N'Done.', '2027-06-28', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Team: Final reviews with both interns', N'What to do: 30 minutes each; hand over certificates.
 
-Evaluation: Sprint checkpoint: Tenant isolation tests pass; security checklist reviewed with mentor.
+Done when: Reviews done; certificates given.
 
-Plan: day 68, week 16, month 4 · CareConnect · Multi-tenancy, security and monitoring', N'All high issues closed.', '2027-04-22', 4.5, 3),
-(N'INTERN1', N'CC', N'Test coverage and end-to-end scenarios', N'Raise unit test coverage on core CareConnect services to the agreed target; run 10 end-to-end scenarios.
+Week 26 · Team · This month: June: support the client, share the story, plan the next 6 months', N'Reviews done; certificates given.', '2027-06-29', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Money: Pay June stipends (due by 5 July)', N'What to do: Pay and record in the ERP.
 
-Deliverable: Coverage report + executed scenario sheet.
+Done when: Paid and recorded.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 26 · Money · This month: June: support the client, share the story, plan the next 6 months', N'Paid and recorded.', '2027-06-30', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Review: 6-month review with the QA founder', N'What to do: What worked, what did not, what changes.
 
-Evaluation: Weekly evaluation, week 16
+Done when: Notes saved.
 
-Plan: day 69, week 16, month 4 · CareConnect · CareConnect wrap-up and handover', N'Coverage report + executed scenario sheet.', '2027-04-23', 4.5, 3),
-(N'INTERN1', N'CC', N'Bug fixing and regression', N'Fix highest-priority bugs from QA/mentor list; full regression run.
+Week 26 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Notes saved.', '2027-07-01', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Review: Friday: load next month''s tasks in the ERP', N'What to do: Put July''s tasks in the ERP.
 
-Deliverable: Regression green; bugs closed.
+Done when: July tasks loaded.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 26 · Review · This month: June: support the client, share the story, plan the next 6 months', N'July tasks loaded.', '2027-07-02', 3.0, 2),
+(N'INTERN1', N'CC', N'Setup: Day 1: Meet the team and get your logins', N'What to do: Meet Upender and the QA founder. Hear in plain words what we do: CareConnect helps US clinics, labs and health apps send patient data to each other. Get your email, GitHub and ERP logins. Read the working hours and leave rules. Sign the internship agreement and NDA.
 
-Plan: day 70, week 17, month 4 · CareConnect · CareConnect wrap-up and handover', N'Regression green; bugs closed.', '2027-04-26', 4.5, 2),
-(N'INTERN1', N'CC', N'CI with GitHub Actions', N'Build and test on every pull request; deployment notes for Azure App Service + Azure SQL (no secrets).
+Done when: You can log in to email, GitHub and the ERP, the papers are signed, and today''s hours are in your timesheet.
 
-Deliverable: CI running; deployment notes reviewed.
+Week 1 · Setup · This month: January: understand CareConnect and who our US buyers are', N'You can log in to email, GitHub and the ERP, the papers are signed, and today''s hours are in your timesheet.', '2027-01-04', 4.5, 2),
+(N'INTERN1', N'CC', N'Setup: Install your tools and run a small app', N'What to do: Install Visual Studio, the .NET SDK, SQL Server with SSMS, Git, VS Code and Postman. Make a tiny "Hello" web app and run it. Ask for help if you are stuck for more than 30 minutes.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: The Hello app runs and you sent a screenshot to the QA founder.
 
-Plan: day 71, week 17, month 4 · CareConnect · CareConnect wrap-up and handover', N'CI running; deployment notes reviewed.', '2027-04-27', 4.5, 2),
-(N'INTERN1', N'CC', N'User guide and technical documentation', N'User guide with screenshots; architecture, data model and flows.
+Week 1 · Setup · This month: January: understand CareConnect and who our US buyers are', N'The Hello app runs and you sent a screenshot to the QA founder.', '2027-01-05', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Why do hospitals need "integration"?', N'What to do: Watch 2 or 3 short videos on healthcare data integration (search "what is HL7", "what is FHIR"). In the US, a clinic, a lab and a hospital all use different software. They must share patient details, lab orders and results. CareConnect is the bridge. Write half a page in your own words.
 
-Deliverable: Docs merged in repo.
+Done when: Half-page note shared; Upender says it is right.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Half-page note shared; Upender says it is right.', '2027-01-06', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Click through CareConnect', N'What to do: Open the CareConnect code or running app with Upender. List every screen and what it is for. Write down every word you do not understand.
 
-Plan: day 72, week 17, month 4 · CareConnect · CareConnect wrap-up and handover', N'Docs merged in repo.', '2027-04-28', 4.5, 2),
-(N'INTERN1', N'CC', N'CareConnect demo and handover', N'Demo the internship''s product work to founders using synthetic data; handover note of open items.
+Done when: Screen list and a "words I don''t know" list shared.
 
-Deliverable: Demo done; handover note.
+Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Screen list and a "words I don''t know" list shared.', '2027-01-07', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: show what you learned', N'What to do: Explain to the team in 10 minutes what CareConnect does. Write 3 things you learned and 3 questions.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Weekly note posted in the ERP.
 
-Evaluation: Sprint checkpoint: CareConnect demo to founders; product-phase evaluation (counts toward month-4 review).
+Week 1 · Review · This month: January: understand CareConnect and who our US buyers are', N'Weekly note posted in the ERP.', '2027-01-08', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Run CareConnect on your laptop', N'What to do: Get CareConnect building and running with a local database. Write down every problem and how you fixed it. This becomes our setup guide.
 
-Plan: day 73, week 17, month 4 · CareConnect · CareConnect wrap-up and handover', N'Demo done; handover note.', '2027-04-29', 4.5, 3),
-(N'INTERN1', N'CC', N'Buffer / catch-up day', N'Finish carried-over tasks, address review comments, or pick a backlog item agreed with mentor.
+Done when: CareConnect runs locally and your setup notes are saved in the repo.
 
-Deliverable: Carry-over list cleared or updated.
+Week 2 · Build · This month: January: understand CareConnect and who our US buyers are', N'CareConnect runs locally and your setup notes are saved in the repo.', '2027-01-11', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Read your first HL7 message', N'What to do: An HL7 message is a text block with lines like MSH, PID, PV1. Take 3 sample messages (made-up data) and mark what each part means: who sent it, patient name, date of birth, visit.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Monthly evaluation (month 4): self-assessment + mentor review using the rubric; update learning plan (1.5 h)
+Done when: 3 messages explained line by line, shared with Upender.
 
-Evaluation: Monthly evaluation, month 4
+Week 2 · Learn · This month: January: understand CareConnect and who our US buyers are', N'3 messages explained line by line, shared with Upender.', '2027-01-12', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Short week: show and tell', N'What to do: Show your setup notes and the explained messages.
 
-Plan: day 74, week 17, month 4 · Buffer · Buffer', N'Carry-over list cleared or updated.', '2027-04-30', 4.5, 3),
-(N'INTERN1', N'AMS', N'AMS overview and stakeholders', N'Government departments, nodal agency, media vendors (print, outdoor hoardings, digital, TV/radio), field staff, finance. Read AMS requirements and backlog.
+Done when: Weekly note posted.
 
-Deliverable: Stakeholder map.
+Week 2 · Review · This month: January: understand CareConnect and who our US buyers are', N'Weekly note posted.', '2027-01-13', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Git the way our team uses it', N'What to do: Practise branch, commit, push, pull request and answering review comments in a practice repo.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: One practice pull request merged.
 
-Plan: day 75, week 18, month 5 · Government AMS · Government AMS domain', N'Stakeholder map.', '2027-05-03', 4.5, 2),
-(N'INTERN1', N'AMS', N'Advertisement lifecycle', N'Request, budget check, approval levels, release order, publication/display, verification, invoice and payment.
+Week 3 · Learn · This month: January: understand CareConnect and who our US buyers are', N'One practice pull request merged.', '2027-01-18', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: FHIR in one day', N'What to do: FHIR is the newer, web-style way to share health data (JSON). Use Postman to read a Patient and an Observation from a free public FHIR test server.
 
-Deliverable: Lifecycle process diagram reviewed by mentor.
+Done when: Postman collection with 5 working requests shared.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 3 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Postman collection with 5 working requests shared.', '2027-01-19', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Follow one message through CareConnect', N'What to do: Send a sample HL7 message into CareConnect and follow it: where it is received, stored, changed and sent out. Draw the path.
 
-Plan: day 76, week 18, month 5 · Government AMS · Government AMS domain', N'Lifecycle process diagram reviewed by mentor.', '2027-05-04', 4.5, 2),
-(N'INTERN1', N'AMS', N'GIS basics', N'Latitude/longitude, WGS84, distances, SQL Server geography type, Leaflet + OpenStreetMap map display.
+Done when: A simple drawing of the message path shared with Upender.
 
-Deliverable: Small map page plotting 10 sample points.
+Week 3 · Learn · This month: January: understand CareConnect and who our US buyers are', N'A simple drawing of the message path shared with Upender.', '2027-01-20', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Your first small fix', N'What to do: Take a small task from the QA founder (a label, a validation message, a log line). Fix it on a branch and open a pull request.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: First real pull request merged.
 
-Plan: day 77, week 18, month 5 · Government AMS · Government AMS domain', N'Small map page plotting 10 sample points.', '2027-05-05', 4.5, 2),
-(N'INTERN1', N'AMS', N'Field verification concepts', N'Geo-tagged photos, EXIF GPS data, geofencing, timestamps, tamper risks.
+Week 3 · Build · This month: January: understand CareConnect and who our US buyers are', N'First real pull request merged.', '2027-01-21', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show the message path drawing and your first fix.
 
-Deliverable: Verification rules note.
+Done when: Weekly note posted.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 3 · Review · This month: January: understand CareConnect and who our US buyers are', N'Weekly note posted.', '2027-01-22', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Words list: healthcare integration glossary', N'What to do: Make a glossary of 30 words with one simple line each: HL7, FHIR, ADT, ORU, ORM, ACK, MLLP, EHR, EMR, LIS, PHI, HIPAA and so on.
 
-Plan: day 78, week 18, month 5 · Government AMS · Government AMS domain', N'Verification rules note.', '2027-05-06', 4.5, 2),
-(N'INTERN1', N'AMS', N'AMS codebase study', N'Read AMS solution, data model and open items; pair with mentor on one item.
+Done when: Glossary saved in the shared folder for the whole team.
 
-Deliverable: Codebase notes; domain quiz taken.
+Week 4 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Glossary saved in the shared folder for the whole team.', '2027-01-25', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Fix 2 bugs from the bug list', N'What to do: Pick 2 bugs the QA founder or Sricharan logged. Fix and test them.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: 2 pull requests merged; bugs closed in the ERP.
 
-Evaluation: Weekly evaluation, week 18; Sprint checkpoint: Mentor Q&A on the AMS lifecycle; domain quiz.
+Week 4 · Build · This month: January: understand CareConnect and who our US buyers are', N'2 pull requests merged; bugs closed in the ERP.', '2027-01-27', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Learn what US clients worry about: HIPAA in simple words', N'What to do: Read a beginner guide to HIPAA. Write 10 do and don''t rules for our team (example: never use real patient data on laptops).
 
-Plan: day 79, week 18, month 5 · Government AMS · Government AMS domain', N'Codebase notes; domain quiz taken.', '2027-05-07', 4.5, 3),
-(N'INTERN1', N'AMS', N'Department and media masters', N'CRUD for departments, media types, media vendors with rate cards (configurable, not hardcoded).
+Done when: 10 rules shared and agreed with Upender.
 
-Deliverable: Masters maintainable.
+Week 4 · Learn · This month: January: understand CareConnect and who our US buyers are', N'10 rules shared and agreed with Upender.', '2027-01-28', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Month 1 review: explain CareConnect without notes', N'What to do: Explain CareConnect end to end to both founders in 15 minutes. Talk about what was hard.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Month 1 review notes saved in the ERP.
 
-Plan: day 80, week 19, month 5 · Government AMS · AMS masters and request workflow', N'Masters maintainable.', '2027-05-10', 4.5, 2),
-(N'INTERN1', N'AMS', N'Advertisement request form', N'Request with department, campaign, media type, dates, budget, creative attachment (validated upload).
+Week 4 · Review · This month: January: understand CareConnect and who our US buyers are', N'Month 1 review notes saved in the ERP.', '2027-01-29', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Agree the demo with Upender', N'What to do: We need a demo for US leads by March. Agree the demo story: a lab sends results (HL7), CareConnect turns them into FHIR and sends them to a clinic app. List what works and what is missing.
 
-Deliverable: Requests created.
+Done when: Missing pieces added as tasks in the ERP.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 5 · Learn · This month: February: make the demo and start finding US leads', N'Missing pieces added as tasks in the ERP.', '2027-02-01', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Demo piece 1: receive an HL7 message and show it nicely', N'What to do: A screen that shows the received message as a readable table, not raw text.
 
-Plan: day 81, week 19, month 5 · Government AMS · AMS masters and request workflow', N'Requests created.', '2027-05-11', 4.5, 2),
-(N'INTERN1', N'AMS', N'Workflow state model', N'States: Draft, Submitted, Under Review, Approved, Rejected, Release Order Issued, Published, Verified, Closed; allowed transitions enforced server-side.
+Done when: Works with 5 sample messages; merged.
 
-Deliverable: Transition tests pass.
+Week 5 · Build · This month: February: make the demo and start finding US leads', N'Works with 5 sample messages; merged.', '2027-02-02', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Demo piece 2: send back an ACK', N'What to do: When a message arrives, CareConnect replies "got it" (ACK) or "error" with a reason.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: ACK and error replies work; merged.
 
-Plan: day 82, week 19, month 5 · Government AMS · AMS masters and request workflow', N'Transition tests pass.', '2027-05-12', 4.5, 2),
-(N'INTERN1', N'AMS', N'Budget check', N'Check request against department budget; warn/block per configuration.
+Week 5 · Build · This month: February: make the demo and start finding US leads', N'ACK and error replies work; merged.', '2027-02-03', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Make a set of 20 sample messages', N'What to do: Make 20 made-up HL7 messages (patients, visits, lab results), including 5 with mistakes on purpose.
 
-Deliverable: Budget tests pass.
+Done when: Sample set saved in the repo for testing and demos.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 5 · Test · This month: February: make the demo and start finding US leads', N'Sample set saved in the repo for testing and demos.', '2027-02-04', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: demo what works', N'What to do: Show the demo pieces.
 
-Plan: day 83, week 19, month 5 · Government AMS · AMS masters and request workflow', N'Budget tests pass.', '2027-05-13', 4.5, 2),
-(N'INTERN1', N'AMS', N'Request list and search', N'DataTables list with filters by department, status, media, date.
+Done when: Weekly note posted.
 
-Deliverable: List working.
+Week 5 · Review · This month: February: make the demo and start finding US leads', N'Weekly note posted.', '2027-02-05', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Demo piece 3: HL7 patient to FHIR Patient', N'What to do: Turn the PID part of an HL7 message into a FHIR Patient (name, birth date, gender, phone, address).
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Output checked on a FHIR validator; merged.
 
-Evaluation: Weekly evaluation, week 19
+Week 6 · Build · This month: February: make the demo and start finding US leads', N'Output checked on a FHIR validator; merged.', '2027-02-08', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Demo piece 4: lab result to FHIR Observation', N'What to do: Turn a lab result (ORU message) into FHIR Observations with value and unit.
 
-Plan: day 84, week 19, month 5 · Government AMS · AMS masters and request workflow', N'List working.', '2027-05-14', 4.5, 3),
-(N'INTERN1', N'AMS', N'Request detail and history', N'Detail page with status history and comments.
+Done when: Works with 5 sample results; merged.
 
-Deliverable: History shown.
+Week 6 · Build · This month: February: make the demo and start finding US leads', N'Works with 5 sample results; merged.', '2027-02-09', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Send the FHIR result to a test server', N'What to do: Post the converted data to a free public FHIR test server and show it came through.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: End-to-end works once on screen; merged.
 
-Plan: day 85, week 20, month 5 · Government AMS · AMS masters and request workflow', N'History shown.', '2027-05-18', 4.5, 2),
-(N'INTERN1', N'AMS', N'Unit tests', N'Tests for transitions, budget rules, validators.
+Week 6 · Build · This month: February: make the demo and start finding US leads', N'End-to-end works once on screen; merged.', '2027-02-10', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Test the conversion with the bad messages', N'What to do: Run the 5 broken messages. CareConnect must show a clear error, not crash.
 
-Deliverable: Tests green.
+Done when: No crashes; problems logged.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 6 · Test · This month: February: make the demo and start finding US leads', N'No crashes; problems logged.', '2027-02-11', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show HL7 in, FHIR out.
 
-Plan: day 86, week 20, month 5 · Government AMS · AMS masters and request workflow', N'Tests green.', '2027-05-19', 4.5, 2),
-(N'INTERN1', N'AMS', N'Request API', N'REST endpoints for requests with DTOs; Swagger.
+Done when: Weekly note posted.
 
-Deliverable: API documented.
+Week 6 · Review · This month: February: make the demo and start finding US leads', N'Weekly note posted.', '2027-02-12', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Message dashboard: received, done, failed', N'What to do: One screen with counts for today: received, sent, failed, and a list of failed ones with the reason.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Dashboard shows correct counts; merged.
 
-Plan: day 87, week 20, month 5 · Government AMS · AMS masters and request workflow', N'API documented.', '2027-05-20', 4.5, 2),
-(N'INTERN1', N'AMS', N'Sprint review fixes', N'Fix review comments; demo.
+Week 7 · Build · This month: February: make the demo and start finding US leads', N'Dashboard shows correct counts; merged.', '2027-02-15', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Resend a failed message', N'What to do: Button to fix and resend a failed message, with a note of who did it.
 
-Deliverable: Demo done.
+Done when: Resend works and is recorded; merged.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 7 · Build · This month: February: make the demo and start finding US leads', N'Resend works and is recorded; merged.', '2027-02-16', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Simple login with roles', N'What to do: Admin can change settings; Viewer can only look.
 
-Evaluation: Weekly evaluation, week 20; Sprint checkpoint: Request-to-submit demo; code review of workflow state handling.
+Done when: Roles work; merged.
 
-Plan: day 88, week 20, month 5 · Government AMS · AMS masters and request workflow', N'Demo done.', '2027-05-21', 4.5, 3),
-(N'INTERN1', N'AMS', N'Buffer / catch-up day', N'Finish carried-over tasks, address review comments, or pick a backlog item agreed with mentor.
+Week 7 · Build · This month: February: make the demo and start finding US leads', N'Roles work; merged.', '2027-02-17', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Fix bugs found by Sricharan this week', N'What to do: Clear the bugs Sricharan logged on the demo.
 
-Deliverable: Carry-over list cleared or updated.
+Done when: Bugs fixed and closed.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 7 · Test · This month: February: make the demo and start finding US leads', N'Bugs fixed and closed.', '2027-02-18', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show the dashboard.
 
-Plan: day 89, week 21, month 5 · Buffer · Buffer', N'Carry-over list cleared or updated.', '2027-05-24', 4.5, 2),
-(N'INTERN1', N'AMS', N'Approval chain configuration', N'Configurable approval levels per department/amount range.
+Done when: Weekly note posted.
 
-Deliverable: Chains configurable.
+Week 7 · Review · This month: February: make the demo and start finding US leads', N'Weekly note posted.', '2027-02-19', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Make the demo look clean', N'What to do: Clear labels, our logo, tidy pages, no debug text. Use only made-up data.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Upender approves the look.
 
-Plan: day 90, week 21, month 5 · Government AMS · AMS approvals and release orders', N'Chains configurable.', '2027-05-25', 4.5, 2),
-(N'INTERN1', N'AMS', N'Approver inbox', N'Pending approvals list; approve/reject/return with comments; server-side permission checks.
+Week 8 · Build · This month: February: make the demo and start finding US leads', N'Upender approves the look.', '2027-02-22', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Demo data in one click', N'What to do: A script that loads the 20 sample messages and resets the demo.
 
-Deliverable: Inbox working.
+Done when: Demo resets in one step.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 8 · Build · This month: February: make the demo and start finding US leads', N'Demo resets in one step.', '2027-02-23', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Run the demo end to end 5 times', N'What to do: Run the full demo story 5 times. Note anything slow or broken.
 
-Plan: day 91, week 21, month 5 · Government AMS · AMS approvals and release orders', N'Inbox working.', '2027-05-26', 4.5, 2),
-(N'INTERN1', N'AMS', N'Escalation', N'Background service escalates approvals pending beyond configured days.
+Done when: Demo runs 5 times without a problem.
 
-Deliverable: Escalation tested.
+Week 8 · Test · This month: February: make the demo and start finding US leads', N'Demo runs 5 times without a problem.', '2027-02-24', 4.5, 2),
+(N'INTERN1', N'CC', N'Market: Record a 3-minute demo video', N'What to do: Record the screen while you walk through the demo story. Speak slowly and simply in English.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Video in the marketing folder.
 
-Plan: day 92, week 21, month 5 · Government AMS · AMS approvals and release orders', N'Escalation tested.', '2027-05-27', 4.5, 2),
-(N'INTERN1', N'AMS', N'Release order generation', N'Generate release order number and PDF from approved request.
+Week 8 · Market · This month: February: make the demo and start finding US leads', N'Video in the marketing folder.', '2027-02-25', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Month 2 review: the demo works', N'What to do: Show the demo to both founders.
 
-Deliverable: PDF generated.
+Done when: Month 2 review notes saved.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 8 · Review · This month: February: make the demo and start finding US leads', N'Month 2 review notes saved.', '2027-02-26', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Join a US lead call with Upender (listen only)', N'What to do: Sit in on a call (US morning is our evening). Write every question the lead asks and every system they mention.
 
-Evaluation: Weekly evaluation, week 21
+Done when: Call notes shared the same day.
 
-Plan: day 93, week 21, month 5 · Government AMS · AMS approvals and release orders', N'PDF generated.', '2027-05-28', 4.5, 3),
-(N'INTERN1', N'AMS', N'Notifications', N'In-app + email stub notifications on each workflow step.
+Week 9 · Learn · This month: March: talk to US leads and offer a small paid pilot', N'Call notes shared the same day.', '2027-03-01', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Fix things leads asked about', N'What to do: Make small changes from call notes (a field, a label, an export).
 
-Deliverable: Notifications raised.
+Done when: Fixes merged.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 9 · Build · This month: March: talk to US leads and offer a small paid pilot', N'Fixes merged.', '2027-03-02', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Receive messages over MLLP (the usual hospital way)', N'What to do: Add or finish the MLLP listener so CareConnect can receive HL7 the way most US hospital systems send it.
 
-Plan: day 94, week 22, month 5 · Government AMS · AMS approvals and release orders', N'Notifications raised.', '2027-05-31', 4.5, 2),
-(N'INTERN1', N'AMS', N'Audit trail', N'Audit of every approval action with before/after state.
+Done when: A test tool sends a message over MLLP and gets an ACK; merged.
 
-Deliverable: Audit entries visible.
+Week 9 · Build · This month: March: talk to US leads and offer a small paid pilot', N'A test tool sends a message over MLLP and gets an ACK; merged.', '2027-03-03', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Write a simple test checklist for CareConnect', N'What to do: List each step and what should happen. We run it before every demo and release.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Monthly evaluation (month 5): self-assessment + mentor review using the rubric; update learning plan (1.5 h)
+Done when: Checklist saved; QA founder agrees.
 
-Evaluation: Monthly evaluation, month 5
+Week 9 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Checklist saved; QA founder agrees.', '2027-03-04', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show MLLP working.
 
-Plan: day 95, week 22, month 5 · Government AMS · AMS approvals and release orders', N'Audit entries visible.', '2027-06-01', 4.5, 3),
-(N'INTERN1', N'AMS', N'Approval tests', N'Tests for chain resolution, escalation, permissions.
+Done when: Weekly note posted.
 
-Deliverable: Tests green.
+Week 9 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Weekly note posted.', '2027-03-05', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Pick up files from SFTP', N'What to do: Many labs drop files on an SFTP server. Make CareConnect pick them up, process them and move them to "done" or "error". Use a local test SFTP server.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Files picked up end to end; merged.
 
-Plan: day 96, week 22, month 6 · Government AMS · AMS approvals and release orders', N'Tests green.', '2027-06-03', 4.5, 2),
-(N'INTERN1', N'AMS', N'Bug fixing', N'Fix issues found.
+Week 10 · Build · This month: March: talk to US leads and offer a small paid pilot', N'Files picked up end to end; merged.', '2027-03-08', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Common systems our US clients use', N'What to do: Find out what Epic, Oracle Health (Cerner), athenahealth and eClinicalWorks are, and how they share data (HL7, FHIR APIs). One page.
 
-Deliverable: Bugs closed.
+Done when: One-page note shared.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 10 · Learn · This month: March: talk to US leads and offer a small paid pilot', N'One-page note shared.', '2027-03-09', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Short week: show and tell', N'What to do: Show SFTP pickup.
 
-Evaluation: Weekly evaluation, week 22
+Done when: Weekly note posted.
 
-Plan: day 97, week 22, month 6 · Government AMS · AMS approvals and release orders', N'Bugs closed.', '2027-06-04', 4.5, 3),
-(N'INTERN1', N'AMS', N'Sprint review fixes', N'Fix review comments; demo.
+Week 10 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Weekly note posted.', '2027-03-12', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Mapping settings without code changes', N'What to do: Let an admin change simple mapping rules (example: which HL7 field goes to which FHIR field) from a screen.
 
-Deliverable: Demo done.
+Done when: One rule changed from the screen changes the output; merged.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 11 · Build · This month: March: talk to US leads and offer a small paid pilot', N'One rule changed from the screen changes the output; merged.', '2027-03-15', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Audit log', N'What to do: Record who changed settings or resent messages, and when.
 
-Evaluation: Sprint checkpoint: Approval chain demo with 3 levels; permission tests pass.
+Done when: Changes show in the audit list; merged.
 
-Plan: day 98, week 23, month 6 · Government AMS · AMS approvals and release orders', N'Demo done.', '2027-06-07', 4.5, 3),
-(N'INTERN1', N'AMS', N'Buffer / catch-up day', N'Finish carried-over tasks, address review comments, or pick a backlog item agreed with mentor.
+Week 11 · Build · This month: March: talk to US leads and offer a small paid pilot', N'Changes show in the audit list; merged.', '2027-03-16', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Load test: 1,000 messages', N'What to do: Send 1,000 sample messages. Note time taken and errors.
 
-Deliverable: Carry-over list cleared or updated.
+Done when: Short report with the numbers.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 11 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Short report with the numbers.', '2027-03-17', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Fix the slowest part', N'What to do: Fix the slowest part found in the load test and measure again.
 
-Plan: day 99, week 23, month 6 · Buffer · Buffer', N'Carry-over list cleared or updated.', '2027-06-08', 4.5, 2),
-(N'INTERN1', N'AMS', N'Site master with location', N'Hoarding/site master: size, type, owner, lat/long stored as SQL Server geography.
+Done when: Before and after numbers shared.
 
-Deliverable: Sites saved with location.
+Week 11 · Build · This month: March: talk to US leads and offer a small paid pilot', N'Before and after numbers shared.', '2027-03-18', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show the mapping screen and the load numbers.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Weekly note posted.
 
-Plan: day 100, week 23, month 6 · Government AMS · AMS GIS and site management', N'Sites saved with location.', '2027-06-09', 4.5, 2),
-(N'INTERN1', N'AMS', N'Map view', N'Leaflet map showing sites with status colours and popups.
+Week 11 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Weekly note posted.', '2027-03-19', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Security basics check', N'What to do: Go through a simple checklist: no passwords in code, HTTPS, input checks, logins required, no patient data in logs.
 
-Deliverable: Map working.
+Done when: Checklist done; issues fixed or logged.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 12 · Build · This month: March: talk to US leads and offer a small paid pilot', N'Checklist done; issues fixed or logged.', '2027-03-22', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Fix security issues found', N'What to do: Fix what the check found.
 
-Plan: day 101, week 23, month 6 · Government AMS · AMS GIS and site management', N'Map working.', '2027-06-10', 4.5, 2),
-(N'INTERN1', N'AMS', N'Pick location on map', N'Set/edit a site location by clicking the map.
+Done when: High issues closed.
 
-Deliverable: Location editing works.
+Week 12 · Build · This month: March: talk to US leads and offer a small paid pilot', N'High issues closed.', '2027-03-24', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Short week: show and tell', N'What to do: Share what you fixed.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Weekly note posted.
 
-Evaluation: Weekly evaluation, week 23
+Week 12 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Weekly note posted.', '2027-03-25', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Each client keeps its own data', N'What to do: Make sure data of client A never shows for client B (separate client accounts).
 
-Plan: day 102, week 23, month 6 · Government AMS · AMS GIS and site management', N'Location editing works.', '2027-06-11', 4.5, 3),
-(N'INTERN1', N'AMS', N'Spatial search', N'Find sites within X km of a point or inside a district boundary; spatial index.
+Done when: A test proves A cannot see B; merged.
 
-Deliverable: Search returns correct sites.
+Week 13 · Build · This month: March: talk to US leads and offer a small paid pilot', N'A test proves A cannot see B; merged.', '2027-03-29', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Deploy CareConnect to a cloud test server with Upender', N'What to do: Help Upender put CareConnect on a small Azure test server so US leads can try it.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Test site opens from a browser; demo works there.
 
-Plan: day 103, week 24, month 6 · Government AMS · AMS GIS and site management', N'Search returns correct sites.', '2027-06-14', 4.5, 2),
-(N'INTERN1', N'AMS', N'Booking sites to campaigns', N'Assign sites to approved requests with date ranges; prevent double booking.
+Week 13 · Build · This month: March: talk to US leads and offer a small paid pilot', N'Test site opens from a browser; demo works there.', '2027-03-30', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Full test on the cloud test server', N'What to do: Run the checklist on the cloud server.
 
-Deliverable: Conflict tests pass.
+Done when: Checklist passes.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 13 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Checklist passes.', '2027-03-31', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Write the CareConnect handbook', N'What to do: How the code is organised, how to run, test and deploy. Plain words.
 
-Plan: day 104, week 24, month 6 · Government AMS · AMS GIS and site management', N'Conflict tests pass.', '2027-06-15', 4.5, 2),
-(N'INTERN1', N'AMS', N'Site utilisation report', N'Occupancy by site/district/period.
+Done when: Handbook saved in the repo.
 
-Deliverable: Report with export.
+Week 13 · Learn · This month: April: win the first US client and start the integration', N'Handbook saved in the repo.', '2027-04-01', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Month 3 review', N'What to do: Show what changed this month and what leads said.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Month 3 review notes saved.
 
-Plan: day 105, week 24, month 6 · Government AMS · AMS GIS and site management', N'Report with export.', '2027-06-17', 4.5, 2),
-(N'INTERN1', N'AMS', N'GIS tests', N'Tests for distance and booking rules.
+Week 13 · Review · This month: April: win the first US client and start the integration', N'Month 3 review notes saved.', '2027-04-02', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Client kick-off: listen and take notes', N'What to do: Join the first call with the US client (or the closest lead, if not signed yet). Note their systems, message types, how they send data, and deadlines.
 
-Deliverable: Tests green.
+Done when: Notes shared; Upender confirms.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 14 · Learn · This month: April: win the first US client and start the integration', N'Notes shared; Upender confirms.', '2027-04-06', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: List what the client integration needs', N'What to do: From the notes, list each piece of work: which messages, which fields, which way, how sent. Add each as an ERP task.
 
-Evaluation: Weekly evaluation, week 24
+Done when: Integration task list in the ERP.
 
-Plan: day 106, week 24, month 6 · Government AMS · AMS GIS and site management', N'Tests green.', '2027-06-18', 4.5, 3),
-(N'INTERN1', N'AMS', N'Bug fixing', N'Fix issues found.
+Week 14 · Build · This month: April: win the first US client and start the integration', N'Integration task list in the ERP.', '2027-04-08', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Short week: show and tell', N'What to do: Explain the client''s setup in simple words.
 
-Deliverable: Bugs closed.
+Done when: Weekly note posted.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 14 · Review · This month: April: win the first US client and start the integration', N'Weekly note posted.', '2027-04-09', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Set up a separate space for the client', N'What to do: Create the client''s own account, channel and settings in CareConnect test.
 
-Plan: day 107, week 25, month 6 · Government AMS · AMS GIS and site management', N'Bugs closed.', '2027-06-21', 4.5, 2),
-(N'INTERN1', N'AMS', N'Sprint review fixes', N'Fix review comments; demo.
+Done when: Client space ready.
 
-Deliverable: Demo done.
+Week 15 · Build · This month: April: win the first US client and start the integration', N'Client space ready.', '2027-04-12', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: First client message type: receive and check', N'What to do: Receive the client''s first sample message type (made-up or de-identified data only) and check it parses.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Their samples parse without errors.
 
-Evaluation: Sprint checkpoint: Map demo; spatial query performance check.
+Week 15 · Build · This month: April: win the first US client and start the integration', N'Their samples parse without errors.', '2027-04-13', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Short week: show and tell', N'What to do: Show the first client message working.
 
-Plan: day 108, week 25, month 6 · Government AMS · AMS GIS and site management', N'Demo done.', '2027-06-22', 4.5, 3),
-(N'INTERN1', N'AMS', N'Buffer / catch-up day', N'Finish carried-over tasks, address review comments, or pick a backlog item agreed with mentor.
+Done when: Weekly note posted.
 
-Deliverable: Carry-over list cleared or updated.
+Week 15 · Review · This month: April: win the first US client and start the integration', N'Weekly note posted.', '2027-04-16', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Client mapping: patient details', N'What to do: Map the client''s patient fields to what their target system needs.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Mapping matches the client''s spec for all samples.
 
-Plan: day 109, week 25, month 6 · Buffer · Buffer', N'Carry-over list cleared or updated.', '2027-06-23', 4.5, 2),
-(N'INTERN1', N'AMS', N'AMS test coverage and scenarios', N'Raise coverage on AMS work; run end-to-end scenarios.
+Week 16 · Build · This month: April: win the first US client and start the integration', N'Mapping matches the client''s spec for all samples.', '2027-04-19', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Client mapping: orders or results', N'What to do: Map their main message (lab order, result or visit) to the target format.
 
-Deliverable: Coverage + scenario sheet.
+Done when: Mapping matches the spec; merged.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 16 · Build · This month: April: win the first US client and start the integration', N'Mapping matches the spec; merged.', '2027-04-20', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Handle the client''s special fields', N'What to do: Most clients have custom fields (Z-segments or extensions). Handle them.
 
-Plan: day 110, week 25, month 6 · Final · Final release, demo and evaluation', N'Coverage + scenario sheet.', '2027-06-24', 4.5, 2),
-(N'INTERN1', N'AMS', N'AMS bug fixing', N'Fix highest-priority AMS bugs; regression run.
+Done when: Special fields come through correctly.
 
-Deliverable: Regression green.
+Week 16 · Build · This month: April: win the first US client and start the integration', N'Special fields come through correctly.', '2027-04-21', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Fix issues from Sricharan''s client testing', N'What to do: Clear the bugs Sricharan logged on the client work.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Bugs closed.
 
-Evaluation: Weekly evaluation, week 25
+Week 16 · Test · This month: April: win the first US client and start the integration', N'Bugs closed.', '2027-04-22', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: demo to the QA founder', N'What to do: Show the client flow end to end.
 
-Plan: day 111, week 25, month 6 · Final · Final release, demo and evaluation', N'Regression green.', '2027-06-25', 4.5, 3),
-(N'INTERN1', N'AMS', N'AMS documentation', N'User guide and technical notes for the AMS features built.
+Done when: Weekly note posted.
 
-Deliverable: Docs merged.
+Week 16 · Review · This month: April: win the first US client and start the integration', N'Weekly note posted.', '2027-04-23', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Connect to the client''s test system', N'What to do: With Upender, connect CareConnect to the client''s test endpoint (VPN, SFTP or API as agreed).
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: One message sent and accepted by their test system.
 
-Plan: day 112, week 26, month 6 · Final · Final release, demo and evaluation', N'Docs merged.', '2027-06-28', 4.5, 2),
-(N'INTERN1', N'AMS', N'Final presentation preparation', N'Slides/demo covering all six months: what was built, metrics, learnings.
+Week 17 · Build · This month: April: win the first US client and start the integration', N'One message sent and accepted by their test system.', '2027-04-26', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Fix what the client''s test system rejects', N'What to do: Read their error replies and fix the mapping.
 
-Deliverable: Presentation ready.
+Done when: All sample messages accepted.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 17 · Build · This month: April: win the first US client and start the integration', N'All sample messages accepted.', '2027-04-27', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Alerts when messages fail', N'What to do: Send an email alert (or a dashboard warning) when failures go above a limit.
 
-Plan: day 113, week 26, month 6 · Final · Final release, demo and evaluation', N'Presentation ready.', '2027-06-29', 4.5, 2),
-(N'INTERN1', N'AMS', N'Final presentation to founders', N'Present and demo; Q&A.
+Done when: Alert shows in a test.
 
-Deliverable: Presentation done.
+Week 17 · Build · This month: April: win the first US client and start the integration', N'Alert shows in a test.', '2027-04-28', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Re-run the full checklist on the client space', N'What to do: Run the checklist on the client setup.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Checklist passes.
 
-Plan: day 114, week 26, month 6 · Final · Final release, demo and evaluation', N'Presentation done.', '2027-06-30', 4.5, 2),
-(N'INTERN1', N'AMS', N'Knowledge transfer and handover', N'Hand over open items, credentials returned, access review.
+Week 17 · Test · This month: April: win the first US client and start the integration', N'Checklist passes.', '2027-04-29', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Month 4 review', N'What to do: Talk about the client work so far.
 
-Deliverable: Handover note; access checklist.
+Done when: Month 4 review notes saved.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 17 · Review · This month: April: win the first US client and start the integration', N'Month 4 review notes saved.', '2027-04-30', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Client testing round 1: fix their feedback', N'What to do: The client tests in their system. Fix every issue they report.
 
-Plan: day 115, week 26, month 6 · Final · Final release, demo and evaluation', N'Handover note; access checklist.', '2027-07-01', 4.5, 2),
-(N'INTERN1', N'AMS', N'Final evaluation and conversion assessment', N'Self-assessment + mentor final evaluation; full-time conversion assessment; completion certificate issued via ERP.
+Done when: All round 1 issues fixed.
 
-Deliverable: Final evaluation recorded; certificate.
+Week 18 · Build · This month: May: build, test and go live with the client', N'All round 1 issues fixed.', '2027-05-03', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Second client message type', N'What to do: Build the next message type the client needs.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Monthly evaluation (month 6): self-assessment + mentor review using the rubric; update learning plan (1.5 h)
+Done when: Accepted by the client''s test system.
 
-Evaluation: Monthly evaluation, month 6; Sprint checkpoint: Final presentation to founders; final evaluation; full-time conversion assessment.
+Week 18 · Build · This month: May: build, test and go live with the client', N'Accepted by the client''s test system.', '2027-05-04', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Message search for support', N'What to do: Search by patient ID, message ID, date or status, so we can answer client questions fast.
 
-Plan: day 116, week 26, month 6 · Final · Final release, demo and evaluation', N'Final evaluation recorded; certificate.', '2027-07-02', 4.5, 3),
-(N'INTERN2', N'VC', N'Day 1: Welcome, policies, agreement, documents', N'Onboarding items 1-4. Company introduction (vision, products: CareConnect, VisionCare, Government AMS; tagline ''Innovation, Trust, and Experience''). Walk through company policies (working hours, attendance, leave, confidentiality, acceptable use). Review and sign the internship agreement and NDA. Submit joining documents (ID proof, address proof, education certificates, bank details for stipend, photo).
+Done when: Search works; merged.
 
-Deliverable: Signed internship agreement and NDA on file; document checklist complete; intern profile created.
+Week 18 · Build · This month: May: build, test and go live with the client', N'Search works; merged.', '2027-05-05', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Write the test sign-off sheet for the client', N'What to do: A list of scenarios the client must approve before go-live.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Sheet shared with Upender.
 
-Plan: day 1, week 1, month 1 · Onboarding · Onboarding', N'Signed internship agreement and NDA on file; document checklist complete; intern profile created.', '2027-01-06', 4.5, 2),
-(N'INTERN2', N'VC', N'Day 2: Email, system, GitHub access and dev environment', N'Onboarding items 5-7. Activate company email. Get GitHub access to the VisionCare repository and AbhiNiyam (read). Install: Visual Studio 2022+ (or latest), .NET 10 SDK, SQL Server Developer Edition + SSMS, Git, VS Code, Postman. Create and run a ''Hello World'' ASP.NET Core MVC app connected to local SQL Server.
+Week 18 · Test · This month: May: build, test and go live with the client', N'Sheet shared with Upender.', '2027-05-06', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show progress.
 
-Deliverable: Screenshot of running MVC app; first commit pushed to a personal sandbox branch; access checklist signed off by mentor.
+Done when: Weekly note posted.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 18 · Review · This month: May: build, test and go live with the client', N'Weekly note posted.', '2027-05-07', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Client testing round 2: fix their feedback', N'What to do: Fix every issue from round 2.
 
-Plan: day 2, week 1, month 1 · Onboarding · Onboarding', N'Screenshot of running MVC app; first commit pushed to a personal sandbox branch; access checklist signed off by mentor.', '2027-01-07', 4.5, 2),
-(N'INTERN2', N'VC', N'Day 3: Skill profile assessment and mentor assignment', N'Onboarding item 11. Mentor assigned and introduced; agree daily stand-up time. Complete a self-assessment and a 2-hour practical: C# (classes, LINQ, async), SQL (joins, group by), HTML/CSS/JS basics, Git. Mentor records actual levels in the Skill Profile sheet. Do not assume skills: the pace of weeks 2-4 is adjusted to this result.
+Done when: All round 2 issues fixed.
 
-Deliverable: Skill Profile sheet filled (self rating + mentor rating per skill); learning plan adjustments noted.
+Week 19 · Build · This month: May: build, test and go live with the client', N'All round 2 issues fixed.', '2027-05-10', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Go-live checklist with Upender', N'What to do: Backups, alerts, who to call, how to roll back.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Checklist ready.
 
-Evaluation: Weekly evaluation, week 1
+Week 19 · Build · This month: May: build, test and go live with the client', N'Checklist ready.', '2027-05-11', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Write automatic tests for the client mappings', N'What to do: Unit tests that run the client''s samples and compare with expected output.
 
-Plan: day 3, week 1, month 1 · Onboarding · Onboarding', N'Skill Profile sheet filled (self rating + mentor rating per skill); learning plan adjustments noted.', '2027-01-08', 4.5, 3),
-(N'INTERN2', N'VC', N'Day 4: Product architecture introduction', N'Onboarding item 8. Mentor walks through VisionCare: purpose, users, modules, solution structure, database, deployment. Intern reads existing docs and README and draws the architecture as they understand it.
+Done when: Tests pass in the build.
 
-Deliverable: One-page architecture notes + diagram reviewed by mentor; list of open questions.
+Week 19 · Test · This month: May: build, test and go live with the client', N'Tests pass in the build.', '2027-05-12', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Write the client runbook', N'What to do: How to watch, fix and resend this client''s messages.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Runbook saved.
 
-Plan: day 4, week 2, month 1 · Onboarding · Onboarding', N'One-page architecture notes + diagram reviewed by mentor; list of open questions.', '2027-01-11', 4.5, 2),
-(N'INTERN2', N'VC', N'Day 5: Coding standards, security guidelines, first task', N'Onboarding items 9, 10, 12. Coding standards (naming, folder structure, async, no business logic in controllers, PR size). Security guidelines: secrets never in code, OWASP basics, healthcare data: use synthetic data only, never real patient data. First small task assigned (e.g. README fix, add one unit test, small UI text fix).
+Week 19 · Learn · This month: May: build, test and go live with the client', N'Runbook saved.', '2027-05-13', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show the tests and runbook.
 
-Deliverable: First pull request raised and reviewed; onboarding checklist 12/12 complete.
+Done when: Weekly note posted.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 19 · Review · This month: May: build, test and go live with the client', N'Weekly note posted.', '2027-05-14', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Go-live support (with Upender)', N'What to do: Be ready during the client''s go-live window (US hours may be our evening). Watch the dashboard.
 
-Evaluation: Sprint checkpoint: Onboarding checklist 12/12; skill profile recorded by mentor.
+Done when: Live messages flowing without blocking errors.
 
-Plan: day 5, week 2, month 1 · Onboarding · Onboarding', N'First pull request raised and reviewed; onboarding checklist 12/12 complete.', '2027-01-12', 4.5, 3),
-(N'INTERN2', N'VC', N'Git workflow and code review', N'Branching model (main/develop/feature), commit message convention, pull requests, resolving merge conflicts, responding to review comments. Practice in sandbox repo.
+Week 20 · Build · This month: May: build, test and go live with the client', N'Live messages flowing without blocking errors.', '2027-05-18', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Fix first-week live issues', N'What to do: Fix anything urgent from go-live.
 
-Deliverable: PR with at least one review round addressed; merge conflict resolved.
+Done when: Urgent issues fixed.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 20 · Build · This month: May: build, test and go live with the client', N'Urgent issues fixed.', '2027-05-19', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Check live numbers daily', N'What to do: Compare messages sent vs received with the client every day this week.
 
-Evaluation: Weekly evaluation, week 2
+Done when: Numbers match or gaps explained.
 
-Plan: day 6, week 2, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'PR with at least one review round addressed; merge conflict resolved.', '2027-01-13', 4.5, 3),
-(N'INTERN2', N'VC', N'C# essentials refresher', N'Types, collections, LINQ, exceptions, async/await, records, nullable reference types. 10 short exercises with xUnit tests (depth based on Day 3 skill profile).
+Week 20 · Test · This month: May: build, test and go live with the client', N'Numbers match or gaps explained.', '2027-05-20', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Share go-live lessons.
 
-Deliverable: Exercises repo with passing tests.
+Done when: Weekly note posted.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 20 · Review · This month: May: build, test and go live with the client', N'Weekly note posted.', '2027-05-21', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Make the client work reusable', N'What to do: Turn what you built for this client into settings or templates we can reuse for the next client.
 
-Plan: day 7, week 3, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Exercises repo with passing tests.', '2027-01-18', 4.5, 2),
-(N'INTERN2', N'VC', N'OOP, SOLID and dependency injection', N'Interfaces, composition, SOLID with examples; .NET DI lifetimes (singleton/scoped/transient). Refactor an exercise to use DI.
+Done when: Next client can start from a template.
 
-Deliverable: Refactored exercise + short note explaining each SOLID principle with own example.
+Week 21 · Build · This month: May: build, test and go live with the client', N'Next client can start from a template.', '2027-05-24', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Clean up the code', N'What to do: Remove dead code, clear names, comments on tricky parts.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Clean-up merged.
 
-Plan: day 8, week 3, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Refactored exercise + short note explaining each SOLID principle with own example.', '2027-01-19', 4.5, 2),
-(N'INTERN2', N'VC', N'SQL Server fundamentals', N'Tables, primary/foreign keys, constraints, joins, group by, indexes, decimal vs float for money, UTC timestamps. Design a small schema (e.g. Tasks, Timesheets) and write 15 queries.
+Week 21 · Build · This month: May: build, test and go live with the client', N'Clean-up merged.', '2027-05-25', 4.5, 2),
+(N'INTERN1', N'CC', N'Market: Write a short "how we did it" story', N'What to do: One page: the client''s problem, what we connected, how long it took (no client names unless allowed).
 
-Deliverable: SQL script (schema + queries) committed; mentor review.
+Done when: Draft shared with Upender for marketing.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 21 · Market · This month: May: build, test and go live with the client', N'Draft shared with Upender for marketing.', '2027-05-26', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Add tests for the reusable templates', N'What to do: Tests for the template so it does not break.
 
-Plan: day 9, week 3, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'SQL script (schema + queries) committed; mentor review.', '2027-01-20', 4.5, 2),
-(N'INTERN2', N'VC', N'SQL Server: transactions, procedures, query plans', N'Transactions and isolation basics, stored procedures vs EF Core, reading an execution plan, adding the right index.
+Done when: Tests pass.
 
-Deliverable: Before/after query plan screenshots showing index effect.
+Week 21 · Test · This month: May: build, test and go live with the client', N'Tests pass.', '2027-05-27', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Month 5 review', N'What to do: Talk about go-live and your growth.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Month 5 review notes saved.
 
-Plan: day 10, week 3, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Before/after query plan screenshots showing index effect.', '2027-01-21', 4.5, 2),
-(N'INTERN2', N'VC', N'ASP.NET Core MVC fundamentals', N'Controllers, Razor views, layouts, partial views, ViewModels, tag helpers, routing. Start a mini app: ''Task Tracker''.
+Week 21 · Review · This month: May: build, test and go live with the client', N'Month 5 review notes saved.', '2027-05-28', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Support: weekly check of the client''s messages', N'What to do: Look for failures, slow times, odd data. Fix or report.
 
-Deliverable: Mini app with list/create/edit pages (in-memory).
+Done when: Weekly check note shared.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 22 · Build · This month: May: build, test and go live with the client', N'Weekly check note shared.', '2027-05-31', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Second lead''s sample messages', N'What to do: Try the next lead''s sample messages with the template. Note gaps.
 
-Evaluation: Weekly evaluation, week 3
+Done when: Gap list shared with Upender.
 
-Plan: day 11, week 3, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Mini app with list/create/edit pages (in-memory).', '2027-01-22', 4.5, 3),
-(N'INTERN2', N'VC', N'EF Core code-first with SQL Server', N'DbContext, entities, relationships, migrations, async queries, soft delete with global query filters. Connect the Task Tracker to SQL Server.
+Week 22 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Gap list shared with Upender.', '2027-06-01', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Close the gaps for the second lead', N'What to do: Fix the gaps so the demo uses their kind of data.
 
-Deliverable: Task Tracker persisting to SQL Server via migrations.
+Done when: Their samples work in the demo.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 22 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Their samples work in the demo.', '2027-06-03', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show what you built.
 
-Plan: day 12, week 4, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Task Tracker persisting to SQL Server via migrations.', '2027-01-25', 4.5, 2),
-(N'INTERN2', N'VC', N'Validation and UI: Bootstrap 5, jQuery, DataTables', N'FluentValidation, client + server validation, Bootstrap 5 forms, jQuery AJAX calls, DataTables grid with search and paging.
+Done when: Weekly note posted.
 
-Deliverable: Task Tracker with validated forms and a searchable DataTables grid.
+Week 22 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Weekly note posted.', '2027-06-04', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: One improvement clients asked for', N'What to do: Build the top request from the client or leads.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Merged and tested.
 
-Plan: day 13, week 4, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Task Tracker with validated forms and a searchable DataTables grid.', '2027-01-27', 4.5, 2),
-(N'INTERN2', N'VC', N'Testing, logging and error handling', N'xUnit + Moq unit tests for services, Serilog structured logging, centralized exception middleware, user-friendly error page.
+Week 23 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Merged and tested.', '2027-06-07', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Support: weekly check of the client''s messages', N'What to do: Same weekly check as last week.
 
-Deliverable: At least 10 unit tests; logs written to file/console.
+Done when: Weekly check note shared.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 23 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Weekly check note shared.', '2027-06-08', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Full test before the next release', N'What to do: Run the checklist on the latest version.
 
-Plan: day 14, week 4, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'At least 10 unit tests; logs written to file/console.', '2027-01-28', 4.5, 2),
-(N'INTERN2', N'VC', N'ASP.NET Core Web API and mini-project demo', N'REST endpoints with DTOs, status codes, Swagger/OpenAPI. Demo the complete Task Tracker to mentor.
+Done when: Checklist passes.
 
-Deliverable: Task Tracker API documented in Swagger; demo done; fundamentals checkpoint score recorded.
+Week 23 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Checklist passes.', '2027-06-09', 4.5, 2),
+(N'INTERN1', N'CC', N'Market: Help with a LinkedIn post about the integration', N'What to do: 5 lines and 1 screenshot (no real data).
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Draft shared with the QA founder.
 
-Evaluation: Weekly evaluation, week 4; Sprint checkpoint: Fundamentals checkpoint: mini-app demo + code review (rubric).
+Week 23 · Market · This month: June: support the client, share the story, plan the next 6 months', N'Draft shared with the QA founder.', '2027-06-10', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show this week''s work.
 
-Plan: day 15, week 4, month 1 · Fundamentals · .NET MVC + SQL Server fundamentals', N'Task Tracker API documented in Swagger; demo done; fundamentals checkpoint score recorded.', '2027-01-29', 4.5, 3),
-(N'INTERN2', N'VC', N'Eye-care clinic workflow', N'Registration, pre-test, examination, diagnosis, imaging, counselling, billing, follow-up. Roles: receptionist, optometrist, ophthalmologist, technician.
+Done when: Weekly note posted.
 
-Deliverable: Workflow diagram reviewed by mentor.
+Week 23 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Weekly note posted.', '2027-06-11', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Clear your bug list', N'What to do: Close every open bug you own.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Your bug list is empty or agreed to move.
 
-Plan: day 16, week 5, month 1 · VisionCare · Eye-care domain', N'Workflow diagram reviewed by mentor.', '2027-02-01', 4.5, 2),
-(N'INTERN2', N'VC', N'Clinical terminology', N'OD/OS/OU, visual acuity (Snellen, logMAR), refraction (sphere, cylinder, axis, add), IOP, slit lamp, fundus, cup-disc ratio.
+Week 24 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Your bug list is empty or agreed to move.', '2027-06-14', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Update the handbook and runbook', N'What to do: Make sure someone new can run and support CareConnect from your notes alone.
 
-Deliverable: Glossary of 40+ terms.
+Done when: Docs up to date.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 24 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Docs up to date.', '2027-06-15', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Swap: review Sricharan''s tests', N'What to do: Read Sricharan''s test cases and add what is missing.
 
-Plan: day 17, week 5, month 1 · VisionCare · Eye-care domain', N'Glossary of 40+ terms.', '2027-02-02', 4.5, 2),
-(N'INTERN2', N'VC', N'Retina and imaging basics', N'Fundus photography, OCT, fluorescein angiography, diabetic retinopathy grading; DICOM basics and image formats.
+Done when: Comments shared.
 
-Deliverable: Imaging notes with examples (public/synthetic images only).
+Week 24 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Comments shared.', '2027-06-17', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show this week''s work.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Weekly note posted.
 
-Plan: day 18, week 5, month 1 · VisionCare · Eye-care domain', N'Imaging notes with examples (public/synthetic images only).', '2027-02-03', 4.5, 2),
-(N'INTERN2', N'VC', N'Health-data privacy', N'India DPDP Act 2023 basics, HIPAA basics for US customers, consent, minimum necessary access, synthetic data only in dev/demo.
+Week 24 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Weekly note posted.', '2027-06-18', 4.5, 2),
+(N'INTERN1', N'CC', N'Market: Prepare your final demo', N'What to do: Plan a 15-minute demo of your 6 months of work.
 
-Deliverable: Privacy do/don''t checklist.
+Done when: Demo plan ready.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 25 · Market · This month: June: support the client, share the story, plan the next 6 months', N'Demo plan ready.', '2027-06-21', 4.5, 2),
+(N'INTERN1', N'CC', N'Learn: Write your 6-month learning story', N'What to do: What you knew on day 1, what you know now, what you want to learn next.
 
-Plan: day 19, week 5, month 1 · VisionCare · Eye-care domain', N'Privacy do/don''t checklist.', '2027-02-04', 4.5, 2),
-(N'INTERN2', N'VC', N'VisionCare codebase and backlog study', N'Read VisionCare solution, data model and backlog; pair with mentor on one backlog item.
+Done when: Learning story shared.
 
-Deliverable: Codebase walkthrough notes; domain quiz taken.
+Week 25 · Learn · This month: June: support the client, share the story, plan the next 6 months', N'Learning story shared.', '2027-06-22', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Hand over open work', N'What to do: List open items with notes for whoever picks them up.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Monthly evaluation (month 1): self-assessment + mentor review using the rubric; update learning plan (1.5 h)
+Done when: Handover list shared.
 
-Evaluation: Monthly evaluation, month 1; Sprint checkpoint: Domain quiz (target 70%+); mentor Q&A on clinic workflow.
+Week 25 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Handover list shared.', '2027-06-23', 4.5, 2),
+(N'INTERN1', N'CC', N'Test: Final full test of CareConnect', N'What to do: Run the checklist on the live version.
 
-Plan: day 20, week 5, month 1 · VisionCare · Eye-care domain', N'Codebase walkthrough notes; domain quiz taken.', '2027-02-05', 4.5, 3),
-(N'INTERN2', N'VC', N'User stories and acceptance criteria', N'Write user stories for registration, search, edit; agree fields (demographics, contact, identifiers, emergency contact).
+Done when: Checklist passes.
 
-Deliverable: Stories with acceptance criteria approved by mentor.
+Week 25 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Checklist passes.', '2027-06-24', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Friday: final demo practice', N'What to do: Practise with the QA founder.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Demo practised.
 
-Plan: day 21, week 6, month 2 · VisionCare · Patient registration', N'Stories with acceptance criteria approved by mentor.', '2027-02-08', 4.5, 2),
-(N'INTERN2', N'VC', N'Database design', N'Patients, PatientContacts, PatientAddresses; keys, indexes, audit columns, soft delete; EF Core migration.
+Week 25 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Demo practised.', '2027-06-25', 4.5, 2),
+(N'INTERN1', N'CC', N'Market: Final demo to both founders', N'What to do: Show your 6 months of work.
 
-Deliverable: Migration applied; ERD snippet.
+Done when: Demo done.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 26 · Market · This month: June: support the client, share the story, plan the next 6 months', N'Demo done.', '2027-06-28', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Final review with the founders', N'What to do: Feedback both ways and what comes next.
 
-Plan: day 22, week 6, month 2 · VisionCare · Patient registration', N'Migration applied; ERD snippet.', '2027-02-09', 4.5, 2),
-(N'INTERN2', N'VC', N'Registration form', N'MVC form with Bootstrap 5 and FluentValidation (client + server).
+Done when: Review notes saved in the ERP.
 
-Deliverable: Patient can be registered.
+Week 26 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Review notes saved in the ERP.', '2027-06-29', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Close all your open tasks in the ERP', N'What to do: Mark done, or move with a note, every task you own.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: No open tasks without a note.
 
-Plan: day 23, week 6, month 2 · VisionCare · Patient registration', N'Patient can be registered.', '2027-02-10', 4.5, 2),
-(N'INTERN2', N'VC', N'MRN generation and duplicate detection', N'Unique medical record number; warn on likely duplicates (name + DOB + phone).
+Week 26 · Build · This month: June: support the client, share the story, plan the next 6 months', N'No open tasks without a note.', '2027-06-30', 4.5, 2),
+(N'INTERN1', N'CC', N'Build: Hand over access and files', N'What to do: All code merged and files in the shared folder.
 
-Deliverable: Duplicate warning tested.
+Done when: Nothing important is only on your laptop.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 26 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Nothing important is only on your laptop.', '2027-07-01', 4.5, 2),
+(N'INTERN1', N'CC', N'Review: Last day: certificate and thank you', N'What to do: Collect your internship certificate.
 
-Plan: day 24, week 6, month 2 · VisionCare · Patient registration', N'Duplicate warning tested.', '2027-02-11', 4.5, 2),
-(N'INTERN2', N'VC', N'Patient list and search', N'DataTables server-side paging; search by MRN, name, phone.
+Done when: Certificate given.
 
-Deliverable: Search working on 1,000 synthetic patients.
+Week 26 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Certificate given.', '2027-07-02', 4.5, 2),
+(N'INTERN2', N'CC', N'Setup: Day 1: Meet the team and get your logins', N'What to do: Meet Upender, the QA founder and Summith. Hear in plain words what we do: CareConnect helps US clinics, labs and health apps send patient data to each other. Get your email, GitHub and ERP logins. Sign the internship agreement and NDA.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Logins work and the papers are signed.
 
-Evaluation: Weekly evaluation, week 6
+Week 1 · Setup · This month: January: understand CareConnect and who our US buyers are', N'Logins work and the papers are signed.', '2027-01-06', 4.5, 2),
+(N'INTERN2', N'CC', N'Setup: Install your tools', N'What to do: Install Visual Studio, the .NET SDK, SQL Server with SSMS, Git, VS Code and Postman. Summith did this on Tuesday and can help.
 
-Plan: day 25, week 6, month 2 · VisionCare · Patient registration', N'Search working on 1,000 synthetic patients.', '2027-02-12', 4.5, 3),
-(N'INTERN2', N'VC', N'Profile view and edit', N'Profile page; edit with audit fields (modified by/at UTC).
+Done when: Tools installed; a "Hello" app runs.
 
-Deliverable: Edits audited.
+Week 1 · Setup · This month: January: understand CareConnect and who our US buyers are', N'Tools installed; a "Hello" app runs.', '2027-01-07', 4.5, 2),
+(N'INTERN2', N'CC', N'Learn: Friday: why do hospitals need integration?', N'What to do: Watch 2 or 3 short videos ("what is HL7", "what is FHIR"). Write half a page in your own words on what CareConnect does. Show the team what you learned this week.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Half-page note shared and weekly note posted.
 
-Plan: day 26, week 7, month 2 · VisionCare · Patient registration', N'Edits audited.', '2027-02-15', 4.5, 2),
-(N'INTERN2', N'VC', N'Synthetic data seeder', N'Generate realistic fake patients with Bogus; never real patient data.
+Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Half-page note shared and weekly note posted.', '2027-01-08', 4.5, 2),
+(N'INTERN2', N'CC', N'Learn: Click through CareConnect', N'What to do: Open CareConnect with Summith. List every screen and what it is for. Write every word you do not understand.
 
-Deliverable: Seeder creates 1,000 patients.
+Done when: Screen list and word list shared.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 2 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Screen list and word list shared.', '2027-01-11', 4.5, 2),
+(N'INTERN2', N'CC', N'Learn: Read your first HL7 message', N'What to do: Take 3 made-up sample messages and mark what each line means.
 
-Plan: day 27, week 7, month 2 · VisionCare · Patient registration', N'Seeder creates 1,000 patients.', '2027-02-16', 4.5, 2),
-(N'INTERN2', N'VC', N'Unit tests', N'Tests for validators, MRN service, duplicate detection.
+Done when: 3 messages explained, shared with Upender.
 
-Deliverable: 15+ tests pass.
+Week 2 · Learn · This month: January: understand CareConnect and who our US buyers are', N'3 messages explained, shared with Upender.', '2027-01-12', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Short week: show and tell', N'What to do: Show what you learned.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Weekly note posted.
 
-Plan: day 28, week 7, month 2 · VisionCare · Patient registration', N'15+ tests pass.', '2027-02-17', 4.5, 2),
-(N'INTERN2', N'VC', N'Patient API', N'REST endpoints for patient CRUD with DTOs; Swagger docs.
+Week 2 · Review · This month: January: understand CareConnect and who our US buyers are', N'Weekly note posted.', '2027-01-13', 4.5, 2),
+(N'INTERN2', N'CC', N'Learn: Your role: testing and finding leads', N'What to do: Sit with both founders. You will test CareConnect and help find US leads, plus some coding. Agree how you will log bugs and leads in the ERP.
 
-Deliverable: API documented and tested in Postman.
+Done when: You know where bugs and leads go in the ERP.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 3 · Learn · This month: January: understand CareConnect and who our US buyers are', N'You know where bugs and leads go in the ERP.', '2027-01-18', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Testing basics', N'What to do: Learn the basics: test case, expected vs actual, steps to repeat, severity. Write 10 test cases for receiving a message.
 
-Evaluation: Sprint checkpoint: Feature demo; code review of validation and data model.
+Done when: 10 test cases saved.
 
-Plan: day 29, week 7, month 2 · VisionCare · Patient registration', N'API documented and tested in Postman.', '2027-02-18', 4.5, 3),
-(N'INTERN2', N'VC', N'Doctors and schedules', N'Doctor/resource master, working hours, slot length, leave blocks.
+Week 3 · Test · This month: January: understand CareConnect and who our US buyers are', N'10 test cases saved.', '2027-01-19', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Try to break CareConnect', N'What to do: Send odd messages: missing fields, wrong dates, very long names, empty message. Log each problem with steps.
 
-Deliverable: Schedules configurable.
+Done when: Problems logged as bugs in the ERP.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 3 · Test · This month: January: understand CareConnect and who our US buyers are', N'Problems logged as bugs in the ERP.', '2027-01-20', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Who would buy CareConnect in the US?', N'What to do: With Upender, list 5 kinds of buyers: small labs, imaging centres, clinics, telehealth apps, health-tech startups. For each: what data they need to share.
 
-Evaluation: Weekly evaluation, week 7
+Done when: One-page buyer list shared.
 
-Plan: day 30, week 7, month 2 · VisionCare · Appointments and visits', N'Schedules configurable.', '2027-02-19', 4.5, 3),
-(N'INTERN2', N'VC', N'Appointment booking', N'Available slot calculation, double-booking prevention, cancel/reschedule.
+Week 3 · Market · This month: January: understand CareConnect and who our US buyers are', N'One-page buyer list shared.', '2027-01-21', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Show your bugs and buyer list.
 
-Deliverable: Conflict tests pass.
+Done when: Weekly note posted.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 3 · Review · This month: January: understand CareConnect and who our US buyers are', N'Weekly note posted.', '2027-01-22', 4.5, 2),
+(N'INTERN2', N'CC', N'Learn: Healthcare integration glossary (with Summith)', N'What to do: Add 15 words to the team glossary, focusing on business words: EHR, LIS, RIS, PHI, HIPAA, BAA, interface, go-live.
 
-Plan: day 31, week 8, month 2 · VisionCare · Appointments and visits', N'Conflict tests pass.', '2027-02-22', 4.5, 2),
-(N'INTERN2', N'VC', N'Calendar view', N'Day/week calendar of appointments per doctor.
+Done when: Glossary updated.
 
-Deliverable: Calendar shows bookings.
+Week 4 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Glossary updated.', '2027-01-25', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Find 25 US leads', N'What to do: Use LinkedIn and Google to find 25 small US labs, clinics or health-tech startups. Note name, website, city, size, the person to contact and why they may need us.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: 25 leads entered in the ERP CRM.
 
-Plan: day 32, week 8, month 2 · VisionCare · Appointments and visits', N'Calendar shows bookings.', '2027-02-23', 4.5, 2),
-(N'INTERN2', N'VC', N'Check-in and queue status', N'Status flow: booked, arrived, pre-test, with doctor, completed, no-show.
+Week 4 · Market · This month: January: understand CareConnect and who our US buyers are', N'25 leads entered in the ERP CRM.', '2027-01-27', 4.5, 2),
+(N'INTERN2', N'CC', N'Learn: HIPAA in simple words', N'What to do: Read a beginner guide. Note what a BAA is and why US clients ask for it.
 
-Deliverable: Queue board updates via AJAX.
+Done when: Short note shared with Upender.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 4 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Short note shared with Upender.', '2027-01-28', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Month 1 review', N'What to do: Explain CareConnect and our buyers to both founders without notes.
 
-Plan: day 33, week 8, month 2 · VisionCare · Appointments and visits', N'Queue board updates via AJAX.', '2027-02-24', 4.5, 2),
-(N'INTERN2', N'VC', N'Visit creation', N'Create a visit (encounter) from a checked-in appointment; walk-in visits.
+Done when: Month 1 review notes saved.
 
-Deliverable: Visits linked to patients.
+Week 4 · Review · This month: January: understand CareConnect and who our US buyers are', N'Month 1 review notes saved.', '2027-01-29', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Make a test plan for the demo', N'What to do: List every step of the demo story and what should happen.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Demo test plan saved.
 
-Plan: day 34, week 8, month 2 · VisionCare · Appointments and visits', N'Visits linked to patients.', '2027-02-25', 4.5, 2),
-(N'INTERN2', N'VC', N'Front-desk dashboard', N'Today''s appointments, waiting count, average wait time.
+Week 5 · Test · This month: February: make the demo and start finding US leads', N'Demo test plan saved.', '2027-02-01', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Find 25 more US leads', N'What to do: Focus on one type (example: small labs in Texas). Same details as before.
 
-Deliverable: Dashboard working.
+Done when: 50 leads total in the CRM.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 5 · Market · This month: February: make the demo and start finding US leads', N'50 leads total in the CRM.', '2027-02-02', 4.5, 2),
+(N'INTERN2', N'CC', N'Build: Small coding task: sample message tool', N'What to do: Write a small tool or script that sends a folder of sample messages to CareConnect.
 
-Evaluation: Weekly evaluation, week 8
+Done when: Tool saved in the repo; Summith can use it.
 
-Plan: day 35, week 8, month 2 · VisionCare · Appointments and visits', N'Dashboard working.', '2027-02-26', 4.5, 3),
-(N'INTERN2', N'VC', N'Reminder service stub', N'Background service that queues SMS/email reminders (interface only, no real sending in dev).
+Week 5 · Build · This month: February: make the demo and start finding US leads', N'Tool saved in the repo; Summith can use it.', '2027-02-03', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test Summith''s new screens', N'What to do: Test the message view and ACK replies. Log problems.
 
-Deliverable: Reminders queued for next-day appointments.
+Done when: Bugs logged.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 5 · Test · This month: February: make the demo and start finding US leads', N'Bugs logged.', '2027-02-04', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Show the test plan and leads.
 
-Plan: day 36, week 9, month 2 · VisionCare · Appointments and visits', N'Reminders queued for next-day appointments.', '2027-03-01', 4.5, 2),
-(N'INTERN2', N'VC', N'Tests and bug fixing', N'Unit tests for slot calculation and status transitions; fix found bugs.
+Done when: Weekly note posted.
 
-Deliverable: Tests green.
+Week 5 · Review · This month: February: make the demo and start finding US leads', N'Weekly note posted.', '2027-02-05', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test HL7 to FHIR conversion', N'What to do: Check each converted field against the sample message. Use a free FHIR validator.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Results sheet shared; bugs logged.
 
-Plan: day 37, week 9, month 2 · VisionCare · Appointments and visits', N'Tests green.', '2027-03-02', 4.5, 2),
-(N'INTERN2', N'VC', N'Integration review', N'End-to-end walk: register, book, check-in, visit; fix gaps.
+Week 6 · Test · This month: February: make the demo and start finding US leads', N'Results sheet shared; bugs logged.', '2027-02-08', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Study 5 competitors', N'What to do: Find 5 integration products (example: Mirth Connect, Redox, Health Gorilla and others). Note price if shown, who they sell to, what they do well.
 
-Deliverable: Scenario passes.
+Done when: Comparison table shared.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 6 · Market · This month: February: make the demo and start finding US leads', N'Comparison table shared.', '2027-02-09', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Find 25 more US leads', N'What to do: Same details. Mark the 10 best ones.
 
-Evaluation: Sprint checkpoint: Front-desk scenario demo; conflict tests pass.
+Done when: 75 leads in the CRM; top 10 marked.
 
-Plan: day 38, week 9, month 2 · VisionCare · Appointments and visits', N'Scenario passes.', '2027-03-03', 4.5, 3),
-(N'INTERN2', N'VC', N'Buffer / catch-up day', N'Finish carried-over tasks, address review comments, or pick a backlog item agreed with mentor.
+Week 6 · Market · This month: February: make the demo and start finding US leads', N'75 leads in the CRM; top 10 marked.', '2027-02-10', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Re-test fixed bugs', N'What to do: Check bugs marked fixed are really fixed.
 
-Deliverable: Carry-over list cleared or updated.
+Done when: Bugs closed or reopened with notes.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 6 · Test · This month: February: make the demo and start finding US leads', N'Bugs closed or reopened with notes.', '2027-02-11', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Show the competitor table.
 
-Plan: day 39, week 9, month 2 · Buffer · Buffer', N'Carry-over list cleared or updated.', '2027-03-04', 4.5, 2),
-(N'INTERN2', N'VC', N'Exam model and history', N'Chief complaint, history, medications, allergies; exam entity per visit.
+Done when: Weekly note posted.
 
-Deliverable: Migration + form.
+Week 6 · Review · This month: February: make the demo and start finding US leads', N'Weekly note posted.', '2027-02-12', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test the dashboard and resend', N'What to do: Check counts are right and resend works.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Monthly evaluation (month 2): self-assessment + mentor review using the rubric; update learning plan (1.5 h)
+Done when: Bugs logged.
 
-Evaluation: Monthly evaluation, month 2
+Week 7 · Test · This month: February: make the demo and start finding US leads', N'Bugs logged.', '2027-02-15', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Write simple LinkedIn messages for leads', N'What to do: With the QA founder, write 3 short, friendly connect messages. No hard selling.
 
-Plan: day 40, week 9, month 2 · VisionCare · Eye examination workflow', N'Migration + form.', '2027-03-05', 4.5, 3),
-(N'INTERN2', N'VC', N'Visual acuity', N'Unaided/aided VA per eye (OD/OS), Snellen and logMAR, near vision.
+Done when: 3 message drafts approved by Upender.
 
-Deliverable: VA captured and validated.
+Week 7 · Market · This month: February: make the demo and start finding US leads', N'3 message drafts approved by Upender.', '2027-02-16', 4.5, 2),
+(N'INTERN2', N'CC', N'Build: Small coding task: fix 1 or 2 easy bugs', N'What to do: Pick easy bugs and fix them with Summith''s help.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Fixes merged.
 
-Plan: day 41, week 10, month 3 · VisionCare · Eye examination workflow', N'VA captured and validated.', '2027-03-08', 4.5, 2),
-(N'INTERN2', N'VC', N'Refraction', N'Sphere, cylinder, axis, add per eye; valid ranges and steps (e.g. 0.25 D).
+Week 7 · Build · This month: February: make the demo and start finding US leads', N'Fixes merged.', '2027-02-17', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Find 25 more US leads', N'What to do: Same details.
 
-Deliverable: Range validation tests.
+Done when: 100 leads in the CRM.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 7 · Market · This month: February: make the demo and start finding US leads', N'100 leads in the CRM.', '2027-02-18', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Show what you did.
 
-Plan: day 42, week 10, month 3 · VisionCare · Eye examination workflow', N'Range validation tests.', '2027-03-09', 4.5, 2),
-(N'INTERN2', N'VC', N'IOP', N'IOP per eye with method and time; flag values outside configured range.
+Done when: Weekly note posted.
 
-Deliverable: Flags shown.
+Week 7 · Review · This month: February: make the demo and start finding US leads', N'Weekly note posted.', '2027-02-19', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Full demo test, 3 times', N'What to do: Run the demo test plan 3 times.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: All steps pass or bugs logged.
 
-Evaluation: Weekly evaluation, week 10
+Week 8 · Test · This month: February: make the demo and start finding US leads', N'All steps pass or bugs logged.', '2027-02-22', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Find each top lead''s tech', N'What to do: For the top 20 leads, find which EHR or lab system they use (website, job posts, case studies).
 
-Plan: day 43, week 10, month 3 · VisionCare · Eye examination workflow', N'Flags shown.', '2027-03-12', 4.5, 3),
-(N'INTERN2', N'VC', N'Anterior segment (slit lamp)', N'Structured fields (lids, conjunctiva, cornea, AC, iris, lens) plus free text.
+Done when: Tech column filled in the CRM.
 
-Deliverable: Findings saved.
+Week 8 · Market · This month: February: make the demo and start finding US leads', N'Tech column filled in the CRM.', '2027-02-23', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Help make a one-page CareConnect sheet', N'What to do: With the QA founder: what it does, who it is for, 3 screenshots, contact.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: One-page PDF in the marketing folder.
 
-Plan: day 44, week 11, month 3 · VisionCare · Eye examination workflow', N'Findings saved.', '2027-03-15', 4.5, 2),
-(N'INTERN2', N'VC', N'Posterior segment (fundus)', N'Disc, cup-disc ratio, macula, vessels, periphery.
+Week 8 · Market · This month: February: make the demo and start finding US leads', N'One-page PDF in the marketing folder.', '2027-02-24', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Re-test fixed bugs', N'What to do: Close or reopen bugs.
 
-Deliverable: Findings saved.
+Done when: Bug list up to date.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 8 · Test · This month: February: make the demo and start finding US leads', N'Bug list up to date.', '2027-02-25', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Month 2 review', N'What to do: Show the leads and testing work.
 
-Plan: day 45, week 11, month 3 · VisionCare · Eye examination workflow', N'Findings saved.', '2027-03-16', 4.5, 2),
-(N'INTERN2', N'VC', N'Diagnosis and plan', N'ICD-10 lookup on a seeded subset; spectacle prescription; follow-up date.
+Done when: Month 2 review notes saved.
 
-Deliverable: Diagnosis + Rx saved.
+Week 8 · Review · This month: February: make the demo and start finding US leads', N'Month 2 review notes saved.', '2027-02-26', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Regular checklist run', N'What to do: Run the CareConnect test checklist on the latest build.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Results shared.
 
-Plan: day 46, week 11, month 3 · VisionCare · Eye examination workflow', N'Diagnosis + Rx saved.', '2027-03-17', 4.5, 2),
-(N'INTERN2', N'VC', N'Exam summary print view', N'Printable/PDF summary for the patient.
+Week 9 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Results shared.', '2027-03-01', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Upwork and freelance boards: find integration jobs', N'What to do: Search Upwork and similar sites for HL7, FHIR, Mirth and EHR integration jobs. List 10 with budget and needs.
 
-Deliverable: PDF generated.
+Done when: List shared with Upender for proposals.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 9 · Market · This month: March: talk to US leads and offer a small paid pilot', N'List shared with Upender for proposals.', '2027-03-02', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Follow up on lead replies', N'What to do: Note every reply and next step in the CRM. Pass hot leads to Upender.
 
-Plan: day 47, week 11, month 3 · VisionCare · Eye examination workflow', N'PDF generated.', '2027-03-18', 4.5, 2),
-(N'INTERN2', N'VC', N'Exam history timeline', N'Timeline of past exams per patient with key values (VA, IOP) over time.
+Done when: CRM up to date.
 
-Deliverable: Timeline with Chart.js trend.
+Week 9 · Market · This month: March: talk to US leads and offer a small paid pilot', N'CRM up to date.', '2027-03-03', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test MLLP and SFTP receiving', N'What to do: Send messages both ways. Check ACKs and file moves.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Bugs logged.
 
-Evaluation: Weekly evaluation, week 11; Sprint checkpoint: Clinical-flow demo with mentor; validation ranges reviewed.
+Week 9 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Bugs logged.', '2027-03-04', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Share lead and job findings.
 
-Plan: day 48, week 11, month 3 · VisionCare · Eye examination workflow', N'Timeline with Chart.js trend.', '2027-03-19', 4.5, 3),
-(N'INTERN2', N'VC', N'Image storage design', N'Metadata in SQL Server; files behind a storage interface (local disk now, Azure Blob later).
+Done when: Weekly note posted.
 
-Deliverable: Design note + interface.
+Week 9 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Weekly note posted.', '2027-03-05', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Find 25 new leads in a new area', N'What to do: Pick a new type (example: imaging centres or telehealth apps).
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: 25 more leads in the CRM.
 
-Plan: day 49, week 12, month 3 · VisionCare · Retina and imaging', N'Design note + interface.', '2027-03-22', 4.5, 2),
-(N'INTERN2', N'VC', N'Secure image upload', N'Validate type, size and file signature (magic bytes); store outside web root.
+Week 10 · Market · This month: March: talk to US leads and offer a small paid pilot', N'25 more leads in the CRM.', '2027-03-08', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test the SFTP pickup with bad files', N'What to do: Empty files, wrong format, huge files.
 
-Deliverable: Bad files rejected in tests.
+Done when: Bugs logged.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 10 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Bugs logged.', '2027-03-09', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Short week: show and tell', N'What to do: Share findings.
 
-Plan: day 50, week 12, month 3 · VisionCare · Retina and imaging', N'Bad files rejected in tests.', '2027-03-24', 4.5, 2),
-(N'INTERN2', N'VC', N'Thumbnails', N'Generate thumbnails with ImageSharp in a background task.
+Done when: Weekly note posted.
 
-Deliverable: Thumbnails shown in lists.
+Week 10 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Weekly note posted.', '2027-03-12', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Help with the load test', N'What to do: Run the 1,000-message test with Summith and record results.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Numbers recorded.
 
-Evaluation: Weekly evaluation, week 12
+Week 11 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Numbers recorded.', '2027-03-15', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Draft 3 Upwork proposals', N'What to do: Write simple proposals for the best 3 jobs. Upender checks and sends.
 
-Plan: day 51, week 12, month 3 · VisionCare · Retina and imaging', N'Thumbnails shown in lists.', '2027-03-25', 4.5, 3),
-(N'INTERN2', N'VC', N'Image viewer', N'Zoom/pan viewer; side-by-side OD/OS comparison.
+Done when: 3 drafts with Upender.
 
-Deliverable: Viewer working.
+Week 11 · Market · This month: March: talk to US leads and offer a small paid pilot', N'3 drafts with Upender.', '2027-03-16', 4.5, 2),
+(N'INTERN2', N'CC', N'Build: Small coding task', N'What to do: Take a small task from Summith''s list.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Merged.
 
-Plan: day 52, week 13, month 3 · VisionCare · Retina and imaging', N'Viewer working.', '2027-03-29', 4.5, 2),
-(N'INTERN2', N'VC', N'Annotations', N'Save markers and notes per image (coordinates + text).
+Week 11 · Build · This month: March: talk to US leads and offer a small paid pilot', N'Merged.', '2027-03-17', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Re-test fixed bugs', N'What to do: Close or reopen bugs.
 
-Deliverable: Annotations persist.
+Done when: Bug list up to date.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 11 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Bug list up to date.', '2027-03-18', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Show this week''s work.
 
-Plan: day 53, week 13, month 3 · VisionCare · Retina and imaging', N'Annotations persist.', '2027-03-30', 4.5, 2),
-(N'INTERN2', N'VC', N'DICOM metadata', N'Read metadata from sample/public test DICOM files with fo-dicom; show key tags.
+Done when: Weekly note posted.
 
-Deliverable: Metadata displayed.
+Week 11 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Weekly note posted.', '2027-03-19', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Security check help', N'What to do: Go through the simple security checklist with Summith and test logins and roles.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Findings logged.
 
-Plan: day 54, week 13, month 3 · VisionCare · Retina and imaging', N'Metadata displayed.', '2027-03-31', 4.5, 2),
-(N'INTERN2', N'VC', N'Link images to visits', N'Attach images to visit/exam; compare the same eye across visits.
+Week 12 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Findings logged.', '2027-03-22', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Update the CRM and weekly lead report', N'What to do: Count leads contacted, replies, calls booked.
 
-Deliverable: Comparison view.
+Done when: One-line weekly report shared with Upender.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 12 · Market · This month: March: talk to US leads and offer a small paid pilot', N'One-line weekly report shared with Upender.', '2027-03-24', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Short week: show and tell', N'What to do: Share the lead numbers.
 
-Plan: day 55, week 13, month 3 · VisionCare · Retina and imaging', N'Comparison view.', '2027-04-01', 4.5, 2),
-(N'INTERN2', N'VC', N'Retina findings template', N'Diabetic retinopathy grading (none, mild, moderate, severe NPDR, PDR) and macular edema fields.
+Done when: Weekly note posted.
 
-Deliverable: Template saved with exam.
+Week 12 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Weekly note posted.', '2027-03-25', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test the cloud test server', N'What to do: Run the full checklist on the Azure test server.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Monthly evaluation (month 3): self-assessment + mentor review using the rubric; update learning plan (1.5 h)
+Done when: Checklist passes or bugs logged.
 
-Evaluation: Monthly evaluation, month 3
+Week 13 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Checklist passes or bugs logged.', '2027-03-29', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test that client data stays separate', N'What to do: Log in as client A and try to see client B''s data.
 
-Plan: day 56, week 13, month 3 · VisionCare · Retina and imaging', N'Template saved with exam.', '2027-04-02', 4.5, 3),
-(N'INTERN2', N'VC', N'Image access security', N'Authorization on every image request; no public URLs; audit of image views.
+Done when: Result logged.
 
-Deliverable: Unauthorized access blocked in tests.
+Week 13 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Result logged.', '2027-03-30', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Make a FAQ for leads', N'What to do: 10 questions leads ask (from call notes) with simple answers.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: FAQ shared with Upender.
 
-Evaluation: Sprint checkpoint: Imaging demo; secure upload checks reviewed.
+Week 13 · Market · This month: March: talk to US leads and offer a small paid pilot', N'FAQ shared with Upender.', '2027-03-31', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Weekly lead report', N'What to do: Leads contacted, replies, calls.
 
-Plan: day 57, week 14, month 4 · VisionCare · Retina and imaging', N'Unauthorized access blocked in tests.', '2027-04-06', 4.5, 3),
-(N'INTERN2', N'VC', N'Buffer / catch-up day', N'Finish carried-over tasks, address review comments, or pick a backlog item agreed with mentor.
+Done when: Report shared.
 
-Deliverable: Carry-over list cleared or updated.
+Week 13 · Market · This month: April: win the first US client and start the integration', N'Report shared.', '2027-04-01', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Month 3 review', N'What to do: Show your testing and leads work.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Month 3 review notes saved.
 
-Plan: day 58, week 14, month 4 · Buffer · Buffer', N'Carry-over list cleared or updated.', '2027-04-08', 4.5, 2),
-(N'INTERN2', N'VC', N'Roles and permissions', N'Receptionist, Optometrist, Ophthalmologist, Admin; server-side policy checks per screen and API.
+Week 13 · Review · This month: April: win the first US client and start the integration', N'Month 3 review notes saved.', '2027-04-02', 4.5, 2),
+(N'INTERN2', N'CC', N'Learn: Client kick-off: listen and take notes', N'What to do: Join the client call (or closest lead). Note their message samples and how they will test.
 
-Deliverable: 403 tests pass.
+Done when: Notes shared.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 14 · Learn · This month: April: win the first US client and start the integration', N'Notes shared.', '2027-04-06', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Write test cases for the client integration', N'What to do: From the client''s spec, write test cases for each message type.
 
-Evaluation: Weekly evaluation, week 14
+Done when: Test cases saved.
 
-Plan: day 59, week 14, month 4 · VisionCare · Roles, security and reports', N'403 tests pass.', '2027-04-09', 4.5, 3),
-(N'INTERN2', N'VC', N'Clinical audit log', N'Log who viewed or changed clinical records, with UTC time.
+Week 14 · Test · This month: April: win the first US client and start the integration', N'Test cases saved.', '2027-04-08', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Short week: show and tell', N'What to do: Show the test cases.
 
-Deliverable: Audit entries visible to Admin.
+Done when: Weekly note posted.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 14 · Review · This month: April: win the first US client and start the integration', N'Weekly note posted.', '2027-04-09', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Prepare client test data', N'What to do: Make made-up test messages that look like the client''s (never real patient data).
 
-Plan: day 60, week 15, month 4 · VisionCare · Roles, security and reports', N'Audit entries visible to Admin.', '2027-04-12', 4.5, 2),
-(N'INTERN2', N'VC', N'Consent capture', N'Consent form per patient/visit with version and timestamp.
+Done when: Client test set saved.
 
-Deliverable: Consent stored.
+Week 15 · Test · This month: April: win the first US client and start the integration', N'Client test set saved.', '2027-04-12', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Weekly lead report and follow-ups', N'What to do: Keep other leads warm; update the CRM.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Report shared.
 
-Plan: day 61, week 15, month 4 · VisionCare · Roles, security and reports', N'Consent stored.', '2027-04-13', 4.5, 2),
-(N'INTERN2', N'VC', N'Clinic reports', N'Daily visits, diagnosis counts, follow-ups due, no-shows.
+Week 15 · Market · This month: April: win the first US client and start the integration', N'Report shared.', '2027-04-13', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Short week: show and tell', N'What to do: Share progress.
 
-Deliverable: Reports with filters.
+Done when: Weekly note posted.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 15 · Review · This month: April: win the first US client and start the integration', N'Weekly note posted.', '2027-04-16', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test the client mappings', N'What to do: Compare outputs with the client''s spec, field by field.
 
-Evaluation: Weekly evaluation, week 15
+Done when: Results sheet; bugs logged.
 
-Plan: day 62, week 15, month 4 · VisionCare · Roles, security and reports', N'Reports with filters.', '2027-04-16', 4.5, 3),
-(N'INTERN2', N'VC', N'Clinic dashboard', N'Chart.js dashboard for the reports.
+Week 16 · Test · This month: April: win the first US client and start the integration', N'Results sheet; bugs logged.', '2027-04-19', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test the special fields', N'What to do: Check the client''s custom fields come through.
 
-Deliverable: Dashboard working.
+Done when: Bugs logged.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 16 · Test · This month: April: win the first US client and start the integration', N'Bugs logged.', '2027-04-20', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Follow up on Upwork and LinkedIn leads', N'What to do: Update every lead''s status.
 
-Plan: day 63, week 16, month 4 · VisionCare · Roles, security and reports', N'Dashboard working.', '2027-04-19', 4.5, 2),
-(N'INTERN2', N'VC', N'Export to Excel and PDF', N'Export report grids.
+Done when: CRM up to date.
 
-Deliverable: Exports open correctly.
+Week 16 · Market · This month: April: win the first US client and start the integration', N'CRM up to date.', '2027-04-21', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Re-test fixed bugs', N'What to do: Close or reopen bugs.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Bug list up to date.
 
-Plan: day 64, week 16, month 4 · VisionCare · Roles, security and reports', N'Exports open correctly.', '2027-04-20', 4.5, 2),
-(N'INTERN2', N'VC', N'Demo data and masking', N'Demo data set; masking of identifiers in non-production.
+Week 16 · Test · This month: April: win the first US client and start the integration', N'Bug list up to date.', '2027-04-22', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Share test results.
 
-Deliverable: Demo DB ready.
+Done when: Weekly note posted.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 16 · Review · This month: April: win the first US client and start the integration', N'Weekly note posted.', '2027-04-23', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test against the client''s test system', N'What to do: Check every sample is accepted by the client''s test system.
 
-Plan: day 65, week 16, month 4 · VisionCare · Roles, security and reports', N'Demo DB ready.', '2027-04-21', 4.5, 2),
-(N'INTERN2', N'VC', N'Security review', N'OWASP checklist: CSRF, XSS, injection, file upload, secrets config, HTTPS.
+Done when: Results logged.
 
-Deliverable: Checklist completed.
+Week 17 · Test · This month: April: win the first US client and start the integration', N'Results logged.', '2027-04-26', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test alerts', N'What to do: Force failures and check the alert fires.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Result logged.
 
-Plan: day 66, week 16, month 4 · VisionCare · Roles, security and reports', N'Checklist completed.', '2027-04-22', 4.5, 2),
-(N'INTERN2', N'VC', N'Security and performance fixes', N'Fix review issues; add indexes for slow queries.
+Week 17 · Test · This month: April: win the first US client and start the integration', N'Result logged.', '2027-04-27', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Weekly lead report', N'What to do: Numbers and next steps.
 
-Deliverable: High issues closed.
+Done when: Report shared.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 17 · Market · This month: April: win the first US client and start the integration', N'Report shared.', '2027-04-28', 4.5, 2),
+(N'INTERN2', N'CC', N'Build: Small coding task', N'What to do: Take a small task from the client work list.
 
-Evaluation: Weekly evaluation, week 16; Sprint checkpoint: Role-based access tests pass; security checklist reviewed with mentor.
+Done when: Merged.
 
-Plan: day 67, week 16, month 4 · VisionCare · Roles, security and reports', N'High issues closed.', '2027-04-23', 4.5, 3),
-(N'INTERN2', N'VC', N'Test coverage and end-to-end scenarios', N'Raise unit test coverage on core VisionCare services to the agreed target; run 10 end-to-end scenarios.
+Week 17 · Build · This month: April: win the first US client and start the integration', N'Merged.', '2027-04-29', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Month 4 review', N'What to do: Talk about client testing.
 
-Deliverable: Coverage report + executed scenario sheet.
+Done when: Month 4 review notes saved.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 17 · Review · This month: April: win the first US client and start the integration', N'Month 4 review notes saved.', '2027-04-30', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Client testing round 1: track their issues', N'What to do: Keep a list of every issue the client reports and its status.
 
-Plan: day 68, week 17, month 4 · VisionCare · VisionCare wrap-up and handover', N'Coverage report + executed scenario sheet.', '2027-04-26', 4.5, 2),
-(N'INTERN2', N'VC', N'Bug fixing and regression', N'Fix highest-priority bugs from QA/mentor list; full regression run.
+Done when: Issue list up to date daily.
 
-Deliverable: Regression green; bugs closed.
+Week 18 · Test · This month: May: build, test and go live with the client', N'Issue list up to date daily.', '2027-05-03', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Re-test each fix before it goes to the client', N'What to do: Never send a fix back without testing it.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Every fix re-tested.
 
-Plan: day 69, week 17, month 4 · VisionCare · VisionCare wrap-up and handover', N'Regression green; bugs closed.', '2027-04-27', 4.5, 2),
-(N'INTERN2', N'VC', N'CI with GitHub Actions', N'Build and test on every pull request; deployment notes for Azure App Service + Azure SQL (no secrets).
+Week 18 · Test · This month: May: build, test and go live with the client', N'Every fix re-tested.', '2027-05-04', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Find 25 leads that look like our client', N'What to do: Find companies similar to our first client.
 
-Deliverable: CI running; deployment notes reviewed.
+Done when: 25 look-alike leads in the CRM.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 18 · Market · This month: May: build, test and go live with the client', N'25 look-alike leads in the CRM.', '2027-05-05', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Fill the client test sign-off sheet', N'What to do: Mark each scenario pass or fail.
 
-Plan: day 70, week 17, month 4 · VisionCare · VisionCare wrap-up and handover', N'CI running; deployment notes reviewed.', '2027-04-28', 4.5, 2),
-(N'INTERN2', N'VC', N'User guide and technical documentation', N'User guide with screenshots; architecture, data model and flows.
+Done when: Sheet updated.
 
-Deliverable: Docs merged in repo.
+Week 18 · Test · This month: May: build, test and go live with the client', N'Sheet updated.', '2027-05-06', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Share status.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Weekly note posted.
 
-Plan: day 71, week 17, month 4 · VisionCare · VisionCare wrap-up and handover', N'Docs merged in repo.', '2027-04-29', 4.5, 2),
-(N'INTERN2', N'VC', N'VisionCare demo and handover', N'Demo the internship''s product work to founders using synthetic data; handover note of open items.
+Week 18 · Review · This month: May: build, test and go live with the client', N'Weekly note posted.', '2027-05-07', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Client testing round 2: track and re-test', N'What to do: Same as round 1.
 
-Deliverable: Demo done; handover note.
+Done when: All issues tracked and re-tested.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 19 · Test · This month: May: build, test and go live with the client', N'All issues tracked and re-tested.', '2027-05-10', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Help write automatic tests', N'What to do: Add test cases to Summith''s automatic test set.
 
-Evaluation: Weekly evaluation, week 17; Sprint checkpoint: VisionCare demo to founders; product-phase evaluation (counts toward month-4 review).
+Done when: Tests added and passing.
 
-Plan: day 72, week 17, month 4 · VisionCare · VisionCare wrap-up and handover', N'Demo done; handover note.', '2027-04-30', 4.5, 3),
-(N'INTERN2', N'VC', N'Buffer / catch-up day', N'Finish carried-over tasks, address review comments, or pick a backlog item agreed with mentor.
+Week 19 · Test · This month: May: build, test and go live with the client', N'Tests added and passing.', '2027-05-11', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Draft a simple email to look-alike leads', N'What to do: Mention the kind of work we just did (no client name unless allowed).
 
-Deliverable: Carry-over list cleared or updated.
+Done when: Draft approved by Upender.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 19 · Market · This month: May: build, test and go live with the client', N'Draft approved by Upender.', '2027-05-12', 4.5, 2),
+(N'INTERN2', N'CC', N'Learn: Learn the client runbook', N'What to do: Read Summith''s runbook so you can support too.
 
-Plan: day 73, week 18, month 4 · Buffer · Buffer', N'Carry-over list cleared or updated.', '2027-05-03', 4.5, 2),
-(N'INTERN2', N'AMS', N'AMS overview and stakeholders', N'Government departments, nodal agency, media vendors (print, outdoor hoardings, digital, TV/radio), field staff, finance. Read AMS requirements and backlog.
+Done when: You can resend a failed message on your own.
 
-Deliverable: Stakeholder map.
+Week 19 · Learn · This month: May: build, test and go live with the client', N'You can resend a failed message on your own.', '2027-05-13', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Share progress.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Weekly note posted.
 
-Plan: day 74, week 18, month 4 · Government AMS · Government AMS domain', N'Stakeholder map.', '2027-05-04', 4.5, 2),
-(N'INTERN2', N'AMS', N'Advertisement lifecycle', N'Request, budget check, approval levels, release order, publication/display, verification, invoice and payment.
+Week 19 · Review · This month: May: build, test and go live with the client', N'Weekly note posted.', '2027-05-14', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Go-live day testing', N'What to do: During go-live, check messages arriving and sent.
 
-Deliverable: Lifecycle process diagram reviewed by mentor.
+Done when: Live check notes shared.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Monthly evaluation (month 4): self-assessment + mentor review using the rubric; update learning plan (1.5 h)
+Week 20 · Test · This month: May: build, test and go live with the client', N'Live check notes shared.', '2027-05-18', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Daily count check', N'What to do: Compare our counts with the client''s each day.
 
-Evaluation: Monthly evaluation, month 4
+Done when: Numbers match or gaps reported.
 
-Plan: day 75, week 18, month 4 · Government AMS · Government AMS domain', N'Lifecycle process diagram reviewed by mentor.', '2027-05-05', 4.5, 3),
-(N'INTERN2', N'AMS', N'GIS basics', N'Latitude/longitude, WGS84, distances, SQL Server geography type, Leaflet + OpenStreetMap map display.
+Week 20 · Test · This month: May: build, test and go live with the client', N'Numbers match or gaps reported.', '2027-05-19', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Weekly lead report', N'What to do: Numbers and next steps.
 
-Deliverable: Small map page plotting 10 sample points.
+Done when: Report shared.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 20 · Market · This month: May: build, test and go live with the client', N'Report shared.', '2027-05-20', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Share go-live lessons.
 
-Plan: day 76, week 18, month 5 · Government AMS · Government AMS domain', N'Small map page plotting 10 sample points.', '2027-05-06', 4.5, 2),
-(N'INTERN2', N'AMS', N'Field verification concepts', N'Geo-tagged photos, EXIF GPS data, geofencing, timestamps, tamper risks.
+Done when: Weekly note posted.
 
-Deliverable: Verification rules note.
+Week 20 · Review · This month: May: build, test and go live with the client', N'Weekly note posted.', '2027-05-21', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test the reusable template', N'What to do: Set up a new fake client from the template and run tests.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Template works or bugs logged.
 
-Evaluation: Weekly evaluation, week 18
+Week 21 · Test · This month: May: build, test and go live with the client', N'Template works or bugs logged.', '2027-05-24', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Help with the "how we did it" story', N'What to do: Add screenshots and simple numbers.
 
-Plan: day 77, week 18, month 5 · Government AMS · Government AMS domain', N'Verification rules note.', '2027-05-07', 4.5, 3),
-(N'INTERN2', N'AMS', N'AMS codebase study', N'Read AMS solution, data model and open items; pair with mentor on one item.
+Done when: Story ready for Upender.
 
-Deliverable: Codebase notes; domain quiz taken.
+Week 21 · Market · This month: May: build, test and go live with the client', N'Story ready for Upender.', '2027-05-25', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Follow up look-alike leads', N'What to do: Send approved emails; update the CRM.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: CRM up to date.
 
-Evaluation: Sprint checkpoint: Mentor Q&A on the AMS lifecycle; domain quiz.
+Week 21 · Market · This month: May: build, test and go live with the client', N'CRM up to date.', '2027-05-26', 4.5, 2),
+(N'INTERN2', N'CC', N'Build: Small coding task', N'What to do: Take a small task from Summith''s list.
 
-Plan: day 78, week 19, month 5 · Government AMS · Government AMS domain', N'Codebase notes; domain quiz taken.', '2027-05-10', 4.5, 3),
-(N'INTERN2', N'AMS', N'Field staff and areas', N'Field staff master with assigned districts/areas.
+Done when: Merged.
 
-Deliverable: Masters maintainable.
+Week 21 · Build · This month: May: build, test and go live with the client', N'Merged.', '2027-05-27', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Month 5 review', N'What to do: Talk about your growth.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Month 5 review notes saved.
 
-Plan: day 79, week 19, month 5 · Government AMS · AMS field operations', N'Masters maintainable.', '2027-05-11', 4.5, 2),
-(N'INTERN2', N'AMS', N'Verification assignments', N'Create verification tasks for published ads/sites; assign to field staff; due dates.
+Week 21 · Review · This month: May: build, test and go live with the client', N'Month 5 review notes saved.', '2027-05-28', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Support: weekly live check', N'What to do: Check failures and odd data in the client''s live flow.
 
-Deliverable: Assignments created.
+Done when: Weekly check note shared.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 22 · Test · This month: May: build, test and go live with the client', N'Weekly check note shared.', '2027-05-31', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test the second lead''s sample messages', N'What to do: Run their samples through the demo.
 
-Plan: day 80, week 19, month 5 · Government AMS · AMS field operations', N'Assignments created.', '2027-05-12', 4.5, 2),
-(N'INTERN2', N'AMS', N'Mobile-friendly task list', N'Responsive Bootstrap page for field staff: today''s tasks, directions link.
+Done when: Results shared with Summith.
 
-Deliverable: Usable on a phone-sized screen.
+Week 22 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Results shared with Summith.', '2027-06-01', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Weekly lead report', N'What to do: Numbers and next steps.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Report shared.
 
-Plan: day 81, week 19, month 5 · Government AMS · AMS field operations', N'Usable on a phone-sized screen.', '2027-05-13', 4.5, 2),
-(N'INTERN2', N'AMS', N'Task status flow', N'Assigned, In Progress, Submitted, Accepted, Rejected; server-side checks.
+Week 22 · Market · This month: June: support the client, share the story, plan the next 6 months', N'Report shared.', '2027-06-03', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Share this week''s work.
 
-Deliverable: Transition tests pass.
+Done when: Weekly note posted.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 22 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Weekly note posted.', '2027-06-04', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test the new improvement', N'What to do: Test the feature Summith built.
 
-Evaluation: Weekly evaluation, week 19
+Done when: Bugs logged or passed.
 
-Plan: day 82, week 19, month 5 · Government AMS · AMS field operations', N'Transition tests pass.', '2027-05-14', 4.5, 3),
-(N'INTERN2', N'AMS', N'Offline-tolerant submission', N'Handle slow networks: retry upload, clear error messages.
+Week 23 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Bugs logged or passed.', '2027-06-07', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Support: weekly live check', N'What to do: Same check as last week.
 
-Deliverable: Retry tested.
+Done when: Note shared.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 23 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Note shared.', '2027-06-08', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Help with a LinkedIn post', N'What to do: 5 lines on what you learned testing a real US integration.
 
-Plan: day 83, week 20, month 5 · Government AMS · AMS field operations', N'Retry tested.', '2027-05-18', 4.5, 2),
-(N'INTERN2', N'AMS', N'Supervisor board', N'Supervisor view of assignments by status/area.
+Done when: Draft shared with the QA founder.
 
-Deliverable: Board working.
+Week 23 · Market · This month: June: support the client, share the story, plan the next 6 months', N'Draft shared with the QA founder.', '2027-06-09', 4.5, 2),
+(N'INTERN2', N'CC', N'Build: Small coding task', N'What to do: Take a small task.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Merged.
 
-Plan: day 84, week 20, month 5 · Government AMS · AMS field operations', N'Board working.', '2027-05-19', 4.5, 2),
-(N'INTERN2', N'AMS', N'Unit tests', N'Tests for assignment and status rules.
+Week 23 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Merged.', '2027-06-10', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Share this week''s work.
 
-Deliverable: Tests green.
+Done when: Weekly note posted.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 23 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Weekly note posted.', '2027-06-11', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Clean up the test cases', N'What to do: Remove old ones, update the rest, make them easy to follow.
 
-Plan: day 85, week 20, month 5 · Government AMS · AMS field operations', N'Tests green.', '2027-05-20', 4.5, 2),
-(N'INTERN2', N'AMS', N'Bug fixing', N'Fix issues found.
+Done when: Test set tidy and current.
 
-Deliverable: Bugs closed.
+Week 24 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Test set tidy and current.', '2027-06-14', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Clean up the CRM', N'What to do: Every lead has a status and next step.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: CRM clean.
 
-Evaluation: Weekly evaluation, week 20
+Week 24 · Market · This month: June: support the client, share the story, plan the next 6 months', N'CRM clean.', '2027-06-15', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Swap: review Summith''s automatic tests', N'What to do: Suggest missing cases.
 
-Plan: day 86, week 20, month 5 · Government AMS · AMS field operations', N'Bugs closed.', '2027-05-21', 4.5, 3),
-(N'INTERN2', N'AMS', N'Sprint review fixes', N'Fix review comments; demo.
+Done when: Comments shared.
 
-Deliverable: Demo done.
+Week 24 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Comments shared.', '2027-06-17', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Share this week''s work.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Weekly note posted.
 
-Evaluation: Sprint checkpoint: Field assignment demo on a phone-sized screen.
+Week 24 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Weekly note posted.', '2027-06-18', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Prepare your final demo', N'What to do: 15 minutes on your testing and leads work.
 
-Plan: day 87, week 21, month 5 · Government AMS · AMS field operations', N'Demo done.', '2027-05-24', 4.5, 3),
-(N'INTERN2', N'AMS', N'Buffer / catch-up day', N'Finish carried-over tasks, address review comments, or pick a backlog item agreed with mentor.
+Done when: Demo plan ready.
 
-Deliverable: Carry-over list cleared or updated.
+Week 25 · Market · This month: June: support the client, share the story, plan the next 6 months', N'Demo plan ready.', '2027-06-21', 4.5, 2),
+(N'INTERN2', N'CC', N'Learn: Write your 6-month learning story', N'What to do: What you knew, what you know now, what next.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Story shared.
 
-Plan: day 88, week 21, month 5 · Buffer · Buffer', N'Carry-over list cleared or updated.', '2027-05-25', 4.5, 2),
-(N'INTERN2', N'AMS', N'Secure photo upload', N'Validate type, size, file signature; store via storage interface (Blob-ready).
+Week 25 · Learn · This month: June: support the client, share the story, plan the next 6 months', N'Story shared.', '2027-06-22', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Final full test of CareConnect', N'What to do: Run the checklist on the live version.
 
-Deliverable: Bad files rejected.
+Done when: Checklist passes.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 25 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Checklist passes.', '2027-06-23', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Hand over leads', N'What to do: List hot leads with notes for Upender.
 
-Plan: day 89, week 21, month 5 · Government AMS · AMS photo and location verification', N'Bad files rejected.', '2027-05-26', 4.5, 2),
-(N'INTERN2', N'AMS', N'EXIF extraction', N'Read GPS coordinates and capture time from EXIF (MetadataExtractor).
+Done when: Handover list shared.
 
-Deliverable: Metadata extracted.
+Week 25 · Market · This month: June: support the client, share the story, plan the next 6 months', N'Handover list shared.', '2027-06-24', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: final demo practice', N'What to do: Practise with the QA founder.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Demo practised.
 
-Plan: day 90, week 21, month 5 · Government AMS · AMS photo and location verification', N'Metadata extracted.', '2027-05-27', 4.5, 2),
-(N'INTERN2', N'AMS', N'Geofence check', N'Compare photo location to site location; pass if within configurable metres.
+Week 25 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Demo practised.', '2027-06-25', 4.5, 2),
+(N'INTERN2', N'CC', N'Market: Final demo to both founders', N'What to do: Show your 6 months of work.
 
-Deliverable: Geofence tests pass.
+Done when: Demo done.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 26 · Market · This month: June: support the client, share the story, plan the next 6 months', N'Demo done.', '2027-06-28', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Final review with the founders', N'What to do: Feedback both ways and what comes next.
 
-Evaluation: Weekly evaluation, week 21
+Done when: Review notes saved in the ERP.
 
-Plan: day 91, week 21, month 5 · Government AMS · AMS photo and location verification', N'Geofence tests pass.', '2027-05-28', 4.5, 3),
-(N'INTERN2', N'AMS', N'Time window check', N'Photo time must fall within the campaign display period.
+Week 26 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Review notes saved in the ERP.', '2027-06-29', 4.5, 2),
+(N'INTERN2', N'CC', N'Build: Close all your open tasks in the ERP', N'What to do: Mark done, or move with a note.
 
-Deliverable: Time tests pass.
+Done when: No open tasks without a note.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 26 · Build · This month: June: support the client, share the story, plan the next 6 months', N'No open tasks without a note.', '2027-06-30', 4.5, 2),
+(N'INTERN2', N'CC', N'Build: Hand over files', N'What to do: All files in the shared folder, test sets in the repo.
 
-Plan: day 92, week 22, month 5 · Government AMS · AMS photo and location verification', N'Time tests pass.', '2027-05-31', 4.5, 2),
-(N'INTERN2', N'AMS', N'Duplicate photo detection', N'Hash-based detection of re-used photos.
+Done when: Nothing important only on your laptop.
 
-Deliverable: Duplicates flagged.
+Week 26 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Nothing important only on your laptop.', '2027-07-01', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: wrap-up', N'What to do: Last weekly note.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Weekly note posted.
 
-Plan: day 93, week 22, month 5 · Government AMS · AMS photo and location verification', N'Duplicates flagged.', '2027-06-01', 4.5, 2),
-(N'INTERN2', N'AMS', N'Verification review screen', N'Reviewer sees photo, map pin vs site pin, check results; accept/reject with reason.
+Week 26 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Weekly note posted.', '2027-07-02', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Last day: certificate and thank you', N'What to do: Collect your internship certificate.
 
-Deliverable: Review screen working.
+Done when: Certificate given.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 27 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Certificate given.', '2027-07-05', 4.5, 2),
+(N'QA', N'OPS', N'Team: Run Summith''s first day with Upender', N'What to do: Help with setup and tools. Agree a daily 15-minute check-in time.
 
-Plan: day 94, week 22, month 5 · Government AMS · AMS photo and location verification', N'Review screen working.', '2027-06-03', 4.5, 2),
-(N'INTERN2', N'AMS', N'Verification audit', N'Audit of review decisions.
+Done when: Summith set up and the check-in time fixed.
 
-Deliverable: Audit entries visible.
+Week 1 · Team · This month: January: understand CareConnect and who our US buyers are', N'Summith set up and the check-in time fixed.', '2027-01-04', 3.0, 2),
+(N'QA', N'CC', N'Learn: Learn CareConnect yourself', N'What to do: Click through every screen. Send a sample message through it. Write what each part does.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Monthly evaluation (month 5): self-assessment + mentor review using the rubric; update learning plan (1.5 h)
+Done when: Your own notes saved.
 
-Evaluation: Monthly evaluation, month 5
+Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Your own notes saved.', '2027-01-05', 3.0, 2),
+(N'QA', N'OPS', N'Team: Run Sricharan''s first day', N'What to do: Same as Summith.
 
-Plan: day 95, week 22, month 5 · Government AMS · AMS photo and location verification', N'Audit entries visible.', '2027-06-04', 4.5, 3),
-(N'INTERN2', N'AMS', N'Bug fixing', N'Fix issues found.
+Done when: Sricharan set up.
 
-Deliverable: Bugs closed.
+Week 1 · Team · This month: January: understand CareConnect and who our US buyers are', N'Sricharan set up.', '2027-01-06', 3.0, 2),
+(N'QA', N'CC', N'Learn: What does a US buyer expect from quality?', N'What to do: Read about how US healthcare companies check a vendor''s testing (test evidence, sign-off sheets). One page.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Notes shared.
 
-Plan: day 96, week 23, month 6 · Government AMS · AMS photo and location verification', N'Bugs closed.', '2027-06-07', 4.5, 2),
-(N'INTERN2', N'AMS', N'Sprint review fixes', N'Fix review comments; demo.
+Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Notes shared.', '2027-01-07', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: first weekly review with the interns', N'What to do: 30 minutes: each intern shows the week; you give 1 good point and 1 thing to improve.
 
-Deliverable: Demo done.
+Done when: Weekly notes saved.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 1 · Review · This month: January: understand CareConnect and who our US buyers are', N'Weekly notes saved.', '2027-01-08', 3.0, 2),
+(N'QA', N'CC', N'Test: Set up the bug list in the ERP', N'What to do: Decide how bugs are logged (title, steps, expected, actual, severity). Show the interns.
 
-Evaluation: Sprint checkpoint: Verification demo with valid and invalid synthetic photos.
+Done when: Bug rules shared; first bug logged.
 
-Plan: day 97, week 23, month 6 · Government AMS · AMS photo and location verification', N'Demo done.', '2027-06-08', 4.5, 3),
-(N'INTERN2', N'AMS', N'Buffer / catch-up day', N'Finish carried-over tasks, address review comments, or pick a backlog item agreed with mentor.
+Week 2 · Test · This month: January: understand CareConnect and who our US buyers are', N'Bug rules shared; first bug logged.', '2027-01-11', 3.0, 2),
+(N'QA', N'CC', N'Learn: Learn HL7 and FHIR basics alongside the interns', N'What to do: Same videos and samples. You need this to test well.
 
-Deliverable: Carry-over list cleared or updated.
+Done when: You can read a simple HL7 message.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 2 · Learn · This month: January: understand CareConnect and who our US buyers are', N'You can read a simple HL7 message.', '2027-01-12', 3.0, 2),
+(N'QA', N'OPS', N'Review: Short week: weekly review with the interns', N'What to do: Show and tell.
 
-Plan: day 98, week 23, month 6 · Buffer · Buffer', N'Carry-over list cleared or updated.', '2027-06-09', 4.5, 2),
-(N'INTERN2', N'AMS', N'Campaign status report', N'Requests by status, department, media, period.
+Done when: Notes saved.
 
-Deliverable: Report working.
+Week 2 · Review · This month: January: understand CareConnect and who our US buyers are', N'Notes saved.', '2027-01-13', 3.0, 2),
+(N'QA', N'CC', N'Test: Write the first CareConnect test checklist', N'What to do: 15 checks for receiving, viewing and sending a message.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Checklist saved.
 
-Plan: day 99, week 23, month 6 · Government AMS · AMS reports and analytics', N'Report working.', '2027-06-10', 4.5, 2),
-(N'INTERN2', N'AMS', N'Spend vs budget report', N'Approved/released amounts vs department budget (decimal amounts, INR).
+Week 3 · Test · This month: January: understand CareConnect and who our US buyers are', N'Checklist saved.', '2027-01-18', 3.0, 2),
+(N'QA', N'CC', N'Market: Plan our LinkedIn posts', N'What to do: A simple plan: 1 post a week for 3 months, with topics.
 
-Deliverable: Report with totals checked.
+Done when: Topic list agreed with Upender.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 3 · Market · This month: January: understand CareConnect and who our US buyers are', N'Topic list agreed with Upender.', '2027-01-19', 3.0, 2),
+(N'QA', N'CC', N'Test: Set up a clean test environment', N'What to do: A separate database and copy of CareConnect only for testing.
 
-Evaluation: Weekly evaluation, week 23
+Done when: Test environment ready.
 
-Plan: day 100, week 23, month 6 · Government AMS · AMS reports and analytics', N'Report with totals checked.', '2027-06-11', 4.5, 3),
-(N'INTERN2', N'AMS', N'Verification compliance report', N'Verified/failed/pending by vendor and area.
+Week 3 · Test · This month: January: understand CareConnect and who our US buyers are', N'Test environment ready.', '2027-01-20', 3.0, 2),
+(N'QA', N'OPS', N'Team: Check Sricharan''s first bugs', N'What to do: Review the bugs logged; teach how to write them better.
 
-Deliverable: Report working.
+Done when: Feedback given.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 3 · Team · This month: January: understand CareConnect and who our US buyers are', N'Feedback given.', '2027-01-21', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-Plan: day 101, week 24, month 6 · Government AMS · AMS reports and analytics', N'Report working.', '2027-06-14', 4.5, 2),
-(N'INTERN2', N'AMS', N'Analytics dashboard', N'Chart.js dashboard with filters (financial year, department, media).
+Done when: Notes saved.
 
-Deliverable: Dashboard working.
+Week 3 · Review · This month: January: understand CareConnect and who our US buyers are', N'Notes saved.', '2027-01-22', 3.0, 2),
+(N'QA', N'CC', N'Market: Help Upender with the website page', N'What to do: Screenshots, simple words, check it on a phone.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Page checked and fixed.
 
-Plan: day 102, week 24, month 6 · Government AMS · AMS reports and analytics', N'Dashboard working.', '2027-06-15', 4.5, 2),
-(N'INTERN2', N'AMS', N'Map heat view', N'Verification results on the map by area.
+Week 4 · Market · This month: January: understand CareConnect and who our US buyers are', N'Page checked and fixed.', '2027-01-25', 3.0, 2),
+(N'QA', N'CC', N'Test: Test the website and calendar link', N'What to do: Book a test call; check forms work.
 
-Deliverable: Map view working.
+Done when: All links and forms work.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 4 · Test · This month: January: understand CareConnect and who our US buyers are', N'All links and forms work.', '2027-01-27', 3.0, 2),
+(N'QA', N'CC', N'Test: Log every open problem from month 1', N'What to do: Go through notes and make sure every known problem is a bug in the ERP with an owner.
 
-Plan: day 103, week 24, month 6 · Government AMS · AMS reports and analytics', N'Map view working.', '2027-06-17', 4.5, 2),
-(N'INTERN2', N'AMS', N'Exports', N'Excel/PDF export of reports.
+Done when: Bug list complete.
 
-Deliverable: Exports open correctly.
+Week 4 · Test · This month: January: understand CareConnect and who our US buyers are', N'Bug list complete.', '2027-01-28', 3.0, 2),
+(N'QA', N'OPS', N'Team: Month 1 reviews with both interns (with Upender)', N'What to do: 20 minutes each.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Done when: Notes saved.
 
-Evaluation: Weekly evaluation, week 24
+Week 4 · Team · This month: January: understand CareConnect and who our US buyers are', N'Notes saved.', '2027-01-29', 3.0, 2),
+(N'QA', N'CC', N'Test: Review the demo task list', N'What to do: Add "done when" to every demo task.
 
-Plan: day 104, week 24, month 6 · Government AMS · AMS reports and analytics', N'Exports open correctly.', '2027-06-18', 4.5, 3),
-(N'INTERN2', N'AMS', N'Report tests', N'Tests checking report totals against seeded synthetic data.
+Done when: Every demo task has a clear done line.
 
-Deliverable: Tests green.
+Week 5 · Test · This month: February: make the demo and start finding US leads', N'Every demo task has a clear done line.', '2027-02-01', 3.0, 2),
+(N'QA', N'CC', N'Market: Make the first LinkedIn post graphic', N'What to do: Simple image with our one line. Free tools (Canva) are fine.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Graphic ready.
 
-Plan: day 105, week 25, month 6 · Government AMS · AMS reports and analytics', N'Tests green.', '2027-06-21', 4.5, 2),
-(N'INTERN2', N'AMS', N'Performance', N'Indexes and query tuning for reports.
+Week 5 · Market · This month: February: make the demo and start finding US leads', N'Graphic ready.', '2027-02-02', 3.0, 2),
+(N'QA', N'CC', N'Test: Test Summith''s demo pieces', N'What to do: Run them; log bugs.
 
-Deliverable: Reports load in under 2 seconds on test data.
+Done when: Bugs logged.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 5 · Test · This month: February: make the demo and start finding US leads', N'Bugs logged.', '2027-02-03', 3.0, 2),
+(N'QA', N'OPS', N'Team: Check Sricharan''s lead list quality', N'What to do: Are the leads real and the right type? Give feedback.
 
-Plan: day 106, week 25, month 6 · Government AMS · AMS reports and analytics', N'Reports load in under 2 seconds on test data.', '2027-06-22', 4.5, 2),
-(N'INTERN2', N'AMS', N'Sprint review fixes', N'Fix review comments; demo.
+Done when: Feedback given.
 
-Deliverable: Demo done.
+Week 5 · Team · This month: February: make the demo and start finding US leads', N'Feedback given.', '2027-02-04', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Notes saved.
 
-Evaluation: Sprint checkpoint: Dashboard demo; report figures cross-checked against test data.
+Week 5 · Review · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-05', 3.0, 2),
+(N'QA', N'CC', N'Test: Test HL7 to FHIR conversion with Sricharan', N'What to do: Field by field check.
 
-Plan: day 107, week 25, month 6 · Government AMS · AMS reports and analytics', N'Demo done.', '2027-06-23', 4.5, 3),
-(N'INTERN2', N'AMS', N'Buffer / catch-up day', N'Finish carried-over tasks, address review comments, or pick a backlog item agreed with mentor.
+Done when: Results sheet; bugs logged.
 
-Deliverable: Carry-over list cleared or updated.
+Week 6 · Test · This month: February: make the demo and start finding US leads', N'Results sheet; bugs logged.', '2027-02-08', 3.0, 2),
+(N'QA', N'CC', N'Market: Write the second LinkedIn post with Upender', N'What to do: Plain words, one idea.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Post ready.
 
-Plan: day 108, week 25, month 6 · Buffer · Buffer', N'Carry-over list cleared or updated.', '2027-06-24', 4.5, 2),
-(N'INTERN2', N'AMS', N'AMS test coverage and scenarios', N'Raise coverage on AMS work; run end-to-end scenarios.
+Week 6 · Market · This month: February: make the demo and start finding US leads', N'Post ready.', '2027-02-09', 3.0, 2),
+(N'QA', N'CC', N'Test: Bad message tests', N'What to do: Make sure broken messages give clear errors.
 
-Deliverable: Coverage + scenario sheet.
+Done when: Results logged.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 6 · Test · This month: February: make the demo and start finding US leads', N'Results logged.', '2027-02-10', 3.0, 2),
+(N'QA', N'OPS', N'Team: One-on-one with each intern', N'What to do: 15 minutes each: how is it going, any blockers?
 
-Evaluation: Weekly evaluation, week 25
+Done when: Notes saved.
 
-Plan: day 109, week 25, month 6 · Final · Final release, demo and evaluation', N'Coverage + scenario sheet.', '2027-06-25', 4.5, 3),
-(N'INTERN2', N'AMS', N'AMS bug fixing', N'Fix highest-priority AMS bugs; regression run.
+Week 6 · Team · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-11', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-Deliverable: Regression green.
+Done when: Notes saved.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 6 · Review · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-12', 3.0, 2),
+(N'QA', N'CC', N'Market: Make the one-page CareConnect sheet', N'What to do: With Sricharan: what it does, who it is for, screenshots, contact.
 
-Plan: day 110, week 26, month 6 · Final · Final release, demo and evaluation', N'Regression green.', '2027-06-28', 4.5, 2),
-(N'INTERN2', N'AMS', N'AMS documentation', N'User guide and technical notes for the AMS features built.
+Done when: PDF ready.
 
-Deliverable: Docs merged.
+Week 7 · Market · This month: February: make the demo and start finding US leads', N'PDF ready.', '2027-02-15', 3.0, 2),
+(N'QA', N'CC', N'Test: Test the dashboard and resend', N'What to do: Log bugs.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Bugs logged.
 
-Plan: day 111, week 26, month 6 · Final · Final release, demo and evaluation', N'Docs merged.', '2027-06-29', 4.5, 2),
-(N'INTERN2', N'AMS', N'Final presentation preparation', N'Slides/demo covering all six months: what was built, metrics, learnings.
+Week 7 · Test · This month: February: make the demo and start finding US leads', N'Bugs logged.', '2027-02-16', 3.0, 2),
+(N'QA', N'CC', N'Learn: Learn to run a demo', N'What to do: Practise the demo story yourself so either founder can demo.
 
-Deliverable: Presentation ready.
+Done when: You can run the demo alone.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Week 7 · Learn · This month: February: make the demo and start finding US leads', N'You can run the demo alone.', '2027-02-17', 3.0, 2),
+(N'QA', N'CC', N'Market: Prepare 4 weeks of LinkedIn posts', N'What to do: Draft 4 posts for Upender to approve.
 
-Plan: day 112, week 26, month 6 · Final · Final release, demo and evaluation', N'Presentation ready.', '2027-06-30', 4.5, 2),
-(N'INTERN2', N'AMS', N'Final presentation to founders', N'Present and demo; Q&A.
+Done when: 4 drafts ready.
 
-Deliverable: Presentation done.
+Week 7 · Market · This month: February: make the demo and start finding US leads', N'4 drafts ready.', '2027-02-18', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h)
+Done when: Notes saved.
 
-Plan: day 113, week 26, month 6 · Final · Final release, demo and evaluation', N'Presentation done.', '2027-07-01', 4.5, 2),
-(N'INTERN2', N'AMS', N'Knowledge transfer and handover', N'Hand over open items, credentials returned, access review.
+Week 7 · Review · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-19', 3.0, 2),
+(N'QA', N'CC', N'Test: Full demo test before leads see it', N'What to do: Run the demo story 3 times end to end.
 
-Deliverable: Handover note; access checklist.
+Done when: Demo passes.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Weekly review: demo the week''s work, weekly evaluation scores, plan next week (1.0 h)
+Week 8 · Test · This month: February: make the demo and start finding US leads', N'Demo passes.', '2027-02-22', 3.0, 2),
+(N'QA', N'CC', N'Market: Edit the demo video', N'What to do: Trim Summith''s recording, add a title and our logo.
 
-Evaluation: Weekly evaluation, week 26
+Done when: Final video in the marketing folder.
 
-Plan: day 114, week 26, month 6 · Final · Final release, demo and evaluation', N'Handover note; access checklist.', '2027-07-02', 4.5, 3),
-(N'INTERN2', N'AMS', N'Final evaluation and conversion assessment', N'Self-assessment + mentor final evaluation; full-time conversion assessment; completion certificate issued via ERP.
+Week 8 · Market · This month: February: make the demo and start finding US leads', N'Final video in the marketing folder.', '2027-02-23', 3.0, 2),
+(N'QA', N'CC', N'Test: Write the release checklist', N'What to do: What must pass before any version goes to a lead or client.
 
-Deliverable: Final evaluation recorded; certificate.
+Done when: Release checklist saved.
 
-Daily routine: Stand-up (0.25 h) · Timesheet in ERP (0.25 h) · Monthly evaluation (month 6): self-assessment + mentor review using the rubric; update learning plan (1.5 h)
+Week 8 · Test · This month: February: make the demo and start finding US leads', N'Release checklist saved.', '2027-02-24', 3.0, 2),
+(N'QA', N'OPS', N'Team: Month 2 reviews with both interns (with Upender)', N'What to do: 20 minutes each.
 
-Evaluation: Monthly evaluation, month 6; Sprint checkpoint: Final presentation to founders; final evaluation; full-time conversion assessment.
+Done when: Notes saved.
 
-Plan: day 115, week 27, month 6 · Final · Final release, demo and evaluation', N'Final evaluation recorded; certificate.', '2027-07-05', 4.5, 3),
-(N'FOUNDER', N'OPS', N'Mon 04 Jan: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
+Week 8 · Team · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-25', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Notes saved.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 8 · Review · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-26', 3.0, 2),
+(N'QA', N'CC', N'Test: Test MLLP and SFTP receiving', N'What to do: With Sricharan.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-04', 8.0, 2),
-(N'QA', N'OPS', N'Mon 04 Jan: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
+Done when: Results logged.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 9 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Results logged.', '2027-03-01', 3.0, 2),
+(N'QA', N'CC', N'Sales: Help with LinkedIn follow-ups', N'What to do: Answer simple replies; pass serious ones to Upender.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Replies answered within a day.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-04', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 05 Jan: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
+Week 9 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'Replies answered within a day.', '2027-03-02', 3.0, 3),
+(N'QA', N'CC', N'Test: Run the release checklist on the latest build', N'What to do: Before any lead demo.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Checklist passes.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 9 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Checklist passes.', '2027-03-03', 3.0, 2),
+(N'QA', N'CC', N'Market: Post this week''s LinkedIn post', N'What to do: From the approved drafts.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-05', 8.0, 2),
-(N'QA', N'OPS', N'Tue 05 Jan: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
+Done when: Post published.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 9 · Market · This month: March: talk to US leads and offer a small paid pilot', N'Post published.', '2027-03-04', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Notes saved.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-05', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 06 Jan: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
+Week 9 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Notes saved.', '2027-03-05', 3.0, 2),
+(N'QA', N'CC', N'Test: Test SFTP with bad files', N'What to do: With Sricharan.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Results logged.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 10 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Results logged.', '2027-03-08', 3.0, 2),
+(N'QA', N'CC', N'Market: Write the lead FAQ with Sricharan', N'What to do: 10 common questions and simple answers.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-06', 8.0, 2),
-(N'QA', N'OPS', N'Wed 06 Jan: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
+Done when: FAQ ready.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 10 · Market · This month: March: talk to US leads and offer a small paid pilot', N'FAQ ready.', '2027-03-09', 3.0, 2),
+(N'QA', N'OPS', N'Review: Short week: weekly review with the interns', N'What to do: Show and tell.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Notes saved.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-06', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 07 Jan: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
+Week 10 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Notes saved.', '2027-03-12', 3.0, 2),
+(N'QA', N'CC', N'Test: Review the load test numbers', N'What to do: Are the numbers good enough for a small lab? Agree fixes with Upender.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Decision noted.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 11 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Decision noted.', '2027-03-15', 3.0, 2),
+(N'QA', N'CC', N'Market: Check Upwork proposals before Upender sends', N'What to do: Fix spelling and make them clear.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-07', 8.0, 2),
-(N'QA', N'OPS', N'Thu 07 Jan: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
+Done when: Proposals checked.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 11 · Market · This month: March: talk to US leads and offer a small paid pilot', N'Proposals checked.', '2027-03-16', 3.0, 2),
+(N'QA', N'CC', N'Test: Test the mapping settings screen', N'What to do: Change rules and check output.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Results logged.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-07', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 08 Jan: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
+Week 11 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Results logged.', '2027-03-17', 3.0, 2),
+(N'QA', N'CC', N'Market: Post this week''s LinkedIn post', N'What to do: From the drafts.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Post published.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 11 · Market · This month: March: talk to US leads and offer a small paid pilot', N'Post published.', '2027-03-18', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-08', 8.0, 2),
-(N'QA', N'OPS', N'Fri 08 Jan: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
+Done when: Notes saved.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 11 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Notes saved.', '2027-03-19', 3.0, 2),
+(N'QA', N'CC', N'Test: Security basics check with the interns', N'What to do: Go through the checklist together.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Checklist done.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-08', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 11 Jan: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
+Week 12 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Checklist done.', '2027-03-22', 3.0, 2),
+(N'QA', N'OPS', N'Team: One-on-one with each intern', N'What to do: Blockers and growth.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Notes saved.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 12 · Team · This month: March: talk to US leads and offer a small paid pilot', N'Notes saved.', '2027-03-24', 3.0, 2),
+(N'QA', N'OPS', N'Review: Short week: weekly review with the interns', N'What to do: Show and tell.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-11', 8.0, 2),
-(N'QA', N'OPS', N'Mon 11 Jan: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
+Done when: Notes saved.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 12 · Review · This month: March: talk to US leads and offer a small paid pilot', N'Notes saved.', '2027-03-25', 3.0, 2),
+(N'QA', N'CC', N'Test: Test the cloud test server', N'What to do: Run the release checklist there.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Passes or bugs logged.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-11', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 12 Jan: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
+Week 13 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Passes or bugs logged.', '2027-03-29', 3.0, 2),
+(N'QA', N'CC', N'Market: Plan the next 4 weeks of LinkedIn posts', N'What to do: Draft 4 posts.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Drafts ready.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 13 · Market · This month: March: talk to US leads and offer a small paid pilot', N'Drafts ready.', '2027-03-30', 3.0, 2),
+(N'QA', N'CC', N'Test: Test client data separation', N'What to do: Make sure client A cannot see client B.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-12', 8.0, 2),
-(N'QA', N'OPS', N'Tue 12 Jan: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
+Done when: Result logged.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 13 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Result logged.', '2027-03-31', 3.0, 2),
+(N'QA', N'CC', N'Market: Post this week''s LinkedIn post', N'What to do: From the drafts.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Post published.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-12', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 13 Jan: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
+Week 13 · Market · This month: April: win the first US client and start the integration', N'Post published.', '2027-04-01', 3.0, 2),
+(N'QA', N'OPS', N'Team: Month 3 reviews with both interns (with Upender)', N'What to do: 20 minutes each.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Notes saved.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 13 · Team · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-02', 3.0, 2),
+(N'QA', N'CC', N'Test: Join the client kick-off', N'What to do: Note how the client will test and sign off.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-13', 8.0, 2),
-(N'QA', N'OPS', N'Wed 13 Jan: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
+Done when: Notes shared.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 14 · Test · This month: April: win the first US client and start the integration', N'Notes shared.', '2027-04-06', 3.0, 2),
+(N'QA', N'CC', N'Test: Plan the client testing', N'What to do: What we test before the client sees it, and the sign-off sheet.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Test plan agreed with Upender.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-13', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 18 Jan: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
+Week 14 · Test · This month: April: win the first US client and start the integration', N'Test plan agreed with Upender.', '2027-04-08', 3.0, 2),
+(N'QA', N'OPS', N'Review: Short week: weekly review with the interns', N'What to do: Show and tell.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Notes saved.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 14 · Review · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-09', 3.0, 2),
+(N'QA', N'CC', N'Test: Review Sricharan''s client test cases', N'What to do: Add missing cases.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-18', 8.0, 2),
-(N'QA', N'OPS', N'Mon 18 Jan: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
+Done when: Test cases approved.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 15 · Test · This month: April: win the first US client and start the integration', N'Test cases approved.', '2027-04-12', 3.0, 2),
+(N'QA', N'CC', N'Test: Check client test data is made-up only', N'What to do: No real patient data anywhere on our laptops.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Checked and confirmed.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-18', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 19 Jan: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
+Week 15 · Test · This month: April: win the first US client and start the integration', N'Checked and confirmed.', '2027-04-13', 3.0, 2),
+(N'QA', N'OPS', N'Review: Short week: weekly review with the interns', N'What to do: Show and tell.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Notes saved.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 15 · Review · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-16', 3.0, 2),
+(N'QA', N'CC', N'Test: Test client mappings with Sricharan', N'What to do: Field by field against the spec.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-19', 8.0, 2),
-(N'QA', N'OPS', N'Tue 19 Jan: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
+Done when: Results sheet complete.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 16 · Test · This month: April: win the first US client and start the integration', N'Results sheet complete.', '2027-04-19', 3.0, 2),
+(N'QA', N'CC', N'Market: Post this week''s LinkedIn post', N'What to do: From the drafts.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Post published.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-19', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 20 Jan: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
+Week 16 · Market · This month: April: win the first US client and start the integration', N'Post published.', '2027-04-20', 3.0, 2),
+(N'QA', N'CC', N'Test: Daily bug check on client work', N'What to do: Make sure every bug has an owner and a date.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Bug list clean.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 16 · Test · This month: April: win the first US client and start the integration', N'Bug list clean.', '2027-04-21', 3.0, 2),
+(N'QA', N'OPS', N'Team: One-on-one with each intern', N'What to do: Blockers and growth.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-20', 8.0, 2),
-(N'QA', N'OPS', N'Wed 20 Jan: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
+Done when: Notes saved.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 16 · Team · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-22', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Notes saved.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-20', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 21 Jan: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
+Week 16 · Review · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-23', 3.0, 2),
+(N'QA', N'CC', N'Test: Test against the client''s test system', N'What to do: All samples accepted.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Results logged.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 17 · Test · This month: April: win the first US client and start the integration', N'Results logged.', '2027-04-26', 3.0, 2),
+(N'QA', N'CC', N'Test: Test alerts', N'What to do: Force failures and check alerts.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-21', 8.0, 2),
-(N'QA', N'OPS', N'Thu 21 Jan: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
+Done when: Result logged.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 17 · Test · This month: April: win the first US client and start the integration', N'Result logged.', '2027-04-27', 3.0, 2),
+(N'QA', N'CC', N'Market: Post this week''s LinkedIn post', N'What to do: From the drafts.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Post published.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-21', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 22 Jan: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
+Week 17 · Market · This month: April: win the first US client and start the integration', N'Post published.', '2027-04-28', 3.0, 2),
+(N'QA', N'CC', N'Test: Run the release checklist on the client build', N'What to do: Before the client tests.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Checklist passes.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 17 · Test · This month: April: win the first US client and start the integration', N'Checklist passes.', '2027-04-29', 3.0, 2),
+(N'QA', N'OPS', N'Team: Month 4 reviews with both interns (with Upender)', N'What to do: 20 minutes each.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-22', 8.0, 2),
-(N'QA', N'OPS', N'Fri 22 Jan: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
+Done when: Notes saved.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 17 · Team · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-30', 3.0, 2),
+(N'QA', N'CC', N'Test: Track client round 1 issues', N'What to do: One list, owner and status for each.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: List current every day.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-22', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 25 Jan: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
+Week 18 · Test · This month: May: build, test and go live with the client', N'List current every day.', '2027-05-03', 3.0, 2),
+(N'QA', N'CC', N'Test: Re-test every fix before it goes back', N'What to do: With Sricharan.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: All fixes re-tested.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 18 · Test · This month: May: build, test and go live with the client', N'All fixes re-tested.', '2027-05-04', 3.0, 2),
+(N'QA', N'CC', N'Market: Plan the next 4 weeks of LinkedIn posts', N'What to do: Draft 4 posts.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-25', 8.0, 2),
-(N'QA', N'OPS', N'Mon 25 Jan: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
+Done when: Drafts ready.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 18 · Market · This month: May: build, test and go live with the client', N'Drafts ready.', '2027-05-05', 3.0, 2),
+(N'QA', N'CC', N'Test: Update the sign-off sheet', N'What to do: Pass or fail per scenario.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Sheet current.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-25', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 27 Jan: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
+Week 18 · Test · This month: May: build, test and go live with the client', N'Sheet current.', '2027-05-06', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Notes saved.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 18 · Review · This month: May: build, test and go live with the client', N'Notes saved.', '2027-05-07', 3.0, 2),
+(N'QA', N'CC', N'Test: Track client round 2 issues', N'What to do: Same as round 1.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-27', 8.0, 2),
-(N'QA', N'OPS', N'Wed 27 Jan: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
+Done when: List current.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 19 · Test · This month: May: build, test and go live with the client', N'List current.', '2027-05-10', 3.0, 2),
+(N'QA', N'CC', N'Test: Check the go-live checklist', N'What to do: Backups, alerts, rollback tested once.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Checklist tested.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-27', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 28 Jan: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
+Week 19 · Test · This month: May: build, test and go live with the client', N'Checklist tested.', '2027-05-11', 3.0, 2),
+(N'QA', N'CC', N'Market: Post this week''s LinkedIn post', N'What to do: From the drafts.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Post published.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 19 · Market · This month: May: build, test and go live with the client', N'Post published.', '2027-05-12', 3.0, 2),
+(N'QA', N'CC', N'Test: Check Summith''s runbook', N'What to do: Follow it yourself to resend a failed message.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-28', 8.0, 2),
-(N'QA', N'OPS', N'Thu 28 Jan: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
+Done when: Runbook works.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 19 · Test · This month: May: build, test and go live with the client', N'Runbook works.', '2027-05-13', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Done when: Notes saved.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done', NULL, '2027-01-28', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 29 Jan: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
+Week 19 · Review · This month: May: build, test and go live with the client', N'Notes saved.', '2027-05-14', 3.0, 2),
+(N'QA', N'CC', N'Test: Go-live: watch the dashboard', N'What to do: Stay on during the go-live window with Upender.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Go-live checked.
 
-This month''s focus (January 2027): Onboard team; ERP milestone 1 live; CareConnect and VisionCare architecture; website and LinkedIn page; DPIIT, Udyam and GeM registration
+Week 20 · Test · This month: May: build, test and go live with the client', N'Go-live checked.', '2027-05-18', 3.0, 2),
+(N'QA', N'CC', N'Test: Daily count check with Sricharan', N'What to do: Our counts vs the client''s.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done
+Done when: Numbers match or gaps reported.
 
-Today is the monthly review: scorecard per person, stipend release.', NULL, '2027-01-29', 8.0, 3),
-(N'QA', N'OPS', N'Fri 29 Jan: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
+Week 20 · Test · This month: May: build, test and go live with the client', N'Numbers match or gaps reported.', '2027-05-19', 3.0, 2),
+(N'QA', N'CC', N'Market: Post this week''s LinkedIn post', N'What to do: From the drafts.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Done when: Post published.
 
-This month''s focus (January 2027): Set up bug tracker, test environment, test plan template; run intern stand-ups; write SOPs for timesheets and releases
+Week 20 · Market · This month: May: build, test and go live with the client', N'Post published.', '2027-05-20', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-Month checkpoint: Interns productive, ERP in daily use, sprint 1 demo done
+Done when: Notes saved.
 
-Today is the monthly review: scorecard per person.', NULL, '2027-01-29', 8.0, 3),
-(N'FOUNDER', N'OPS', N'Mon 01 Feb: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
+Week 20 · Review · This month: May: build, test and go live with the client', N'Notes saved.', '2027-05-21', 3.0, 2),
+(N'QA', N'CC', N'Market: Edit the "how we did it" story', N'What to do: Make it short and clear; add images.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Story ready for Upender.
 
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
+Week 21 · Market · This month: May: build, test and go live with the client', N'Story ready for Upender.', '2027-05-24', 3.0, 2),
+(N'QA', N'CC', N'Test: Test the reusable template', N'What to do: With Sricharan.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-01', 8.0, 2),
-(N'QA', N'OPS', N'Mon 01 Feb: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
+Done when: Results logged.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 21 · Test · This month: May: build, test and go live with the client', N'Results logged.', '2027-05-25', 3.0, 2),
+(N'QA', N'CC', N'Market: Plan the next 4 weeks of LinkedIn posts', N'What to do: Draft 4 posts.
 
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
+Done when: Drafts ready.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-01', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 02 Feb: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
+Week 21 · Market · This month: May: build, test and go live with the client', N'Drafts ready.', '2027-05-26', 3.0, 2),
+(N'QA', N'CC', N'Test: Write a simple support process', N'What to do: How a client reports a problem, how fast we answer, who answers.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Support process shared with Upender.
 
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
+Week 21 · Test · This month: May: build, test and go live with the client', N'Support process shared with Upender.', '2027-05-27', 3.0, 2),
+(N'QA', N'OPS', N'Team: Month 5 reviews with both interns (with Upender)', N'What to do: 20 minutes each.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-02', 8.0, 2),
-(N'QA', N'OPS', N'Tue 02 Feb: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
+Done when: Notes saved.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 21 · Team · This month: May: build, test and go live with the client', N'Notes saved.', '2027-05-28', 3.0, 2),
+(N'QA', N'CC', N'Test: Weekly live support check', N'What to do: Review the client''s live flow with Sricharan.
 
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
+Done when: Note shared.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-02', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 03 Feb: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
+Week 22 · Test · This month: May: build, test and go live with the client', N'Note shared.', '2027-05-31', 3.0, 2),
+(N'QA', N'CC', N'Test: Test the second lead''s samples', N'What to do: With Sricharan.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Results shared.
 
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
+Week 22 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Results shared.', '2027-06-01', 3.0, 2),
+(N'QA', N'CC', N'Market: Post this week''s LinkedIn post', N'What to do: From the drafts.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-03', 8.0, 2),
-(N'QA', N'OPS', N'Wed 03 Feb: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
+Done when: Post published.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 22 · Market · This month: June: support the client, share the story, plan the next 6 months', N'Post published.', '2027-06-03', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
+Done when: Notes saved.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-03', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 04 Feb: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
+Week 22 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Notes saved.', '2027-06-04', 3.0, 2),
+(N'QA', N'CC', N'Test: Release checklist on the new version', N'What to do: Before release to the client.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Passes.
 
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
+Week 23 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Passes.', '2027-06-07', 3.0, 2),
+(N'QA', N'CC', N'Test: Weekly live support check', N'What to do: Same as last week.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-04', 8.0, 2),
-(N'QA', N'OPS', N'Thu 04 Feb: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
+Done when: Note shared.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 23 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Note shared.', '2027-06-08', 3.0, 2),
+(N'QA', N'CC', N'Market: Post this week''s LinkedIn post', N'What to do: From the drafts.
 
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
+Done when: Post published.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-04', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 05 Feb: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
+Week 23 · Market · This month: June: support the client, share the story, plan the next 6 months', N'Post published.', '2027-06-09', 3.0, 2),
+(N'QA', N'OPS', N'Team: One-on-one with each intern', N'What to do: Blockers and what they want next.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Notes saved.
 
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
+Week 23 · Team · This month: June: support the client, share the story, plan the next 6 months', N'Notes saved.', '2027-06-10', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-05', 8.0, 2),
-(N'QA', N'OPS', N'Fri 05 Feb: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
+Done when: Notes saved.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 23 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Notes saved.', '2027-06-11', 3.0, 2),
+(N'QA', N'OPS', N'Team: Write each intern''s review notes', N'What to do: Strengths, what to improve, examples.
 
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
+Done when: Review notes ready for Upender.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-05', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 08 Feb: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
+Week 24 · Team · This month: June: support the client, share the story, plan the next 6 months', N'Review notes ready for Upender.', '2027-06-14', 3.0, 2),
+(N'QA', N'CC', N'Test: Tidy the test cases and checklists', N'What to do: So the next people can use them.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Test docs current.
 
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
+Week 24 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Test docs current.', '2027-06-15', 3.0, 2),
+(N'QA', N'CC', N'Test: Weekly live support check', N'What to do: Same as before.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-08', 8.0, 2),
-(N'QA', N'OPS', N'Mon 08 Feb: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
+Done when: Note shared.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 24 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Note shared.', '2027-06-17', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
+Done when: Notes saved.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-08', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 09 Feb: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
+Week 24 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Notes saved.', '2027-06-18', 3.0, 2),
+(N'QA', N'OPS', N'Team: Help interns prepare final demos', N'What to do: Watch practice runs; give feedback.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Both practised.
 
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
+Week 25 · Team · This month: June: support the client, share the story, plan the next 6 months', N'Both practised.', '2027-06-21', 3.0, 2),
+(N'QA', N'CC', N'Test: Final full test of CareConnect', N'What to do: Release checklist on the live version.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-09', 8.0, 2),
-(N'QA', N'OPS', N'Tue 09 Feb: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
+Done when: Passes.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 25 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Passes.', '2027-06-22', 3.0, 2),
+(N'QA', N'CC', N'Learn: Write what we learned about quality in 6 months', N'What to do: One page for the next plan.
 
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
+Done when: Shared with Upender.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-09', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 10 Feb: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
+Week 25 · Learn · This month: June: support the client, share the story, plan the next 6 months', N'Shared with Upender.', '2027-06-23', 3.0, 2),
+(N'QA', N'CC', N'Market: Post this week''s LinkedIn post', N'What to do: From the drafts.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Post published.
 
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
+Week 25 · Market · This month: June: support the client, share the story, plan the next 6 months', N'Post published.', '2027-06-24', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-10', 8.0, 2),
-(N'QA', N'OPS', N'Wed 10 Feb: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
+Done when: Notes saved.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 25 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Notes saved.', '2027-06-25', 3.0, 2),
+(N'QA', N'OPS', N'Team: Interns'' final demos', N'What to do: Watch both and give feedback.
 
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
+Done when: Done.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-10', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 11 Feb: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
+Week 26 · Team · This month: June: support the client, share the story, plan the next 6 months', N'Done.', '2027-06-28', 3.0, 2),
+(N'QA', N'OPS', N'Team: Final reviews with both interns (with Upender)', N'What to do: 30 minutes each.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: Done.
 
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
+Week 26 · Team · This month: June: support the client, share the story, plan the next 6 months', N'Done.', '2027-06-29', 3.0, 2),
+(N'QA', N'CC', N'Test: Hand over the test docs', N'What to do: Make sure all test docs are in the shared folder and the repo.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-11', 8.0, 2),
-(N'QA', N'OPS', N'Thu 11 Feb: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
+Done when: Handed over.
 
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
+Week 26 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Handed over.', '2027-06-30', 3.0, 2),
+(N'QA', N'OPS', N'Review: 6-month review with Upender', N'What to do: What worked, what did not.
 
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
+Done when: Notes saved.
 
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-11', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 12 Feb: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
+Week 26 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Notes saved.', '2027-07-01', 3.0, 2),
+(N'QA', N'OPS', N'Review: Friday: plan July with Upender', N'What to do: Agree July tasks for everyone.
 
-Daily: founder and QA sync at 18:00 (15 min).
+Done when: July plan agreed.
 
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-12', 8.0, 2),
-(N'QA', N'OPS', N'Fri 12 Feb: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-12', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 15 Feb: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-15', 8.0, 2),
-(N'QA', N'OPS', N'Mon 15 Feb: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-15', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 16 Feb: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-16', 8.0, 2),
-(N'QA', N'OPS', N'Tue 16 Feb: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-16', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 17 Feb: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-17', 8.0, 2),
-(N'QA', N'OPS', N'Wed 17 Feb: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-17', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 18 Feb: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-18', 8.0, 2),
-(N'QA', N'OPS', N'Thu 18 Feb: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-18', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 19 Feb: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-19', 8.0, 2),
-(N'QA', N'OPS', N'Fri 19 Feb: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-19', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 22 Feb: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-22', 8.0, 2),
-(N'QA', N'OPS', N'Mon 22 Feb: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-22', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 23 Feb: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-23', 8.0, 2),
-(N'QA', N'OPS', N'Tue 23 Feb: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-23', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 24 Feb: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-24', 8.0, 2),
-(N'QA', N'OPS', N'Wed 24 Feb: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-24', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 25 Feb: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-25', 8.0, 2),
-(N'QA', N'OPS', N'Thu 25 Feb: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
-
-Month checkpoint: CareConnect MVP passes internal test', NULL, '2027-02-25', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 26 Feb: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (February 2027): Code reviews; build target lead lists; first 15 clinic visits; ERP payroll and expenses
-
-Month checkpoint: CareConnect MVP passes internal test
-
-Today is the monthly review: scorecard per person, stipend release.', NULL, '2027-02-26', 8.0, 3),
-(N'QA', N'OPS', N'Fri 26 Feb: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (February 2027): Test CareConnect MVP end to end; write regression checklist; record demo videos
-
-Month checkpoint: CareConnect MVP passes internal test
-
-Today is the monthly review: scorecard per person.', NULL, '2027-02-26', 8.0, 3),
-(N'FOUNDER', N'OPS', N'Mon 01 Mar: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-01', 8.0, 2),
-(N'QA', N'OPS', N'Mon 01 Mar: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-01', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 02 Mar: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-02', 8.0, 2),
-(N'QA', N'OPS', N'Tue 02 Mar: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-02', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 03 Mar: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-03', 8.0, 2),
-(N'QA', N'OPS', N'Wed 03 Mar: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-03', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 04 Mar: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-04', 8.0, 2),
-(N'QA', N'OPS', N'Thu 04 Mar: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-04', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 05 Mar: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-05', 8.0, 2),
-(N'QA', N'OPS', N'Fri 05 Mar: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-05', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 08 Mar: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-08', 8.0, 2),
-(N'QA', N'OPS', N'Mon 08 Mar: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-08', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 09 Mar: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-09', 8.0, 2),
-(N'QA', N'OPS', N'Tue 09 Mar: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-09', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 12 Mar: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-12', 8.0, 2),
-(N'QA', N'OPS', N'Fri 12 Mar: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-12', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 15 Mar: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-15', 8.0, 2),
-(N'QA', N'OPS', N'Mon 15 Mar: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-15', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 16 Mar: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-16', 8.0, 2),
-(N'QA', N'OPS', N'Tue 16 Mar: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-16', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 17 Mar: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-17', 8.0, 2),
-(N'QA', N'OPS', N'Wed 17 Mar: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-17', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 18 Mar: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-18', 8.0, 2),
-(N'QA', N'OPS', N'Thu 18 Mar: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-18', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 19 Mar: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-19', 8.0, 2),
-(N'QA', N'OPS', N'Fri 19 Mar: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-19', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 22 Mar: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-22', 8.0, 2),
-(N'QA', N'OPS', N'Mon 22 Mar: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-22', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 24 Mar: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-24', 8.0, 2),
-(N'QA', N'OPS', N'Wed 24 Mar: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-24', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 25 Mar: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-25', 8.0, 2),
-(N'QA', N'OPS', N'Thu 25 Mar: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-25', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 29 Mar: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-29', 8.0, 2),
-(N'QA', N'OPS', N'Mon 29 Mar: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-29', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 30 Mar: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-30', 8.0, 2),
-(N'QA', N'OPS', N'Tue 30 Mar: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-30', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 31 Mar: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (March 2027): Sign 2 CareConnect pilots; check cash is above ₹2 lakh; prepare FY close with CA; advance tax if due
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-31', 8.0, 2),
-(N'QA', N'OPS', N'Wed 31 Mar: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (March 2027): Release CareConnect to pilots; start automated tests; L1 support for pilot clinics; test VisionCare MVP
-
-Month checkpoint: 2 pilots live; FY close checklist ready', NULL, '2027-03-31', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 01 Apr: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-01', 8.0, 2),
-(N'QA', N'OPS', N'Thu 01 Apr: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-01', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 02 Apr: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-02', 8.0, 2),
-(N'QA', N'OPS', N'Fri 02 Apr: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-02', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 06 Apr: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-06', 8.0, 2),
-(N'QA', N'OPS', N'Tue 06 Apr: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-06', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 08 Apr: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-08', 8.0, 2),
-(N'QA', N'OPS', N'Thu 08 Apr: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-08', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 09 Apr: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-09', 8.0, 2),
-(N'QA', N'OPS', N'Fri 09 Apr: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-09', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 12 Apr: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-12', 8.0, 2),
-(N'QA', N'OPS', N'Mon 12 Apr: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-12', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 13 Apr: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-13', 8.0, 2),
-(N'QA', N'OPS', N'Tue 13 Apr: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-13', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 16 Apr: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-16', 8.0, 2),
-(N'QA', N'OPS', N'Fri 16 Apr: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-16', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 19 Apr: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-19', 8.0, 2),
-(N'QA', N'OPS', N'Mon 19 Apr: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-19', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 20 Apr: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-20', 8.0, 2),
-(N'QA', N'OPS', N'Tue 20 Apr: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-20', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 21 Apr: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-21', 8.0, 2),
-(N'QA', N'OPS', N'Wed 21 Apr: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-21', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 22 Apr: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-22', 8.0, 2),
-(N'QA', N'OPS', N'Thu 22 Apr: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-22', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 23 Apr: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-23', 8.0, 2),
-(N'QA', N'OPS', N'Fri 23 Apr: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-23', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 26 Apr: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-26', 8.0, 2),
-(N'QA', N'OPS', N'Mon 26 Apr: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-26', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 27 Apr: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-27', 8.0, 2),
-(N'QA', N'OPS', N'Tue 27 Apr: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-27', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 28 Apr: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-28', 8.0, 2),
-(N'QA', N'OPS', N'Wed 28 Apr: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-28', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 29 Apr: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-29', 8.0, 2),
-(N'QA', N'OPS', N'Thu 29 Apr: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed', NULL, '2027-04-29', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 30 Apr: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (April 2027): Close FY 2026-27 books; CareConnect v1.0; sign VisionCare pilot; Government AMS requirements
-
-Month checkpoint: CareConnect v1.0 released; books closed
-
-Today is the monthly review: scorecard per person, stipend release.', NULL, '2027-04-30', 8.0, 3),
-(N'QA', N'OPS', N'Fri 30 Apr: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (April 2027): Pilot feedback triage; CareConnect v1.0 release testing; interns'' mid-term reviews (with founder)
-
-Month checkpoint: CareConnect v1.0 released; books closed
-
-Today is the monthly review: scorecard per person.', NULL, '2027-04-30', 8.0, 3),
-(N'FOUNDER', N'OPS', N'Mon 03 May: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-03', 8.0, 2),
-(N'QA', N'OPS', N'Mon 03 May: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-03', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 04 May: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-04', 8.0, 2),
-(N'QA', N'OPS', N'Tue 04 May: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-04', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 05 May: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-05', 8.0, 2),
-(N'QA', N'OPS', N'Wed 05 May: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-05', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 06 May: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-06', 8.0, 2),
-(N'QA', N'OPS', N'Thu 06 May: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-06', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 07 May: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-07', 8.0, 2),
-(N'QA', N'OPS', N'Fri 07 May: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-07', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 10 May: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-10', 8.0, 2),
-(N'QA', N'OPS', N'Mon 10 May: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-10', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 11 May: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-11', 8.0, 2),
-(N'QA', N'OPS', N'Tue 11 May: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-11', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 12 May: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-12', 8.0, 2),
-(N'QA', N'OPS', N'Wed 12 May: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-12', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 13 May: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-13', 8.0, 2),
-(N'QA', N'OPS', N'Thu 13 May: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-13', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 14 May: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-14', 8.0, 2),
-(N'QA', N'OPS', N'Fri 14 May: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-14', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 18 May: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-18', 8.0, 2),
-(N'QA', N'OPS', N'Tue 18 May: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-18', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 19 May: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-19', 8.0, 2),
-(N'QA', N'OPS', N'Wed 19 May: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-19', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 20 May: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-20', 8.0, 2),
-(N'QA', N'OPS', N'Thu 20 May: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-20', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 21 May: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-21', 8.0, 2),
-(N'QA', N'OPS', N'Fri 21 May: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-21', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 24 May: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-24', 8.0, 2),
-(N'QA', N'OPS', N'Mon 24 May: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-24', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 25 May: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-25', 8.0, 2),
-(N'QA', N'OPS', N'Tue 25 May: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-25', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 26 May: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-26', 8.0, 2),
-(N'QA', N'OPS', N'Wed 26 May: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-26', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 27 May: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-27', 8.0, 2),
-(N'QA', N'OPS', N'Thu 27 May: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-27', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 28 May: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0
-
-Today is the monthly review: scorecard per person, stipend release.', NULL, '2027-05-28', 8.0, 3),
-(N'QA', N'OPS', N'Fri 28 May: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0
-
-Today is the monthly review: scorecard per person.', NULL, '2027-05-28', 8.0, 3),
-(N'FOUNDER', N'OPS', N'Mon 31 May: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (May 2027): Convert first pilot to paid; AMS architecture; approach system integrators
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-31', 8.0, 2),
-(N'QA', N'OPS', N'Mon 31 May: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (May 2027): VisionCare v1.0 testing; AMS test plan; move interns to AMS
-
-Month checkpoint: First paid customer; VisionCare v1.0', NULL, '2027-05-31', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 01 Jun: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-01', 8.0, 2),
-(N'QA', N'OPS', N'Tue 01 Jun: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-01', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 03 Jun: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-03', 8.0, 2),
-(N'QA', N'OPS', N'Thu 03 Jun: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-03', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 04 Jun: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-04', 8.0, 2),
-(N'QA', N'OPS', N'Fri 04 Jun: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-04', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 07 Jun: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-07', 8.0, 2),
-(N'QA', N'OPS', N'Mon 07 Jun: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-07', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 08 Jun: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-08', 8.0, 2),
-(N'QA', N'OPS', N'Tue 08 Jun: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-08', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 09 Jun: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-09', 8.0, 2),
-(N'QA', N'OPS', N'Wed 09 Jun: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-09', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 10 Jun: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-10', 8.0, 2),
-(N'QA', N'OPS', N'Thu 10 Jun: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-10', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 11 Jun: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-11', 8.0, 2),
-(N'QA', N'OPS', N'Fri 11 Jun: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-11', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 14 Jun: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-14', 8.0, 2),
-(N'QA', N'OPS', N'Mon 14 Jun: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-14', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 15 Jun: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-15', 8.0, 2),
-(N'QA', N'OPS', N'Tue 15 Jun: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-15', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 17 Jun: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-17', 8.0, 2),
-(N'QA', N'OPS', N'Thu 17 Jun: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-17', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 18 Jun: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-18', 8.0, 2),
-(N'QA', N'OPS', N'Fri 18 Jun: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-18', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Mon 21 Jun: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-21', 8.0, 2),
-(N'QA', N'OPS', N'Mon 21 Jun: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-21', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 22 Jun: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-22', 8.0, 2),
-(N'QA', N'OPS', N'Tue 22 Jun: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-22', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 23 Jun: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-23', 8.0, 2),
-(N'QA', N'OPS', N'Wed 23 Jun: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-23', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Thu 24 Jun: Code reviews, demos and calls', N'Code reviews on open pull requests (morning). Demos and customer calls (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-24', 8.0, 2),
-(N'QA', N'OPS', N'Thu 24 Jun: Regression run, release prep and support', N'Regression run; release preparation; L1 support queue.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-24', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Fri 25 Jun: Sprint demo, QA one-on-one, next week''s plan', N'Sprint demo or review; one-on-one with the QA manager; plan next week.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved
-
-Today is the monthly review: scorecard per person, stipend release.', NULL, '2027-06-25', 8.0, 3),
-(N'QA', N'OPS', N'Fri 25 Jun: Release, weekly QA report and timesheet approval', N'Release (if planned) with release notes; weekly QA report; approve the week''s timesheets.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved
-
-Today is the monthly review: scorecard per person.', NULL, '2027-06-25', 8.0, 3),
-(N'FOUNDER', N'OPS', N'Mon 28 Jun: Weekly plan and money review', N'Weekly plan; sprint planning (alternate weeks); bank and ERP money review: record bank transactions, check cash against the ₹35,000 monthly budget.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-28', 8.0, 2),
-(N'QA', N'OPS', N'Mon 28 Jun: Load the week''s intern tasks and sprint test plan', N'Check this week''s intern tasks in the ERP; sprint planning; write the test plan for the sprint.
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-28', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Tue 29 Jun: Development and clinic visits', N'Development (morning). 2 to 3 clinic visits (afternoon); log each lead and demo in the ERP CRM.
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-29', 8.0, 2),
-(N'QA', N'OPS', N'Tue 29 Jun: Intern stand-up, testing and bug triage', N'Intern stand-up at 10:00; testing; bug triage by severity (critical, major, minor).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-29', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Wed 30 Jun: Development and LinkedIn outreach', N'Development (morning). LinkedIn post and lead follow-ups (afternoon).
-
-Daily: founder and QA sync at 18:00 (15 min).
-
-This month''s focus (June 2027): Second paid customer; AMS demo to 2 departments or partners; plan next 6 months and hiring
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-30', 8.0, 2),
-(N'QA', N'OPS', N'Wed 30 Jun: Testing, automation and intern one-on-ones', N'Testing; automation work; one-on-one with each intern (notes in the ERP).
-
-Daily: intern stand-up at 10:00 and founder sync at 18:00; approve timesheets by 19:00.
-
-This month''s focus (June 2027): AMS demo testing; full regression on live products; interns'' final reviews
-
-Month checkpoint: AMS demo ready; next half-year plan approved', NULL, '2027-06-30', 8.0, 2),
-(N'FOUNDER', N'OPS', N'Week 1: offer letters, NDAs, laptops, accounts and ERP logins for both interns', N'Offer letters and NDAs signed, laptops and accounts ready, ERP logins, code of conduct and leave policy shared.', NULL, '2027-01-08', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Apply for DPIIT Startup India recognition, Udyam and GeM seller registration', N'Apply for DPIIT recognition and Udyam (MSME) registration; register on GeM using the GSTIN.', NULL, '2027-01-29', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Apply to the Startup India Seed Fund and Telangana startup programmes', N'Apply to the Startup India Seed Fund and Telangana startup programmes', NULL, '2027-01-29', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Website with product pages and demo form; LinkedIn page; Google Business Profile', N'Website with product pages and demo form; LinkedIn page; Google Business Profile', NULL, '2027-01-29', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Decide share capital or director loan for the ₹2 lakh top-up', N'Record it with a board resolution and keep the bank proof.', NULL, '2027-01-31', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Pick a pay-per-filing tax practitioner for GST returns', N'Pick a pay-per-filing tax practitioner for GST returns', NULL, '2027-01-31', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Lists of 100 target clinics and 30 optical stores in the CRM', N'Lists of 100 target clinics and 30 optical stores in the CRM', NULL, '2027-02-26', 2.0, 3),
-(N'FOUNDER', N'OPS', N'First written feedback for each intern', N'First written feedback for each intern', NULL, '2027-02-05', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Mid-term reviews for interns; founders role and workload review', N'Mid-term reviews for interns; founders role and workload review', NULL, '2027-04-02', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Close FY 2026-27 books in the ERP', N'Close FY 2026-27 books in the ERP', NULL, '2027-04-30', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Final intern reviews, certificates and full-time offer decision', N'Final intern reviews, certificates and full-time offer decision', NULL, '2027-06-30', 2.0, 3),
-(N'QA', N'OPS', N'Set up bug tracker with severity levels and the QA-owned test environment', N'Set up bug tracker with severity levels and the QA-owned test environment', NULL, '2027-01-08', 2.0, 3),
-(N'QA', N'OPS', N'Write SOPs for timesheets and releases; test plan and release notes templates', N'Write SOPs for timesheets and releases; test plan and release notes templates', NULL, '2027-01-15', 2.0, 3),
-(N'QA', N'OPS', N'Regression checklist for CareConnect; record demo videos', N'Regression checklist for CareConnect; record demo videos', NULL, '2027-02-26', 2.0, 3),
-(N'QA', N'OPS', N'Automated regression tests: login, registration and billing flows', N'Automated regression tests: login, registration and billing flows', NULL, '2027-03-31', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Reconcile the bank statement and close December 2026 books by the 7th', N'Record every bank transaction in the ERP and reconcile with the bank statement.', NULL, '2027-01-07', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Reconcile the bank statement and close January 2027 books by the 7th', N'Record every bank transaction in the ERP and reconcile with the bank statement.', NULL, '2027-02-05', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Pay January intern stipends by the 5th and record them in the ERP', N'Two interns at ₹10,000 a month each; payroll run approved by a second person.', NULL, '2027-02-05', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Reconcile the bank statement and close February 2027 books by the 7th', N'Record every bank transaction in the ERP and reconcile with the bank statement.', NULL, '2027-03-05', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Pay February intern stipends by the 5th and record them in the ERP', N'Two interns at ₹10,000 a month each; payroll run approved by a second person.', NULL, '2027-03-05', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Reconcile the bank statement and close March 2027 books by the 7th', N'Record every bank transaction in the ERP and reconcile with the bank statement.', NULL, '2027-04-06', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Pay March intern stipends by the 5th and record them in the ERP', N'Two interns at ₹10,000 a month each; payroll run approved by a second person.', NULL, '2027-04-02', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Reconcile the bank statement and close April 2027 books by the 7th', N'Record every bank transaction in the ERP and reconcile with the bank statement.', NULL, '2027-05-07', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Pay April intern stipends by the 5th and record them in the ERP', N'Two interns at ₹10,000 a month each; payroll run approved by a second person.', NULL, '2027-05-05', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Reconcile the bank statement and close May 2027 books by the 7th', N'Record every bank transaction in the ERP and reconcile with the bank statement.', NULL, '2027-06-07', 2.0, 3),
-(N'FOUNDER', N'OPS', N'Pay May intern stipends by the 5th and record them in the ERP', N'Two interns at ₹10,000 a month each; payroll run approved by a second person.', NULL, '2027-06-04', 2.0, 3);
+Week 26 · Review · This month: June: support the client, share the story, plan the next 6 months', N'July plan agreed.', '2027-07-02', 3.0, 2);
 
 BEGIN TRANSACTION;
 
 /* ---------- company ---------- */
 DECLARE @CompanyId bigint = (SELECT TOP 1 Id FROM Organization.Companies ORDER BY Id);
 IF @CompanyId IS NULL THROW 50001, 'No company found. Finish the ERP setup wizard first.', 1;
+
+/* ---------- 1. delete the tasks of earlier task-plan scripts ---------- */
+DECLARE @Old TABLE (Id bigint PRIMARY KEY);
+INSERT @Old SELECT Id FROM Projects.WorkItems
+WHERE CompanyId = @CompanyId AND CreatedBy IN (N'sql:team-task-plan-2027', N'sql:team-task-plan-2027-v2');
+
+UPDATE Projects.TimesheetEntrys SET WorkItemId = NULL WHERE WorkItemId IN (SELECT Id FROM @Old);
+UPDATE Projects.WorkItems SET ParentId = NULL WHERE ParentId IN (SELECT Id FROM @Old) AND Id NOT IN (SELECT Id FROM @Old);
+DELETE FROM Projects.WorkItemComments WHERE WorkItemId IN (SELECT Id FROM @Old);
+DELETE FROM Projects.WorkItems WHERE Id IN (SELECT Id FROM @Old);
+DECLARE @Deleted int = @@ROWCOUNT;
+PRINT N'Deleted ' + CAST(@Deleted AS nvarchar(10)) + N' tasks from the earlier plan.';
+
+/* task keys: start again after the highest key still in use */
+UPDATE s SET [Next] = x.NextFree
+FROM Platform.NumberSequences s
+CROSS APPLY (SELECT ISNULL(MAX(v.Num), 0) + 1 AS NextFree
+             FROM (SELECT TRY_CAST(SUBSTRING(w.[Key], LEN(s.Prefix) + 2, 20) AS int) AS Num
+                   FROM Projects.WorkItems w WHERE w.CompanyId = @CompanyId AND w.[Key] LIKE s.Prefix + N'-%') v) x
+WHERE s.CompanyId = @CompanyId AND s.[Year] = 0 AND s.Prefix IN (N'CC', N'OPS', N'VC', N'AMS');
 
 /* ---------- people ---------- */
 DECLARE @Founder bigint = (SELECT TOP 1 Id FROM HR.Employees WHERE CompanyId = @CompanyId AND IsDeleted = 0 AND FirstName = @FounderFirstName ORDER BY Id);
@@ -3491,10 +2435,8 @@ INSERT @People VALUES ('FOUNDER', @Founder, @Founder), ('QA', @Qa, @Founder),
 /* ---------- projects (created only if missing) ---------- */
 DECLARE @Projects TABLE (Code nvarchar(20), Name nvarchar(200), Category int, Descr nvarchar(400));
 INSERT @Projects VALUES
-  (N'CC',  N'CareConnect',           1, N'Healthcare integration product.'),
-  (N'VC',  N'VisionCare',            1, N'Eye-care platform.'),
-  (N'AMS', N'Government AMS',        1, N'Government asset and advertisement management system.'),
-  (N'OPS', N'Company operations',    3, N'Founder and QA manager work: sales, money, compliance, team and quality.');
+  (N'CC',  N'CareConnect',        1, N'Healthcare integration product (HL7 and FHIR) for US clinics, labs and health apps.'),
+  (N'OPS', N'Company operations', 3, N'Founders'' money, team and review work.');
 INSERT Projects.Projects (Code, Name, Description, Category, ProjectManagerId, StartDate, ExpectedEndDate, Status, Priority, Methodology, CreatedBy, CreatedAtUtc, CompanyId, IsDeleted)
 SELECT p.Code, p.Name, p.Descr, p.Category, @Founder, '2027-01-04', '2027-07-05', 2 /*Active*/, 3 /*High*/, CASE WHEN p.Code = N'OPS' THEN 2 ELSE 1 END, @By, @Now, @CompanyId, 0
 FROM @Projects p
@@ -3504,9 +2446,8 @@ WHERE NOT EXISTS (SELECT 1 FROM Projects.Projects x WHERE x.CompanyId = @Company
 DECLARE @Members TABLE (Code nvarchar(20), Person varchar(10), Role int, FromDate date);
 INSERT @Members VALUES
   (N'OPS', 'FOUNDER', 1, '2027-01-04'), (N'OPS', 'QA', 4, '2027-01-04'),
-  (N'CC', 'QA', 4, '2027-01-04'), (N'VC', 'QA', 4, '2027-01-04'), (N'AMS', 'QA', 4, '2027-01-04'),
-  (N'CC', 'INTERN1', 6, '2027-01-04'), (N'AMS', 'INTERN1', 6, '2027-05-01'),
-  (N'VC', 'INTERN2', 6, '2027-01-06'), (N'AMS', 'INTERN2', 6, '2027-05-01');
+  (N'CC', 'FOUNDER', 1, '2027-01-04'), (N'CC', 'QA', 4, '2027-01-04'),
+  (N'CC', 'INTERN1', 6, '2027-01-04'), (N'CC', 'INTERN2', 6, '2027-01-06');
 INSERT Projects.ProjectMembers (ProjectId, EmployeeId, Role, AllocationPercent, FromDate, Billable, CreatedBy, CreatedAtUtc, CompanyId, IsDeleted)
 SELECT pr.Id, pe.EmployeeId, m.Role, 100, m.FromDate, 0, @By, @Now, @CompanyId, 0
 FROM @Members m
@@ -3514,22 +2455,19 @@ JOIN @People pe ON pe.Person = m.Person
 JOIN Projects.Projects pr ON pr.CompanyId = @CompanyId AND pr.IsDeleted = 0 AND pr.Code = m.Code
 WHERE NOT EXISTS (SELECT 1 FROM Projects.ProjectMembers x WHERE x.CompanyId = @CompanyId AND x.IsDeleted = 0 AND x.ProjectId = pr.Id AND x.EmployeeId = pe.EmployeeId);
 
-/* ---------- tasks ---------- */
+/* ---------- 2. insert the new tasks ---------- */
 IF OBJECT_ID('tempdb..#New') IS NOT NULL DROP TABLE #New;
 SELECT pl.*, pr.Id AS ProjectId, pr.Code AS Prefix, pe.EmployeeId, pe.ReporterId,
        ROW_NUMBER() OVER (PARTITION BY pr.Code ORDER BY pl.TaskDate, pl.Seq) AS RowInProject
 INTO #New
 FROM #Plan pl
 JOIN @People pe ON pe.Person = pl.Person
-JOIN Projects.Projects pr ON pr.CompanyId = @CompanyId AND pr.IsDeleted = 0 AND pr.Code = pl.ProjectCode
-WHERE NOT EXISTS (SELECT 1 FROM Projects.WorkItems w WHERE w.CompanyId = @CompanyId AND w.IsDeleted = 0
-                  AND w.ProjectId = pr.Id AND w.AssigneeId = pe.EmployeeId AND w.Title = pl.Title AND w.DueDate = pl.TaskDate);
+JOIN Projects.Projects pr ON pr.CompanyId = @CompanyId AND pr.IsDeleted = 0 AND pr.Code = pl.ProjectCode;
 
-/* task keys (CC-001, OPS-001, ...) continue the ERP's own numbering */
+/* task keys (CC-001, OPS-001, ...) use the ERP's own numbering */
 INSERT Platform.NumberSequences (CompanyId, Prefix, [Year], [Next])
 SELECT DISTINCT @CompanyId, n.Prefix, 0, 1 FROM #New n
 WHERE NOT EXISTS (SELECT 1 FROM Platform.NumberSequences s WHERE s.CompanyId = @CompanyId AND s.Prefix = n.Prefix AND s.[Year] = 0);
--- never reuse a key that already exists
 UPDATE s SET [Next] = x.NextFree
 FROM Platform.NumberSequences s
 CROSS APPLY (SELECT ISNULL(MAX(v.Num), 0) + 1 AS NextFree
@@ -3553,6 +2491,7 @@ WHERE s.CompanyId = @CompanyId AND s.[Year] = 0;
 
 COMMIT TRANSACTION;
 
+SELECT @Deleted AS OldTasksDeleted;
 SELECT pe.Person, e.FirstName + ISNULL(N' ' + e.LastName, N'') AS Name, n.Prefix AS Project, COUNT(*) AS TasksInserted
 FROM #New n JOIN @People pe ON pe.Person = n.Person JOIN HR.Employees e ON e.Id = pe.EmployeeId
 GROUP BY pe.Person, e.FirstName, e.LastName, n.Prefix ORDER BY pe.Person, n.Prefix;
