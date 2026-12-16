@@ -12,6 +12,13 @@ public sealed class HomeVm
     public ReportService.Dashboard? Company { get; set; }
     public List<WorkItem> MyTasks { get; set; } = [];
     public decimal MyHoursThisWeek { get; set; }
+    public decimal MyHoursLastWeek { get; set; }
+    public int MyOpenCount { get; set; }
+    public int MyOverdueCount { get; set; }
+    public int MyDoneThisMonth { get; set; }
+    public int MyDoneLastMonth { get; set; }
+    /// <summary>Hours logged per day this week, Monday first (real timesheet entries).</summary>
+    public List<(DateOnly Day, decimal Hours)> MyDays { get; set; } = [];
     public string? MyWeekStatus { get; set; }
     public AttendanceDay? Attendance { get; set; }
     public int InboxCount { get; set; }

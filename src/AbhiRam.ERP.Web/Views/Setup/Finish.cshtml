@@ -1,35 +1,61 @@
 @model SetupFinishVm
 @{ ViewData["Title"] = "Finish setup"; }
 <div class="page-head"><div><h1>Finish setup</h1><div class="sub">Everything here is optional and can be changed later. Nothing is filled in for you except names you already gave.</div></div></div>
-<form method="post">
-@Html.AntiForgeryToken()
-<div class="row g-4">
-    <div class="col-xl-6">
-        <div class="card mb-4"><div class="card-header"><i class="bi bi-box-seam"></i>Products and projects</div><div class="card-body">
-            <div class="form-check form-switch"><input class="form-check-input" asp-for="CreateProducts" /><label class="form-check-label" asp-for="CreateProducts">Create workspaces for CareConnect, VisionCare and Government AMS, each with a project for tasks and timesheets</label></div>
-        </div></div>
-        <div class="card mb-4"><div class="card-header"><i class="bi bi-list-columns"></i>Accounting</div><div class="card-body">
-            <div class="form-check form-switch"><input class="form-check-input" asp-for="CreateChartOfAccounts" /><label class="form-check-label" asp-for="CreateChartOfAccounts">Create a starter chart of accounts for an Indian private limited company, with posting accounts and expense categories (review with your CA)</label></div>
-        </div></div>
-        <div class="card"><div class="card-header"><i class="bi bi-bank"></i>Main bank account</div><div class="card-body row g-3">
-            <div class="col-md-6"><label class="form-label" asp-for="BankName"></label><input class="form-control" asp-for="BankName" placeholder="e.g. HDFC Bank" /></div>
-            <div class="col-md-6"><label class="form-label" asp-for="BankLast4"></label><input class="form-control" asp-for="BankLast4" maxlength="4" /></div>
-            <div class="col-md-6"><label class="form-label" asp-for="OpeningBalance"></label><input class="form-control" asp-for="OpeningBalance" type="number" step="0.01" /></div>
-            <div class="col-12 form-text">Posted as an opening journal entry, so the dashboard and balance sheet start from the real figure. Never enter online banking passwords.</div>
-        </div></div>
-    </div>
-    <div class="col-xl-6">
-        <div class="card"><div class="card-header"><i class="bi bi-people"></i>Co-founder and shareholding</div><div class="card-body row g-3">
-            <div class="col-md-6"><label class="form-label" asp-for="Founder2Name"></label><input class="form-control" asp-for="Founder2Name" /></div>
-            <div class="col-md-6"><label class="form-label" asp-for="Founder2Email"></label><input class="form-control" asp-for="Founder2Email" /></div>
-            <div class="col-md-12"><label class="form-label" asp-for="Founder2Role"></label><input class="form-control" asp-for="Founder2Role" /></div>
-            <div class="col-12"><hr class="my-1" /><div class="form-text mb-1">Enter the share counts from your incorporation records. Ownership percentages are calculated from these, never typed.</div></div>
-            <div class="col-md-6"><label class="form-label" asp-for="Founder1Shares"></label><input class="form-control" asp-for="Founder1Shares" type="number" /></div>
-            <div class="col-md-6"><label class="form-label" asp-for="Founder2Shares"></label><input class="form-control" asp-for="Founder2Shares" type="number" /></div>
-            <div class="col-md-6"><label class="form-label" asp-for="FaceValue"></label><input class="form-control" asp-for="FaceValue" type="number" step="0.01" /></div>
-            <div class="col-md-6"><label class="form-label" asp-for="AllotmentDate"></label><input class="form-control" asp-for="AllotmentDate" type="date" /></div>
-        </div></div>
-    </div>
+<div class="stepper" data-stepper>
+    <aside class="stepper-rail">
+        <div class="head"><span class="erp-logo">AR</span><div><b>Finish setup</b><small>Optional, four short steps</small></div></div>
+        <ol class="steps">
+            <li><span class="n">01</span><div><b>Products</b><small>Workspaces and projects</small></div></li>
+            <li><span class="n">02</span><div><b>Accounting</b><small>Chart of accounts</small></div></li>
+            <li><span class="n">03</span><div><b>Bank</b><small>Main account and balance</small></div></li>
+            <li><span class="n">04</span><div><b>Co-founder</b><small>Role and shareholding</small></div></li>
+        </ol>
+        <div class="foot"><i class="bi bi-shield-check me-1"></i>Never enter online banking passwords.</div>
+    </aside>
+    <form class="stepper-main no-spinner" method="post">
+        @Html.AntiForgeryToken()
+        <div class="top"><span class="eyebrow-s">Company setup</span><span class="counter" data-step-counter>01 / 04</span></div>
+        <div class="step-pane">
+            <div class="eyebrow-s">Products and projects</div>
+            <h2>Create your product workspaces.</h2>
+            <p class="lead-s">Each product gets a project for tasks and timesheets.</p>
+            <div class="form-check form-switch"><input class="form-check-input" asp-for="CreateProducts" /><label class="form-check-label" asp-for="CreateProducts">Create workspaces for CareConnect, VisionCare and Government AMS</label></div>
+        </div>
+        <div class="step-pane">
+            <div class="eyebrow-s">Accounting</div>
+            <h2>Start the books.</h2>
+            <p class="lead-s">A starter chart of accounts for an Indian private limited company, with posting accounts and expense categories.</p>
+            <div class="form-check form-switch"><input class="form-check-input" asp-for="CreateChartOfAccounts" /><label class="form-check-label" asp-for="CreateChartOfAccounts">Create the starter chart of accounts (review it with your CA)</label></div>
+        </div>
+        <div class="step-pane">
+            <div class="eyebrow-s">Main bank account</div>
+            <h2>Where does the money sit?</h2>
+            <p class="lead-s">Posted as an opening journal entry, so the dashboard and balance sheet start from the real figure.</p>
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" asp-for="BankName"></label><input class="form-control" asp-for="BankName" placeholder="e.g. HDFC Bank" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="BankLast4"></label><input class="form-control" asp-for="BankLast4" maxlength="4" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="OpeningBalance"></label><input class="form-control" asp-for="OpeningBalance" type="number" step="0.01" /></div>
+            </div>
+            <div class="hint-box"><i class="bi bi-shield-lock"></i>Only the last 4 digits are stored. Never enter online banking passwords.</div>
+        </div>
+        <div class="step-pane">
+            <div class="eyebrow-s">Co-founder and shareholding</div>
+            <h2>Who else owns the company?</h2>
+            <p class="lead-s">Enter share counts from your incorporation records. Percentages are calculated, never typed.</p>
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" asp-for="Founder2Name"></label><input class="form-control" asp-for="Founder2Name" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="Founder2Email"></label><input class="form-control" asp-for="Founder2Email" /></div>
+                <div class="col-md-12"><label class="form-label" asp-for="Founder2Role"></label><input class="form-control" asp-for="Founder2Role" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="Founder1Shares"></label><input class="form-control" asp-for="Founder1Shares" type="number" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="Founder2Shares"></label><input class="form-control" asp-for="Founder2Shares" type="number" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="FaceValue"></label><input class="form-control" asp-for="FaceValue" type="number" step="0.01" /></div>
+                <div class="col-md-6"><label class="form-label" asp-for="AllotmentDate"></label><input class="form-control" asp-for="AllotmentDate" type="date" /></div>
+            </div>
+        </div>
+        <div class="stepper-nav">
+            <div class="d-flex gap-2"><button type="button" class="btn btn-outline-secondary" data-step-back><i class="bi bi-arrow-left me-1"></i>Back</button><a class="btn btn-link text-muted" href="/">Skip for now</a></div>
+            <button type="button" class="btn btn-brand px-4" data-step-next>Continue<i class="bi bi-arrow-right ms-1"></i></button>
+            <button class="btn btn-brand px-4 d-none" data-step-submit>Finish setup<i class="bi bi-check2 ms-1"></i></button>
+        </div>
+    </form>
 </div>
-<div class="mt-4 d-flex gap-2"><button class="btn btn-brand btn-lg px-4">Finish setup</button><a class="btn btn-outline-secondary btn-lg" href="/">Skip for now</a></div>
-</form>
