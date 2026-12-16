@@ -22,7 +22,7 @@
     @foreach (var l in Model.Lines)
     {
         <tr>
-            <td><a href="/Employees/@l.EmployeeId" class="fw-semibold">@l.Employee?.FullName</a></td><td><span class="pill @(l.IsStipend ? "pill-purple" : "pill-blue")">@(l.IsStipend ? "Stipend" : "Salary")</span></td>
+            <td><a href="/Employees/@l.EmployeeId" class="text-decoration-none">@Ui.Person(l.Employee?.FullName)</a></td><td><span class="pill @(l.IsStipend ? "pill-purple" : "pill-blue")">@(l.IsStipend ? "Stipend" : "Salary")</span></td>
             <td class="num">@l.MonthlyAmount.ToString("N0")</td><td class="num">@l.PayableDays/@l.DaysInMonth</td><td class="num">@l.AttendanceDays d · @l.ApprovedHours.ToString("0.#") h</td>
             <td class="num">@l.GrossPay.ToString("N0")</td><td class="num" title="@l.DeductionDetail">@l.Deductions.ToString("N0")</td>
             <td class="num">

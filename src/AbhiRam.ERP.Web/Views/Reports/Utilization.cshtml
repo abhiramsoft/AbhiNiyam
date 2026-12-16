@@ -11,5 +11,5 @@
 </div>
 @section Scripts {<script>
 @{ var byPerson = Model.GroupBy(r => r.Person).Select(g => new { g.Key, H = g.Sum(x => x.Hours) }).ToList(); }
-new Chart(document.getElementById('ut'), { type: 'bar', data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byPerson.Select(x => x.Key))), datasets: [{ label: 'Hours', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byPerson.Select(x => x.H))), backgroundColor: '#2F73E0', borderRadius: 6 }] }, options: { indexAxis: 'y', plugins: { legend: { display: false } } } });
+new Chart(document.getElementById('ut'), { type: 'bar', data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byPerson.Select(x => x.Key))), datasets: [{ maxBarThickness: 26, borderRadius: 8, label: 'Hours', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byPerson.Select(x => x.H))), backgroundColor: '#2F73E0', borderRadius: 6 }] }, options: { indexAxis: 'y', plugins: { legend: { display: false } } } });
 </script>}

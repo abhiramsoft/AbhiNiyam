@@ -31,7 +31,7 @@
             <div class="card"><div class="card-header">Team today</div><div class="list-group list-group-flush list-tight">
             @foreach (var (emp, d) in team)
             {
-                <div class="list-group-item d-flex justify-content-between"><a href="/Employees/@emp.Id">@emp.FullName</a>
+                <div class="list-group-item d-flex justify-content-between"><a class="text-decoration-none" href="/Employees/@emp.Id">@Ui.Person(emp.FullName)</a>
                     <span>@if (d is null) { <span class="pill">Not checked in</span> } else { <span class="pill @UiHelpers.PillClass(d.Status)">@EntityMeta.Format(d.Status)</span> <small class="text-muted">@(d.CheckInUtc is { } t ? Time.Local(t).ToString("h:mm tt") : "")</small> }</span></div>
             }
             </div></div>

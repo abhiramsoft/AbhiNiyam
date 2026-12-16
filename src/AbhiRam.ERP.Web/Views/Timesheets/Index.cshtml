@@ -19,6 +19,26 @@
         @if (editable && w.Entries.Count > 0) { <form method="post" action="/Timesheets/Submit" data-confirm="Submit this week for approval? You can't change it after submitting unless it is returned.">@Html.AntiForgeryToken()<input type="hidden" name="week" value="@w.WeekStart.ToString("yyyy-MM-dd")" /><button class="btn btn-brand"><i class="bi bi-send me-1"></i>Submit week</button></form> }
     </div>
 </div>
+@{
+    var wkTotal = w.Entries.Sum(e => e.Hours);
+    var perDay = days.Select(d => w.Entries.Where(e => e.Date == d).Sum(e => e.Hours)).ToList();
+    var workdays = days.Count(d => d.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday));
+    var daysLogged = days.Count(d => d.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) && w.Entries.Any(e => e.Date == d));
+    var billable = w.Entries.Where(e => e.Billable).Sum(e => e.Hours);
+    var byProj = w.Entries.GroupBy(e => e.Project?.Code ?? "?").Select((g, i) => (g.Key, (double)g.Sum(e => e.Hours), new[] { "brand", "accent", "deep", "sky", "peach" }[i % 5])).ToList();
+    var best = perDay.Count == 0 ? 0 : perDay.Max();
+}
+<div class="stats">
+    <div class="stat hero-stat"><div class="top"><span class="lbl">Hours this week</span><span class="ibub sm"><i class="bi bi-stopwatch"></i></span></div>
+        <div class="v">@wkTotal.ToString("0.##")<small>h</small></div>
+        <div class="foot"><span>Mon to Sun</span>@Ui.Bars(perDay, "brand", 110, 34)</div></div>
+    <div class="stat"><div class="top"><span class="lbl">Workdays logged</span><span class="ibub soft sm"><i class="bi bi-calendar-check"></i></span></div>
+        <div class="d-flex align-items-center justify-content-between"><div class="v">@daysLogged<small>of @workdays</small></div>@Ui.Ring(workdays == 0 ? 0 : daysLogged * 100.0 / workdays, null, 52, daysLogged == workdays ? "green" : "brand")</div></div>
+    <div class="stat"><div class="top"><span class="lbl">Billable</span><span class="ibub o sm"><i class="bi bi-receipt"></i></span></div>
+        <div class="v">@billable.ToString("0.##")<small>h</small></div><div class="foot"><span>Best day: @best.ToString("0.##") h</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">By project</span><span class="ibub soft o sm"><i class="bi bi-pie-chart"></i></span></div>
+        <div class="mt-3">@Ui.Split(byProj)</div></div>
+</div>
 @if (editable)
 {
     <form method="post" action="/Timesheets/Add" class="card card-body mb-3">@Html.AntiForgeryToken()
@@ -39,7 +59,7 @@
     @foreach (var g in rows)
     {
         var first = g.First();
-        <tr><td class="text-start"><div class="fw-semibold">@first.Project?.Name</div><div class="small text-muted">@(first.WorkItem is null ? "General project work" : first.WorkItem.Key + " " + first.WorkItem.Title)</div></td>
+        <tr><td class="text-start"><div class="d-flex gap-2 align-items-center"><span class="ibub sm @(first.ProjectId % 2 == 0 ? "o" : "")">@(first.Project?.Code is { Length: > 0 } pc ? pc[..Math.Min(3, pc.Length)] : "?")</span><div><div class="fw-semibold">@first.Project?.Name</div><div class="small text-muted">@(first.WorkItem is null ? "General project work" : first.WorkItem.Key + " " + first.WorkItem.Title)</div></div></div></td>
         @foreach (var d in days)
         {
             var entries = g.Where(e => e.Date == d).ToList();
@@ -54,7 +74,7 @@
         }
         <td class="ts-total">@g.Sum(e => e.Hours).ToString("0.##")</td></tr>
     }
-    @if (rows.Count == 0) { <tr><td colspan="9" class="text-muted py-4">No time logged this week yet.</td></tr> }
+    @if (rows.Count == 0) { <tr><td colspan="9"><div class="empty py-3">@Ui.EmptyArt("stopwatch")<h5>No time logged this week yet</h5><p>Use the form above to log what you worked on today.</p></div></td></tr> }
     </tbody>
     <tfoot><tr><th class="text-start">Total</th>@foreach (var d in days) { <th class="ts-total @(d == Model.Today ? "today" : "")">@w.Entries.Where(e => e.Date == d).Sum(e => e.Hours).ToString("0.##")</th> }<th class="ts-total text-primary">@w.Entries.Sum(e => e.Hours).ToString("0.##")</th></tr></tfoot>
 </table></div></div>

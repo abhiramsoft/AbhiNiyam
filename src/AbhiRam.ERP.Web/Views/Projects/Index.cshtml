@@ -12,9 +12,36 @@
         @if (CurrentUser.Has("Projects.Create")) { <a class="btn btn-brand" href="/Projects/Create"><i class="bi bi-plus-lg me-1"></i>New project</a> }
     </div>
 </div>
+@{
+    var tTotal = Model.Sum(c => c.Total); var tDone = Model.Sum(c => c.Done); var tBusy = Model.Sum(c => c.InProgress); var tLate = Model.Sum(c => c.Overdue);
+    var tHours = Model.Sum(c => c.Hours); var people = Model.SelectMany(c => c.MemberNames).Distinct().ToList();
+}
 @if (Model.Count == 0)
 {
-    <div class="card"><div class="empty"><i class="bi bi-kanban"></i><h5>No projects yet</h5><p>Create CareConnect, VisionCare and Government AMS during setup, or add one here.</p></div></div>
+    <div class="card"><div class="empty">@Ui.EmptyArt("kanban")<h5>No projects yet</h5><p>Create CareConnect, VisionCare and Government AMS during setup, or add one here.</p>
+        @if (CurrentUser.Has("Projects.Create")) { <a class="btn btn-brand" href="/Projects/Create"><i class="bi bi-plus-lg me-1"></i>New project</a> }</div></div>
+}
+else
+{
+<div class="mod-hero">
+    @Ui.Ring(tTotal == 0 ? 0 : tDone * 100.0 / tTotal, null, 84, "brand", "Tasks done across projects")
+    <div><h3>@Model.Count project@(Model.Count == 1 ? "" : "s") · @tDone of @tTotal tasks done</h3>
+        <p>Overall delivery across every project you can see. Open a board to move tasks, or the overview for milestones and risks.</p>
+        <div class="mt-2">@Ui.Stack(people, 6)</div></div>
+    <div class="kv">
+        <div><b>@tBusy</b><span>In progress</span></div>
+        <div><b>@(tTotal - tDone)</b><span>Open tasks</span></div>
+        <div><b>@tLate</b><span>Overdue</span></div>
+        <div><b>@tHours.ToString("0.#")</b><span>Hours logged</span></div>
+    </div>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-lg-8"><div class="card chart-card h-100"><div class="card-header"><span class="t"><span class="ibub soft sm"><i class="bi bi-bar-chart"></i></span>Tasks by project</span>
+        <span class="legend-dots"><span><i style="background:#2F73E0"></i>Done</span><span><i style="background:#FF8333"></i>In progress</span><span><i style="background:#DCE7FB"></i>Not started</span></span></div>
+        <div class="card-body"><div class="chart-box sm"><canvas id="projChart"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card chart-card h-100"><div class="card-header"><span class="t"><span class="ibub soft o sm"><i class="bi bi-stopwatch"></i></span>Hours by project</span></div>
+        <div class="card-body"><div class="chart-box sm"><canvas id="hoursChart"></canvas></div></div></div></div>
+</div>
 }
 <div class="row g-3">
 @foreach (var c in Model)
@@ -22,20 +49,24 @@
     var p = c.Project;
     <div class="col-md-6 col-xl-4">
         <div class="card h-100 project-card">
+            <div class="cover"><span class="code">@p.Code</span>@Ui.Ring(c.Percent, null, 58)</div>
             <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div><span class="pill pill-blue me-1">@p.Code</span><span class="pill @UiHelpers.PillClass(p.Status)">@EntityMeta.Format(p.Status)</span></div>
+                <div class="d-flex justify-content-end gap-1 mb-2" style="margin-top:-1.3rem">
+                    <span class="pill @UiHelpers.PillClass(p.Status)">@EntityMeta.Format(p.Status)</span>
                     <span class="pill @UiHelpers.PillClass(p.Priority)">@p.Priority</span>
                 </div>
-                <h5 class="mb-1"><a class="text-decoration-none" href="/Projects/Details/@p.Id">@p.Name</a></h5>
+                <h5 class="mb-1"><a class="text-decoration-none text-reset" href="/Projects/Details/@p.Id">@p.Name</a></h5>
                 <div class="text-muted small mb-3" style="min-height:2.5em">@(p.Description?.Length > 110 ? p.Description[..110] + "…" : p.Description)</div>
+                <div class="mini-kv mb-3">
+                    <div><b>@c.InProgress</b><span>In progress</span></div>
+                    <div><b class="@(c.Overdue > 0 ? "text-danger" : "")">@c.Overdue</b><span>Overdue</span></div>
+                    <div><b>@c.Hours.ToString("0.#")</b><span>Hours</span></div>
+                </div>
                 <div class="d-flex justify-content-between small mb-1"><span>@c.Done of @c.Total tasks done</span><span class="fw-semibold">@c.Percent%</span></div>
                 <div class="progress mb-3" style="height:8px"><div class="progress-bar" style="width:@c.Percent%"></div></div>
-                <div class="d-flex justify-content-between small text-muted">
-                    <span><i class="bi bi-people me-1"></i>@c.Members</span>
-                    <span><i class="bi bi-stopwatch me-1"></i>@c.Hours.ToString("0.#") h</span>
-                    <span class="@(c.Overdue > 0 ? "text-danger" : "")"><i class="bi bi-alarm me-1"></i>@c.Overdue overdue</span>
-                    <span><i class="bi bi-calendar me-1"></i>@(p.ExpectedEndDate?.ToString("dd MMM yy") ?? "No end date")</span>
+                <div class="d-flex justify-content-between align-items-center small text-muted">
+                    @if (c.MemberNames.Count > 0) { @Ui.Stack(c.MemberNames) } else { <span><i class="bi bi-people me-1"></i>No members yet</span> }
+                    <span><i class="bi bi-calendar-event me-1"></i>@(p.ExpectedEndDate?.ToString("dd MMM yy") ?? "No end date")</span>
                 </div>
             </div>
             <div class="card-footer bg-white d-flex gap-2">
@@ -47,3 +78,24 @@
     </div>
 }
 </div>
+@section Scripts {
+@if (Model.Count > 0)
+{
+<script>
+(function () {
+  const names = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(c => c.Project.Code)));
+  const done = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(c => c.Done)));
+  const busy = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(c => c.InProgress)));
+  const rest = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(c => Math.Max(0, c.Total - c.Done - c.InProgress))));
+  const hours = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(c => c.Hours)));
+  new Chart(document.getElementById('projChart'), { type: 'bar', data: { labels: names, datasets: [
+      { label: 'Done', data: done, backgroundColor: '#2F73E0', borderRadius: 8, maxBarThickness: 26 },
+      { label: 'In progress', data: busy, backgroundColor: '#FF8333', borderRadius: 8, maxBarThickness: 26 },
+      { label: 'Not started', data: rest, backgroundColor: '#DCE7FB', borderRadius: 8, maxBarThickness: 26 }] },
+    options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { stacked: true, grid: { color: '#EEF2F9' } }, y: { stacked: true, grid: { display: false } } } } });
+  new Chart(document.getElementById('hoursChart'), { type: 'doughnut', data: { labels: names, datasets: [{ data: hours.some(h => h > 0) ? hours : names.map(() => 1), backgroundColor: ['#2F73E0','#FF8333','#1D4FA3','#8DB6F5','#FFC199','#98A1B0'], borderWidth: 0, hoverOffset: 6 }] },
+    options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'right' }, tooltip: { enabled: hours.some(h => h > 0) } } } });
+})();
+</script>
+}
+}

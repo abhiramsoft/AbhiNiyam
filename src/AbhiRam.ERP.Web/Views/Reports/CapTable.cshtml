@@ -5,7 +5,7 @@
 <div class="row g-3">
     <div class="col-lg-7"><div class="card"><div class="table-responsive"><table class="table mb-0">
         <thead><tr><th>Shareholder</th><th class="num">Shares</th><th class="num">Holding</th><th class="num">Paid-up value</th></tr></thead><tbody>
-        @foreach (var r in Model) { <tr><td class="fw-semibold">@r.Holder.FullName @if (r.Holder.IsDirector) { <span class="pill pill-purple ms-1">Director</span> }</td><td class="num">@r.Shares.ToString("N0")</td><td class="num"><strong>@r.Percent.ToString("0.##")%</strong></td><td class="num">@r.PaidUp.ToString("N2")</td></tr> }
+        @foreach (var r in Model) { <tr><td>@Ui.Person(r.Holder.FullName) @if (r.Holder.IsDirector) { <span class="pill pill-purple ms-1">Director</span> }</td><td class="num">@r.Shares.ToString("N0")</td><td class="num"><strong>@r.Percent.ToString("0.##")%</strong></td><td class="num">@r.PaidUp.ToString("N2")</td></tr> }
         @if (Model.Count == 0) { <tr><td colspan="4" class="text-muted text-center py-4">No allotments recorded yet.</td></tr> }
         </tbody><tfoot><tr><th>Total</th><th class="num">@Model.Sum(r => r.Shares).ToString("N0")</th><th class="num">100%</th><th class="num">@Model.Sum(r => r.PaidUp).ToString("N2")</th></tr></tfoot></table></div></div></div>
     <div class="col-lg-5"><div class="card h-100"><div class="card-body"><canvas id="cap" height="240"></canvas></div></div></div>
@@ -15,5 +15,5 @@
     @foreach (var e in hist) { <tr><td>@e.EntryDate.ToString("dd MMM yyyy")</td><td>@names.GetValueOrDefault(e.ShareholderId)</td><td>@EntityMeta.Format(e.EntryType)</td><td class="num">@e.SignedShares.ToString("N0")</td><td class="num">@e.FaceValue</td><td class="small">@e.Notes</td></tr> }
     </tbody></table></div></div>
 @section Scripts {<script>
-new Chart(document.getElementById('cap'), { type: 'doughnut', data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(r => r.Holder.FullName))), datasets: [{ data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(r => r.Percent))), backgroundColor: ['#2F73E0', '#FF8333', '#5B6577', '#9CBDF2', '#ffb380', '#9aa0a6'] }] }, options: { cutout: '60%', plugins: { legend: { position: 'bottom' } } } });
+new Chart(document.getElementById('cap'), { type: 'doughnut', data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(r => r.Holder.FullName))), datasets: [{ borderWidth: 0, hoverOffset: 6, data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(r => r.Percent))), backgroundColor: ['#2F73E0', '#FF8333', '#5B6577', '#9CBDF2', '#ffb380', '#9aa0a6'] }] }, options: { cutout: '60%', plugins: { legend: { position: 'bottom' } } } });
 </script>}

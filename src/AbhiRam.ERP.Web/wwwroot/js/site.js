@@ -56,3 +56,21 @@
         document.querySelectorAll('.erp-toast').forEach(t => setTimeout(() => t.classList.remove('show'), 6000));
     });
 })();
+
+/* count-up for headline numbers on stat tiles */
+(function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('.stat .v, .kpi .value, .tile .val, .mod-hero .kv b').forEach(el => {
+        const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+        if (!node) return;
+        const m = node.textContent.trim().match(/^(₹?)([\d,]+(?:\.\d+)?)(h?)$/);
+        if (!m) return;
+        const target = parseFloat(m[2].replace(/,/g, '')); if (!isFinite(target) || target === 0) return;
+        const dec = (m[2].split('.')[1] || '').length, grouped = m[2].includes(',');
+        const fmt = v => m[1] + (grouped ? v.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec)) + m[3];
+        const lead = node.textContent.match(/^\s*/)[0], trail = node.textContent.match(/\s*$/)[0];
+        const t0 = performance.now(), dur = 800;
+        const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); node.textContent = lead + fmt(target * e) + trail; if (p < 1) requestAnimationFrame(step); };
+        node.textContent = lead + fmt(0) + trail; requestAnimationFrame(step);
+    });
+})();

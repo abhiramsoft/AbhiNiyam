@@ -1,6 +1,6 @@
 @model ChangePasswordVm
 @{ ViewData["Title"] = "Profile"; var u = (AbhiRam.ERP.Infrastructure.Identity.ApplicationUser)ViewBag.User; }
-<div class="page-head"><div><h1>Your profile</h1><div class="sub">@u.FullName · @u.Email</div></div></div>
+<div class="page-head"><div class="d-flex align-items-center gap-3">@Ui.Avatar(u.FullName, "lg")<div><h1>Your profile</h1><div class="sub">@u.FullName · @u.Email</div></div></div></div>
 <div class="row g-4">
     <div class="col-lg-6">
         <div class="card"><div class="card-header"><i class="bi bi-key"></i>Change password</div><div class="card-body">
