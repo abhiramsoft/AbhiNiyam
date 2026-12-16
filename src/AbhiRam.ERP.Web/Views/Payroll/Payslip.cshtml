@@ -2,7 +2,7 @@
 @{ var run = (AbhiRam.ERP.Domain.Payroll.PayrollRun)ViewBag.Run; var co = (AbhiRam.ERP.Domain.Organization.Company?)ViewBag.Company; ViewData["Title"] = "Payslip " + run.Month.ToString("MMM yyyy"); }
 <div class="d-flex justify-content-end gap-2 mb-3 d-print-none"><button class="btn btn-brand" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print or save as PDF</button></div>
 <div class="letter">
-    <div class="lh"><div><div class="co">@co?.LegalName</div><div class="small text-muted">@co?.RegisteredAddress</div></div><div class="tag">@co?.Tagline</div></div>
+    <partial name="_Letterhead" model="co" />
     <h5 class="text-center mb-3">@(Model.IsStipend ? "Stipend statement" : "Payslip") for @run.Month.ToString("MMMM yyyy")</h5>
     <table class="pay"><tbody>
         <tr><th>Name</th><td>@Model.Employee?.FullName</td><th>Employee ID</th><td>@Model.Employee?.EmployeeCode</td></tr>
@@ -14,4 +14,5 @@
         <tr><th>Net pay</th><th class="text-end" colspan="3">@Model.Currency @Model.NetPay.ToString("N2")</th></tr>
     </tbody></table>
     <p class="small text-muted mt-4">This is a system-generated statement from AbhiNiyam and does not need a signature. Bank reference: @(Model.BankReference ?? "-")</p>
+    <partial name="_LetterFooter" model="co" />
 </div>

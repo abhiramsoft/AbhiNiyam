@@ -18,12 +18,7 @@
     </div></div>
 @if (l.Status == OfferLetterStatus.Draft) { <div class="alert alert-info d-print-none small">Draft. A second person (for example the other founder) approves it as final before it is sent. Use your browser's Print and choose "Save as PDF" to get a PDF.</div> }
 <div class="letter">
-    <div class="lh">
-        <div class="d-flex align-items-center gap-3"><img src="~/img/abhiram-wordmark.png" alt="abhiram" style="height:40px;width:auto" />
-            <div><div class="co">@(c?.LegalName ?? "Abhi Ram Software Solutions Pvt. Ltd.")</div><div class="small text-muted">@c?.RegisteredAddress</div>
-                <div class="small text-muted">@(c?.Cin is null ? "" : "CIN " + c.Cin) @(c?.Gstin is null ? "" : "· GSTIN " + c.Gstin) @(c?.Website is null ? "" : "· " + c.Website)</div></div></div>
-        <div class="tag text-end">@(c?.Tagline ?? "Innovation, Trust, and Experience.")</div>
-    </div>
+    <partial name="_Letterhead" model="c" />
     <div class="d-flex justify-content-between mb-3"><div><strong>@l.CandidateName</strong>@if (!string.IsNullOrEmpty(l.CandidateAddress)) { <br />@l.CandidateAddress }@if (!string.IsNullOrEmpty(l.CandidateEmail)) { <br />@l.CandidateEmail }</div>
         <div class="text-end small">Ref: @l.Number<br />Date: @l.LetterDate.ToString("d MMMM yyyy")</div></div>
     <h5 class="text-center mb-3" style="letter-spacing:.04em">@(l.EmploymentType == EmploymentType.Intern ? "INTERNSHIP OFFER LETTER" : "OFFER OF EMPLOYMENT")</h5>
@@ -54,4 +49,5 @@
         <div>For <strong>@(c?.LegalName ?? "Abhi Ram Software Solutions Pvt. Ltd.")</strong><br /><br /><br />______________________<br />@l.SignatoryName<br /><span class="small text-muted">@l.SignatoryTitle</span></div>
         <div class="text-end">Accepted by<br /><br /><br />______________________<br />@l.CandidateName<br /><span class="small text-muted">Date:</span></div>
     </div>
+    <partial name="_LetterFooter" model="c" />
 </div>

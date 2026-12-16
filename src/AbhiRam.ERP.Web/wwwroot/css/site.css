@@ -647,3 +647,25 @@ a.tile:hover { color: inherit; box-shadow: 0 2px 4px rgba(16,24,40,.04), 0 18px 
 
 /* stepper rail logo */
 .stepper-rail .head img { height: 26px; width: auto; }
+
+/* ---------- company letterhead (offer letters, payslips, company letters) ---------- */
+.letter { border-radius: 6px; padding: 2.6rem 3.2rem 2rem; position: relative; }
+.lhd { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; }
+.lhd-logo { height: 64px; width: auto; }
+.lhd-co { text-align: right; font-size: 12px; color: var(--muted); line-height: 1.55; max-width: 330px; }
+.lhd-co b { display: block; color: var(--ink); font-size: 13.5px; margin-bottom: .1rem; }
+.lhd-bar { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--brand) 50%, var(--accent) 50%); margin: 1rem 0 1.6rem; }
+.lhd-bar.bottom { margin: .6rem 0 0; }
+.lhd-foot { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 2.6rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+.lhd-foot i { color: var(--accent); font-style: normal; margin: 0 .4rem; }
+.letter-edit [contenteditable] { outline: 1px dashed transparent; border-radius: 4px; transition: outline-color .12s; }
+.letter-edit [contenteditable]:hover, .letter-edit [contenteditable]:focus { outline-color: var(--brand-100); }
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  .letter { padding: 0 !important; }
+  .lhd-bar, .lhd-foot i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .letter-edit [contenteditable] { outline: 0 !important; }
+}
+.letter mark { background: var(--accent-50); color: #B24A12; padding: 0 .2rem; border-radius: 3px; }
+@media print { .letter mark { background: none; color: inherit; } }
+@media print { html, body, .erp-main, .erp-content { background: #fff !important; } .erp-topbar { display: none !important; } }
