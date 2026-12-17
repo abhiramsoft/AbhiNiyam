@@ -1,14 +1,33 @@
 @model LoginVm
 @{ Layout = "_Bare"; ViewData["Title"] = "Sign in"; }
-<h2 class="mb-1">Welcome back</h2>
-<p class="text-muted mb-4">Sign in with the work email and password your administrator gave you.</p>
-<form method="post" class="vstack gap-3">
-    @Html.AntiForgeryToken()
-    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
-    <input type="hidden" asp-for="ReturnUrl" />
-    <div><label class="form-label" asp-for="Email">Work email</label><input class="form-control" asp-for="Email" autocomplete="username" placeholder="name@abhiramsoft.com" autofocus /></div>
-    <div><label class="form-label" asp-for="Password"></label><input class="form-control" asp-for="Password" autocomplete="current-password" /></div>
-    <div class="form-check"><input class="form-check-input" asp-for="RememberMe" /><label class="form-check-label" asp-for="RememberMe">Keep me signed in on this device</label></div>
-    <button class="btn btn-brand py-2">Sign in</button>
-    <p class="small text-muted mb-0 mt-2"><i class="bi bi-shield-lock me-1"></i>Five wrong attempts lock the account for 15 minutes. Every sign-in is recorded.</p>
-</form>
+<div class="signin">
+    <h2>Welcome back</h2>
+    <p class="signin-sub">Sign in with the work email and password your administrator gave you.</p>
+    <form method="post" class="vstack gap-3">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div>
+            <label class="form-label" asp-for="Email">Work email</label>
+            <div class="field"><i class="bi bi-envelope"></i><input class="form-control" asp-for="Email" autocomplete="username" placeholder="name@abhiramsoft.com" autofocus /></div>
+        </div>
+        <div>
+            <label class="form-label" asp-for="Password"></label>
+            <div class="field"><i class="bi bi-lock"></i><input class="form-control" asp-for="Password" autocomplete="current-password" placeholder="Your password" />
+                <button type="button" class="field-btn" id="pwToggle" aria-label="Show password"><i class="bi bi-eye"></i></button></div>
+        </div>
+        <div class="form-check"><input class="form-check-input" asp-for="RememberMe" /><label class="form-check-label" asp-for="RememberMe">Keep me signed in on this device</label></div>
+        <button class="btn btn-brand signin-btn">Sign in<i class="bi bi-arrow-right ms-2"></i></button>
+        <p class="signin-note"><i class="bi bi-shield-lock me-2"></i>Five wrong attempts lock the account for 15 minutes. Every sign-in is recorded.</p>
+    </form>
+</div>
+@section Scripts {
+<script>
+document.getElementById('pwToggle').addEventListener('click', function () {
+    const pw = document.getElementById('Password'), show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    this.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+});
+</script>
+}
