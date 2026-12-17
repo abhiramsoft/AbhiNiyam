@@ -1,0 +1,20 @@
+@model List<Setu.Domain.Platform.AuditLog>
+@{ ViewData["Title"] = "Audit log"; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Administration</div><h1><i class="bi bi-clock-history me-2 text-primary"></i>Audit log</h1>
+    <div class="sub">Every create, change and delete, with old and new values. Sensitive values are masked. Showing the latest 500.</div></div></div>
+<form class="card card-body mb-3 row g-2 flex-row align-items-end" method="get">
+    <div class="col-md-3"><label class="form-label">Record type</label><input class="form-control" name="entity" value="@ViewData["entity"]" placeholder="e.g. Invoice" /></div>
+    <div class="col-md-3"><label class="form-label">User</label><input class="form-control" name="user" value="@ViewData["user"]" /></div>
+    <div class="col-md-2"><label class="form-label">From</label><input class="form-control" type="date" name="from" value="@(((DateOnly?)ViewData["from"])?.ToString("yyyy-MM-dd"))" /></div>
+    <div class="col-md-2"><label class="form-label">To</label><input class="form-control" type="date" name="to" value="@(((DateOnly?)ViewData["to"])?.ToString("yyyy-MM-dd"))" /></div>
+    <div class="col-md-2"><button class="btn btn-brand w-100">Filter</button></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+    <thead><tr><th>When</th><th>User</th><th>Action</th><th>Record</th><th>Changes</th></tr></thead><tbody>
+    @foreach (var a in Model)
+    {
+        <tr><td class="text-nowrap">@Time.Local(a.AtUtc).ToString("dd MMM yyyy h:mm:ss tt")</td><td>@a.UserName</td>
+            <td><span class="pill @(a.Action == "Delete" ? "pill-red" : a.Action == "Create" ? "pill-green" : "pill-blue")">@a.Action</span></td><td>@a.EntityType #@a.EntityId</td>
+            <td class="small" style="max-width:520px">@if (a.OldValues is not null) { <div class="text-muted text-truncate" title="@a.OldValues">Before: @a.OldValues</div> }@if (a.NewValues is not null) { <div class="text-truncate" title="@a.NewValues">After: @a.NewValues</div> }</td></tr>
+    }
+    </tbody></table></div></div>

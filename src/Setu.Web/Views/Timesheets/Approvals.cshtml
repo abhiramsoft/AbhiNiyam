@@ -1,0 +1,21 @@
+@model List<Setu.Domain.Projects.TimesheetWeek>
+@{ ViewData["Title"] = "Timesheet approvals"; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Projects</div><h1><i class="bi bi-clipboard-check me-2 text-primary"></i>Timesheet approvals</h1>
+    <div class="sub">Weeks submitted by your team. You can't approve your own.</div></div></div>
+@if (Model.Count == 0) { <div class="card"><div class="empty">@Ui.EmptyArt("clipboard-check")<h5>Nothing to approve</h5><p>Submitted weeks will appear here.</p></div></div> }
+@foreach (var w in Model)
+{
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="d-inline-flex align-items-center gap-2">@Ui.Avatar(w.Employee, "sm")<strong>@w.Employee?.FullName</strong><span class="text-muted fw-normal"> · week of @w.WeekStart.ToString("dd MMM yyyy") · <span class="text-primary fw-semibold">@w.Entries.Sum(e => e.Hours).ToString("0.##") h</span></span>
+            <a class="small" href="/Timesheets?employeeId=@w.EmployeeId&week=@w.WeekStart.ToString("yyyy-MM-dd")">Open week</a>
+        </div>
+        <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Date</th><th>Project</th><th>Notes</th><th class="num">Hours</th></tr></thead><tbody>
+            @foreach (var e in w.Entries.OrderBy(e => e.Date)) { <tr><td>@e.Date.ToString("ddd dd MMM")</td><td>@e.Project?.Name</td><td class="small">@e.Notes</td><td class="num">@e.Hours.ToString("0.##")</td></tr> }
+        </tbody></table></div>
+        <div class="card-body border-top d-flex gap-2 align-items-center">
+            <form method="post" action="/Timesheets/Decide">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@w.Id" /><input type="hidden" name="approve" value="true" /><button class="btn btn-success btn-sm"><i class="bi bi-check-lg me-1"></i>Approve</button></form>
+            <form method="post" action="/Timesheets/Decide" class="d-flex gap-2 flex-grow-1">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@w.Id" /><input type="hidden" name="approve" value="false" /><input name="comment" class="form-control form-control-sm" placeholder="Reason for returning" required /><button class="btn btn-outline-danger btn-sm text-nowrap">Return</button></form>
+        </div>
+    </div>
+}

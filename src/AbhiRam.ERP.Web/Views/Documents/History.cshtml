@@ -1,6 +1,0 @@
-@model List<AbhiRam.ERP.Domain.Documents.Document>
-@{ ViewData["Title"] = "Version history"; }
-<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / <a href="/Documents">Documents</a></div><h1>@Model.FirstOrDefault()?.Title</h1><div class="sub">All versions, newest first.</div></div></div>
-<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Version</th><th>File</th><th>Uploaded</th><th>SHA-256</th><th></th></tr></thead><tbody>
-@foreach (var d in Model) { <tr><td><span class="pill pill-blue">v@d.Version</span></td><td>@d.FileName</td><td>@Time.Local(d.CreatedAtUtc).ToString("dd MMM yyyy h:mm tt")</td><td class="small text-muted text-truncate" style="max-width:200px">@d.Sha256</td><td><a class="btn btn-sm btn-soft" href="/Documents/Download/@d.Id">Download</a></td></tr> }
-</tbody></table></div></div>

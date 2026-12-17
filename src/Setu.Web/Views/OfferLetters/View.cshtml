@@ -1,0 +1,53 @@
+@model OfferLetterViewVm
+@using Setu.Domain.HR
+@{
+    var l = Model.Letter; var c = Model.Company; ViewData["Title"] = l.Number + " " + l.CandidateName;
+    string M(decimal v) => OfferLettersController.Money(v, l.Currency);
+}
+<div class="page-head d-print-none"><div><div class="crumbs"><a href="/">Home</a> / <a href="/OfferLetters">Offer letters</a></div><h1>@l.Number <span class="pill @UiHelpers.PillClass(l.Status) align-middle fs-6">@l.Status</span></h1></div>
+    <div class="d-flex gap-2 flex-wrap">
+        @if (l.Status is OfferLetterStatus.Draft or OfferLetterStatus.Final) { <a class="btn btn-outline-secondary" href="/OfferLetters/Edit/@l.Id"><i class="bi bi-pencil me-1"></i>Edit</a> }
+        @foreach (var (to, label, cls) in new[] { (OfferLetterStatus.Final, "Approve as final", "btn-success"), (OfferLetterStatus.Draft, "Back to draft", "btn-outline-secondary"), (OfferLetterStatus.Sent, "Mark sent", "btn-soft"), (OfferLetterStatus.Accepted, "Mark accepted", "btn-success"), (OfferLetterStatus.Declined, "Mark declined", "btn-outline-danger") })
+        {
+            var show = (l.Status, to) switch { (OfferLetterStatus.Draft, OfferLetterStatus.Final) or (OfferLetterStatus.Final, OfferLetterStatus.Draft) or (OfferLetterStatus.Final, OfferLetterStatus.Sent) or (OfferLetterStatus.Sent, OfferLetterStatus.Accepted) or (OfferLetterStatus.Sent, OfferLetterStatus.Declined) => true, _ => false };
+            if (show) { <form method="post" action="/OfferLetters/Status/@l.Id">@Html.AntiForgeryToken()<input type="hidden" name="status" value="@to" /><button class="btn @cls">@label</button></form> }
+        }
+        <form method="post" action="/OfferLetters/Duplicate/@l.Id">@Html.AntiForgeryToken()<button class="btn btn-outline-secondary"><i class="bi bi-copy me-1"></i>Duplicate</button></form>
+        @if (l.Status == OfferLetterStatus.Draft && CurrentUser.Has("Recruitment.Delete")) { <form method="post" action="/OfferLetters/Delete/@l.Id" data-confirm="Delete this draft?">@Html.AntiForgeryToken()<button class="btn btn-outline-danger"><i class="bi bi-trash"></i></button></form> }
+        <button class="btn btn-brand" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print or save as PDF</button>
+    </div></div>
+@if (l.Status == OfferLetterStatus.Draft) { <div class="alert alert-info d-print-none small">Draft. A second person (for example the other founder) approves it as final before it is sent. Use your browser's Print and choose "Save as PDF" to get a PDF.</div> }
+<div class="letter">
+    <partial name="_Letterhead" model="c" />
+    <div class="d-flex justify-content-between mb-3"><div><strong>@l.CandidateName</strong>@if (!string.IsNullOrEmpty(l.CandidateAddress)) { <br />@l.CandidateAddress }@if (!string.IsNullOrEmpty(l.CandidateEmail)) { <br />@l.CandidateEmail }</div>
+        <div class="text-end small">Ref: @l.Number<br />Date: @l.LetterDate.ToString("d MMMM yyyy")</div></div>
+    <h5 class="text-center mb-3" style="letter-spacing:.04em">@(l.EmploymentType == EmploymentType.Intern ? "INTERNSHIP OFFER LETTER" : "OFFER OF EMPLOYMENT")</h5>
+    @Html.Raw(Model.BodyHtml)
+    <h6 class="mt-4">@(l.EmploymentType == EmploymentType.Intern ? "Stipend summary" : "Salary summary") (@l.Currency)</h6>
+    <table class="pay">
+        <thead><tr><th>Component</th><th class="text-end">Per month</th><th class="text-end">Per year</th></tr></thead>
+        <tbody>
+            <tr><td colspan="3" style="background:#f6f9ff"><strong>Earnings</strong></td></tr>
+            @foreach (var x in l.Lines.Where(x => x.Kind == PayLineKind.Earning).OrderBy(x => x.SortOrder)) { <tr><td>@x.Name</td><td class="text-end">@M(x.MonthlyAmount)</td><td class="text-end">@M(x.MonthlyAmount * 12)</td></tr> }
+            <tr><th>Total earnings (gross)</th><th class="text-end">@M(l.MonthlyEarnings)</th><th class="text-end">@M(l.MonthlyEarnings * 12)</th></tr>
+            @if (l.Lines.Any(x => x.Kind == PayLineKind.Deduction))
+            {
+                <tr><td colspan="3" style="background:#fff6f0"><strong>Deductions</strong></td></tr>
+                @foreach (var x in l.Lines.Where(x => x.Kind == PayLineKind.Deduction).OrderBy(x => x.SortOrder)) { <tr><td>@x.Name</td><td class="text-end">(@M(x.MonthlyAmount))</td><td class="text-end">(@M(x.MonthlyAmount * 12))</td></tr> }
+                <tr><th>Total deductions</th><th class="text-end">(@M(l.MonthlyDeductions))</th><th class="text-end">(@M(l.MonthlyDeductions * 12))</th></tr>
+            }
+            <tr style="background:#F0F4FD"><th>Net pay (take-home)</th><th class="text-end">@M(l.NetMonthly)</th><th class="text-end">@M(l.NetMonthly * 12)</th></tr>
+            @if (l.Lines.Any(x => x.Kind == PayLineKind.EmployerContribution))
+            {
+                <tr><td colspan="3"><strong>Employer contributions</strong> (paid by the company in addition to pay)</td></tr>
+                @foreach (var x in l.Lines.Where(x => x.Kind == PayLineKind.EmployerContribution).OrderBy(x => x.SortOrder)) { <tr><td>@x.Name</td><td class="text-end">@M(x.MonthlyAmount)</td><td class="text-end">@M(x.MonthlyAmount * 12)</td></tr> }
+            }
+            <tr><th>Annual cost to company</th><th></th><th class="text-end">@M(l.AnnualCtc)</th></tr>
+        </tbody>
+    </table>
+    <div class="d-flex justify-content-between mt-5 pt-3">
+        <div>For <strong>@(c?.LegalName ?? "Abhi Ram Software Solutions Pvt. Ltd.")</strong><br /><br /><br />______________________<br />@l.SignatoryName<br /><span class="small text-muted">@l.SignatoryTitle</span></div>
+        <div class="text-end">Accepted by<br /><br /><br />______________________<br />@l.CandidateName<br /><span class="small text-muted">Date:</span></div>
+    </div>
+    <partial name="_LetterFooter" model="c" />
+</div>

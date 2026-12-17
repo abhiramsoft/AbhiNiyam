@@ -1,0 +1,11 @@
+@model List<Setu.Application.Services.ReportService.ProjectHealth>
+@{ ViewData["Title"] = "Project health"; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Reports</div><h1><i class="bi bi-heart-pulse me-2 text-primary"></i>Project health</h1><div class="sub">Red: past the end date, over budget, or more than 5 overdue tasks. Amber: any overdue task.</div></div></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+    <thead><tr><th>Project</th><th>Health</th><th class="num">Open</th><th class="num">Overdue</th><th class="num">Done</th><th class="num">Est. hours</th><th class="num">Actual hours</th><th class="num">Labour cost</th><th class="num">Ledger cost</th><th class="num">Budget</th><th>End date</th></tr></thead><tbody>
+    @foreach (var p in Model)
+    {
+        <tr><td><a href="/Projects/Details/@p.Project.Id">@p.Project.Code · @p.Project.Name</a></td><td><span class="dot dot-@p.Health me-1"></span>@p.Health</td><td class="num">@p.Open</td><td class="num @(p.Overdue > 0 ? "text-danger" : "")">@p.Overdue</td><td class="num">@p.Done</td>
+            <td class="num">@p.EstHours.ToString("0.#")</td><td class="num">@p.ActualHours.ToString("0.#")</td><td class="num">@p.LabourCost.ToString("N0")</td><td class="num">@p.LedgerCost.ToString("N0")</td><td class="num">@(p.Project.Budget?.ToString("N0") ?? "-")</td><td>@p.Project.ExpectedEndDate?.ToString("dd MMM yyyy")</td></tr>
+    }
+    </tbody></table></div></div>

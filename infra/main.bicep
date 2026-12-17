@@ -32,7 +32,7 @@ resource sql 'Microsoft.Sql/servers@2023-08-01-preview' = {
 
 resource db 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
   parent: sql
-  name: 'AbhiNiyam'
+  name: 'Setu'
   location: location
   sku: { name: 'Basic' }
 }

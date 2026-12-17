@@ -1,0 +1,89 @@
+@model TimesheetVm
+@using Setu.Domain.HR
+@{
+    ViewData["Title"] = "Timesheet";
+    var w = Model.Week; var days = Model.Days.ToList();
+    var rows = w.Entries.GroupBy(e => (e.ProjectId, e.WorkItemId)).ToList();
+    var editable = w.IsEditable && Model.IsMine;
+    var defaultDay = Model.Today >= w.WeekStart && Model.Today <= w.WeekStart.AddDays(6) ? Model.Today : w.WeekStart;
+    var preTask = Model.Tasks.FirstOrDefault(t => t.Id == Model.PreselectTask);
+}
+<div class="page-head">
+    <div><div class="crumbs"><a href="/">Home</a> / My work</div><h1><i class="bi bi-stopwatch me-2 text-primary"></i>@(Model.IsMine ? "My timesheet" : $"Timesheet: {Model.EmployeeName}")</h1>
+        <div class="sub">Week of @w.WeekStart.ToString("dd MMM yyyy") · <span class="pill @UiHelpers.PillClass(w.Status)">@EntityMeta.Format(w.Status)</span>
+            @if (!string.IsNullOrEmpty(w.DecisionComment)) { <span class="ms-2 text-danger">Approver note: @w.DecisionComment</span> }</div></div>
+    <div class="d-flex gap-2 align-items-center">
+        <a class="btn btn-outline-secondary" href="/Timesheets?week=@w.WeekStart.AddDays(-7).ToString("yyyy-MM-dd")"><i class="bi bi-chevron-left"></i></a>
+        <a class="btn btn-outline-secondary" href="/Timesheets">This week</a>
+        <a class="btn btn-outline-secondary" href="/Timesheets?week=@w.WeekStart.AddDays(7).ToString("yyyy-MM-dd")"><i class="bi bi-chevron-right"></i></a>
+        @if (editable && w.Entries.Count > 0) { <form method="post" action="/Timesheets/Submit" data-confirm="Submit this week for approval? You can't change it after submitting unless it is returned.">@Html.AntiForgeryToken()<input type="hidden" name="week" value="@w.WeekStart.ToString("yyyy-MM-dd")" /><button class="btn btn-brand"><i class="bi bi-send me-1"></i>Submit week</button></form> }
+    </div>
+</div>
+@{
+    var wkTotal = w.Entries.Sum(e => e.Hours);
+    var perDay = days.Select(d => w.Entries.Where(e => e.Date == d).Sum(e => e.Hours)).ToList();
+    var workdays = days.Count(d => d.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday));
+    var daysLogged = days.Count(d => d.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) && w.Entries.Any(e => e.Date == d));
+    var billable = w.Entries.Where(e => e.Billable).Sum(e => e.Hours);
+    var byProj = w.Entries.GroupBy(e => e.Project?.Code ?? "?").Select((g, i) => (g.Key, (double)g.Sum(e => e.Hours), new[] { "brand", "accent", "deep", "sky", "peach" }[i % 5])).ToList();
+    var best = perDay.Count == 0 ? 0 : perDay.Max();
+}
+<div class="stats">
+    <div class="stat hero-stat"><div class="top"><span class="lbl">Hours this week</span><span class="ibub sm"><i class="bi bi-stopwatch"></i></span></div>
+        <div class="v">@wkTotal.ToString("0.##")<small>h</small></div>
+        <div class="foot"><span>Mon to Sun</span>@Ui.Bars(perDay, "brand", 110, 34)</div></div>
+    <div class="stat"><div class="top"><span class="lbl">Workdays logged</span><span class="ibub soft sm"><i class="bi bi-calendar-check"></i></span></div>
+        <div class="d-flex align-items-center justify-content-between"><div class="v">@daysLogged<small>of @workdays</small></div>@Ui.Ring(workdays == 0 ? 0 : daysLogged * 100.0 / workdays, null, 52, daysLogged == workdays ? "green" : "brand")</div></div>
+    <div class="stat"><div class="top"><span class="lbl">Billable</span><span class="ibub o sm"><i class="bi bi-receipt"></i></span></div>
+        <div class="v">@billable.ToString("0.##")<small>h</small></div><div class="foot"><span>Best day: @best.ToString("0.##") h</span></div></div>
+    <div class="stat"><div class="top"><span class="lbl">By project</span><span class="ibub soft o sm"><i class="bi bi-pie-chart"></i></span></div>
+        <div class="mt-3">@Ui.Split(byProj)</div></div>
+</div>
+@if (editable)
+{
+    <form method="post" action="/Timesheets/Add" class="card card-body mb-3">@Html.AntiForgeryToken()
+        <div class="row g-2 align-items-end">
+            <div class="col-md-2"><label class="form-label">Date</label><input type="date" name="date" class="form-control" value="@defaultDay.ToString("yyyy-MM-dd")" min="@w.WeekStart.ToString("yyyy-MM-dd")" max="@(w.WeekStart.AddDays(6) < Model.Today ? w.WeekStart.AddDays(6).ToString("yyyy-MM-dd") : Model.Today.ToString("yyyy-MM-dd"))" required /></div>
+            <div class="col-md-3"><label class="form-label">Project</label><select name="projectId" id="tsProject" class="form-select" required>@foreach (var p in Model.Projects) { <option value="@p.Id" selected="@(preTask?.ProjectId == p.Id)">@p.DisplayName</option> }</select></div>
+            <div class="col-md-3"><label class="form-label">Task</label><select name="workItemId" id="tsTask" class="form-select"><option value="">General project work</option>@foreach (var t in Model.Tasks) { <option value="@t.Id" data-project="@t.ProjectId" selected="@(t.Id == Model.PreselectTask)">@t.Key @t.Title</option> }</select></div>
+            <div class="col-md-1"><label class="form-label">Hours</label><input type="number" name="hours" step="0.25" min="0.25" max="24" value="1" class="form-control" required /></div>
+            <div class="col-md-2"><label class="form-label">What you did</label><input name="notes" class="form-control" maxlength="500" placeholder="Short note" /></div>
+            <div class="col-md-1"><button class="btn btn-brand w-100"><i class="bi bi-plus-lg"></i> Log</button></div>
+        </div>
+        <label class="form-check mt-2 small"><input class="form-check-input" type="checkbox" name="billable" value="true" /> Billable to a client</label>
+    </form>
+}
+<div class="card"><div class="table-responsive"><table class="table ts-grid mb-0 align-middle">
+    <thead><tr><th class="text-start">Project / task</th>@foreach (var d in days) { <th class="@(d == Model.Today ? "today" : "")">@d.ToString("ddd")<br /><span class="fw-normal">@d.ToString("dd MMM")</span></th> }<th>Total</th></tr></thead>
+    <tbody>
+    @foreach (var g in rows)
+    {
+        var first = g.First();
+        <tr><td class="text-start"><div class="d-flex gap-2 align-items-center"><span class="ibub sm @(first.ProjectId % 2 == 0 ? "o" : "")">@(first.Project?.Code is { Length: > 0 } pc ? pc[..Math.Min(3, pc.Length)] : "?")</span><div><div class="fw-semibold">@first.Project?.Name</div><div class="small text-muted">@(first.WorkItem is null ? "General project work" : first.WorkItem.Key + " " + first.WorkItem.Title)</div></div></div></td>
+        @foreach (var d in days)
+        {
+            var entries = g.Where(e => e.Date == d).ToList();
+            <td class="@(d == Model.Today ? "today" : "")">
+                @foreach (var e in entries)
+                {
+                    <div class="d-inline-flex align-items-center gap-1" title="@e.Notes"><span>@e.Hours.ToString("0.##")</span>
+                        @if (editable) { <form method="post" action="/Timesheets/Delete" class="d-inline" data-confirm="Remove this entry?">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@e.Id" /><input type="hidden" name="week" value="@w.WeekStart.ToString("yyyy-MM-dd")" /><button class="btn btn-link btn-sm p-0 text-danger"><i class="bi bi-x-circle"></i></button></form> }
+                    </div>
+                }
+            </td>
+        }
+        <td class="ts-total">@g.Sum(e => e.Hours).ToString("0.##")</td></tr>
+    }
+    @if (rows.Count == 0) { <tr><td colspan="9"><div class="empty py-3">@Ui.EmptyArt("stopwatch")<h5>No time logged this week yet</h5><p>Use the form above to log what you worked on today.</p></div></td></tr> }
+    </tbody>
+    <tfoot><tr><th class="text-start">Total</th>@foreach (var d in days) { <th class="ts-total @(d == Model.Today ? "today" : "")">@w.Entries.Where(e => e.Date == d).Sum(e => e.Hours).ToString("0.##")</th> }<th class="ts-total text-primary">@w.Entries.Sum(e => e.Hours).ToString("0.##")</th></tr></tfoot>
+</table></div></div>
+@section Scripts {
+<script>
+(function () {
+    const p = document.getElementById('tsProject'), t = document.getElementById('tsTask'); if (!p) return;
+    const filter = () => { [...t.options].forEach(o => { if (o.dataset.project) o.hidden = o.dataset.project !== p.value; }); if (t.selectedOptions[0]?.hidden) t.value = ''; };
+    p.addEventListener('change', filter); filter();
+})();
+</script>
+}

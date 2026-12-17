@@ -1,0 +1,23 @@
+@model List<IGrouping<long, Setu.Domain.HR.OnboardingItem>>
+@{ ViewData["Title"] = "Onboarding tracker"; var emps = (Dictionary<long, Setu.Domain.HR.Employee>)ViewBag.Employees; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / HR</div><h1><i class="bi bi-list-check me-2 text-primary"></i>Onboarding tracker</h1>
+    <div class="sub">The 12-step checklist for each new joiner. When every step is done, the person becomes Active automatically.</div></div>
+    <a class="btn btn-brand" href="/m/Internship/Create"><i class="bi bi-plus-lg me-1"></i>New internship</a></div>
+@if (Model.Count == 0) { <div class="card"><div class="empty">@Ui.EmptyArt("list-check")<h5>No onboarding in progress</h5><p>Creating an internship starts the checklist automatically.</p></div></div> }
+<div class="row g-3">
+@foreach (var g in Model)
+{
+    var e = emps.GetValueOrDefault(g.Key); var items = g.OrderBy(i => i.SortOrder).ToList(); var done = items.Count(i => i.CompletedOn != null); var pct = 100 * done / Math.Max(1, items.Count);
+    <div class="col-lg-6"><div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center"><a href="/Employees/@g.Key" class="text-decoration-none">@Ui.Person(e?.FullName, "Joins " + e?.JoiningDate?.ToString("dd MMM yyyy"))</a>@Ui.Ring(pct, null, 52, pct == 100 ? "green" : "brand", $"{done} of {items.Count} steps")</div>
+        <div class="card-body pb-1"><div class="small text-muted mb-1">@done of @items.Count steps done</div><div class="progress" style="height:8px"><div class="progress-bar @(pct == 100 ? "bg-success" : "")" style="width:@pct%"></div></div></div>
+        <div class="list-group list-group-flush list-tight">
+        @foreach (var i in items)
+        {
+            <form method="post" action="/Onboarding/Toggle" class="list-group-item d-flex justify-content-between align-items-center">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@i.Id" /><input type="hidden" name="done" value="@(i.CompletedOn is null ? "true" : "false")" />
+                <button class="btn btn-link p-0 text-start text-decoration-none text-body"><i class="bi @(i.CompletedOn is null ? "bi-square text-muted" : "bi-check-square-fill text-success") me-2"></i><span class="@(i.CompletedOn is null ? "" : "text-muted text-decoration-line-through")">@i.Title</span></button>
+                <small class="text-muted text-nowrap ms-2">@(i.CompletedOn?.ToString("dd MMM") ?? i.DueDate?.ToString("'due' dd MMM"))</small></form>
+        }
+        </div></div></div>
+}
+</div>
