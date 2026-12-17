@@ -1,6 +1,6 @@
 @model ChangePasswordVm
 @{ ViewData["Title"] = "Profile"; var u = (AbhiRam.ERP.Infrastructure.Identity.ApplicationUser)ViewBag.User; }
-<div class="page-head"><div class="d-flex align-items-center gap-3">@Ui.Avatar(u.FullName, "lg")<div><h1>Your profile</h1><div class="sub">@u.FullName · @u.Email</div></div></div></div>
+<div class="page-head"><div class="d-flex align-items-center gap-3">@await Component.InvokeAsync("MyAvatar", new { name = u.FullName, size = "lg" })<div><h1>Your profile</h1><div class="sub">@u.FullName · @u.Email</div></div></div></div>
 <div class="row g-4">
     <div class="col-lg-6">
         <div class="card"><div class="card-header"><i class="bi bi-key"></i>Change password</div><div class="card-body">
@@ -15,6 +15,16 @@
         </div></div>
     </div>
     <div class="col-lg-6">
+        @if (CurrentUser.EmployeeId is { } myId)
+        {
+            <div class="card mb-4"><div class="card-header"><i class="bi bi-person-bounding-box"></i>Profile photo</div><div class="card-body d-flex align-items-center gap-3">
+                @await Component.InvokeAsync("MyAvatar", new { name = u.FullName, size = "xl" })
+                <div><p class="text-muted small mb-2">Shown next to your name on boards, the inbox and the org chart. JPG, PNG or WebP, up to 2 MB.</p>
+                    <form method="post" action="/Employees/@myId/Photo" enctype="multipart/form-data" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="returnUrl" value="/Account/Profile" />
+                        <label class="btn btn-brand btn-sm mb-0"><i class="bi bi-upload me-1"></i>Upload photo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" hidden onchange="this.form.submit()" /></label></form>
+                    <form method="post" action="/Employees/@myId/Photo/Remove" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="returnUrl" value="/Account/Profile" /><button class="btn btn-sm btn-outline-secondary">Remove</button></form></div>
+            </div></div>
+        }
         <div class="card"><div class="card-header"><i class="bi bi-shield-lock"></i>Security</div><div class="card-body">
             <p>Two-step sign-in is <b>@(u.TwoFactorEnabled ? "on" : "off")</b>.</p>
             <a class="btn btn-soft" href="/Account/Mfa">Manage two-step sign-in</a>

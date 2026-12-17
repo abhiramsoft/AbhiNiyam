@@ -45,7 +45,7 @@
     <div class="col-lg-4">
         <div class="card mb-3"><div class="card-body">
             <dl class="row mb-0 small">
-                <dt class="col-5 text-muted">Assignee</dt><dd class="col-7">@if (w.Assignee is not null) { @Ui.Person(w.Assignee.FullName) } else { <text>Unassigned</text> }</dd>
+                <dt class="col-5 text-muted">Assignee</dt><dd class="col-7">@if (w.Assignee is not null) { @Ui.Person(w.Assignee) } else { <text>Unassigned</text> }</dd>
                 <dt class="col-5 text-muted">Reporter</dt><dd class="col-7">@(Model.Reporter ?? "-")</dd>
                 <dt class="col-5 text-muted">Start</dt><dd class="col-7">@w.StartDate?.ToString("dd MMM yyyy")</dd>
                 <dt class="col-5 text-muted">Due</dt><dd class="col-7">@w.DueDate?.ToString("dd MMM yyyy")</dd>

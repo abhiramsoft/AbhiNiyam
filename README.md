@@ -1,4 +1,4 @@
-# AbhiNiyam ERP
+# Setu
 
 The internal ERP of **Abhi Ram Software Solutions Pvt. Ltd.** (Hyderabad, Telangana): one place where founders,
 employees and interns sign in to see their tasks, log time, apply for leave, and where the company runs HR,

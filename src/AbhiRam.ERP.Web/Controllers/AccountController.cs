@@ -122,7 +122,7 @@ public sealed class AccountController(SignInManager<ApplicationUser> signIn, Use
         if (string.IsNullOrEmpty(key)) { await users.ResetAuthenticatorKeyAsync(u); key = await users.GetAuthenticatorKeyAsync(u); }
         ViewBag.Enabled = u.TwoFactorEnabled;
         ViewBag.Key = FormatKey(key!);
-        ViewBag.Uri = $"otpauth://totp/{Uri.EscapeDataString("AbhiNiyam")}:{Uri.EscapeDataString(u.Email!)}?secret={key}&issuer=AbhiNiyam&digits=6";
+        ViewBag.Uri = $"otpauth://totp/{Uri.EscapeDataString("Setu")}:{Uri.EscapeDataString(u.Email!)}?secret={key}&issuer=Setu&digits=6";
         return View();
     }
 

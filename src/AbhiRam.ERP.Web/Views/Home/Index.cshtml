@@ -40,35 +40,25 @@
     <div class="col-xl-8">
         <div class="card h-100">
             <div class="card-header justify-content-between flex-wrap">
-                <div>@(c is not null ? "Revenue and spending" : "Hours logged this week")<div class="small text-muted fw-normal mt-1">@(c is not null ? "Last 6 months, from posted entries" : Model.MyDays.First().Day.ToString("MMM dd") + " – " + Model.MyDays.Last().Day.ToString("MMM dd, yyyy"))</div></div>
+                <div>@(c is not null ? "Project overview" : "Hours logged this week")<div class="small text-muted fw-normal mt-1" id="chartSub">@(c is not null ? "Logged and planned hours by project" : Model.MyDays.First().Day.ToString("MMM dd") + " – " + Model.MyDays.Last().Day.ToString("MMM dd, yyyy"))</div></div>
                 @if (c is not null)
                 {
-                    <div class="seg" id="segMonths"><button class="on" data-k="both">Both</button><button data-k="rev">Revenue</button><button data-k="exp">Spending</button></div>
+                    <div class="seg" id="segMonths"><button class="on" data-k="hours">Hours</button><button data-k="tasks">Tasks</button><button data-k="money">Money</button></div>
                 }
             </div>
             <div class="card-body pt-2"><div class="chart-box" style="height:290px"><canvas id="chartMain"></canvas></div>
                 <div class="d-flex justify-content-between align-items-center small text-muted mt-2">
                     @if (c is not null)
                     {
-                        <span>@(c.HasLedger ? "Revenue is from posted invoices; spending includes stipends, salaries and bills." : "No postings yet. Figures appear once stipends, bills or invoices are posted.")</span>
-                        <span>This month <b class="text-body fs-6 ms-1">@Money(thisMonth?.Expense ?? 0)</b> spent @Trend(thisMonth?.Expense ?? 0, lastMonth?.Expense ?? 0, upIsGood: false)</span>
+                        <span id="chartLegend"><span class="dot me-1" style="background:var(--brand)"></span>Logged <span class="dot ms-3 me-1" style="background:var(--brand-100)"></span>Planned</span>
+                        <span id="chartTotal">Total logged <b class="text-body fs-5 ms-1">@c.Projects.Sum(p => p.ActualHours).ToString("N0")h</b></span>
                     }
                     else
                     {
                         <span><span class="dot me-1" style="background:var(--brand)"></span>Hours logged</span><span>Total <b class="text-body fs-6 ms-1">@Model.MyHoursThisWeek.ToString("0.#")h</b></span>
                     }
                 </div>
-                @if (c is not null && c.Projects.Count > 0)
-                {
-                    <div class="proj-rings">
-                    @foreach (var pr in c.Projects.Take(4))
-                    {
-                        var tot = pr.Open + pr.Done;
-                        <a class="pr" href="/Projects/Board/@pr.Project.Id">@Ui.Ring(tot == 0 ? 0 : pr.Done * 100.0 / tot, null, 50, pr.Overdue > 0 ? "accent" : "brand")
-                            <span><b>@pr.Project.Name</b><small>@pr.Open open · @pr.ActualHours.ToString("0.#") h logged</small></span></a>
-                    }
-                    </div>
-                }
+
             </div>
         </div>
     </div>
@@ -161,16 +151,32 @@
 @if (c is not null)
 {
     <text>
-    const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Months.Select(m => m.Month.ToString("MMM yy"))));
+    const ser = v => v;
+    const months = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Months.Select(m => m.Month.ToString("MMM yy"))));
     const rev = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Months.Select(m => m.Revenue)));
     const exp = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Months.Select(m => m.Expense)));
-    const chart = new Chart(el, { type: 'line', data: { labels, datasets: [
-        { label: 'Revenue', data: rev, borderColor: '#2F73E0', backgroundColor: grad('rgba(47,115,224,.18)'), fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5 },
-        { label: 'Spending', data: exp, borderColor: '#FF8333', backgroundColor: 'transparent', tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5 }] },
-        options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, suggestedMax: 10000, border: { display: false }, ticks: { callback: v => '₹' + Number(v).toLocaleString('en-IN') } }, x: { grid: { display: false }, border: { display: false } } } } });
+    const projects = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Projects.Select(p => p.Project.Name)));
+    const logged = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Projects.Select(p => p.ActualHours)));
+    const planned = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Projects.Select(p => p.EstHours)));
+    const open = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Projects.Select(p => p.Open)));
+    const done = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Projects.Select(p => p.Done)));
+    const totals = { hours: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Projects.Sum(p => p.ActualHours).ToString("N0") + "h")), tasks: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Projects.Sum(p => p.Done).ToString("N0") + " done")), money: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Money(thisMonth?.Expense ?? 0) + " spent this month")) };
+    const bar = (label, data, color) => ({ type: 'bar', label, data, backgroundColor: color, borderRadius: 8, maxBarThickness: 30, categoryPercentage: .55, barPercentage: .9 });
+    const views = {
+      hours: { sub: 'Logged and planned hours by project', legend: ['Logged', '#2F73E0', 'Planned', '#DCE7FB'], labels: projects, sets: [bar('Logged', logged, '#2F73E0'), bar('Planned', planned, '#DCE7FB')], fmt: v => v + 'h' },
+      tasks: { sub: 'Done and open tasks by project', legend: ['Done', '#2F73E0', 'Open', '#FFC199'], labels: projects, sets: [bar('Done', done, '#2F73E0'), bar('Open', open, '#FFC199')], fmt: v => v },
+      money: { sub: 'Revenue and spending, last 6 months, from posted entries', legend: ['Revenue', '#2F73E0', 'Spending', '#FF8333'], labels: months, sets: [bar('Revenue', rev, '#2F73E0'), bar('Spending', exp, '#FF8333')], fmt: v => '₹' + Number(v).toLocaleString('en-IN') },
+    };
+    let fmt = views.hours.fmt;
+    const chart = new Chart(el, { type: 'bar', data: { labels: projects, datasets: views.hours.sets },
+        options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, border: { display: false }, grid: { color: '#EEF1F5' }, ticks: { callback: v => fmt(v) } }, x: { grid: { display: false }, border: { display: false } } } } });
     document.querySelectorAll('#segMonths button').forEach(b => b.addEventListener('click', () => {
         document.querySelectorAll('#segMonths button').forEach(x => x.classList.toggle('on', x === b));
-        chart.data.datasets[0].hidden = b.dataset.k === 'exp'; chart.data.datasets[1].hidden = b.dataset.k === 'rev'; chart.update();
+        const v = views[b.dataset.k]; chart.data.labels = v.labels; chart.data.datasets = v.sets; fmt = v.fmt; chart.update();
+        document.getElementById('chartSub').textContent = v.sub;
+        document.getElementById('chartLegend').innerHTML = `<span class="dot me-1" style="background:${v.legend[1]}"></span>${v.legend[0]} <span class="dot ms-3 me-1" style="background:${v.legend[3]}"></span>${v.legend[2]}`;
+        document.getElementById('chartTotal').innerHTML = `Total <b class="text-body fs-5 ms-1">${totals[b.dataset.k]}</b>`;
     }));
     </text>
 }

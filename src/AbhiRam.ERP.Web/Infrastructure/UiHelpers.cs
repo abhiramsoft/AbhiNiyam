@@ -55,6 +55,24 @@ public static class Ui
     public static IHtmlContent Avatar(string? name, string size = "") =>
         new HtmlString($"<span class=\"avt avt-{Tone(name)} {size}\" title=\"{Enc(name)}\">{Enc(Initials(name))}</span>");
 
+    /// <summary>The person's photo when they have one, otherwise their initials.</summary>
+    public static IHtmlContent Avatar(AbhiRam.ERP.Domain.HR.Employee? e, string size = "") =>
+        e is null ? HtmlString.Empty : e.PhotoPath is null ? Avatar(e.FullName, size) :
+        new HtmlString($"<span class=\"avt photo {size}\" title=\"{Enc(e.FullName)}\" style=\"background-image:url('/Employees/{e.Id}/Photo?v={e.PhotoVersion}')\">{Enc(Initials(e.FullName))}</span>");
+
+    public static IHtmlContent Person(AbhiRam.ERP.Domain.HR.Employee? e, string? sub = null) =>
+        e is null ? HtmlString.Empty :
+        new HtmlString($"<span class=\"person\">{Avatar(e, "sm")}<span><span class=\"nm\">{Enc(e.FullName)}</span>{(sub is null ? "" : $"<small>{Enc(sub)}</small>")}</span></span>");
+
+    public static IHtmlContent Stack(IEnumerable<AbhiRam.ERP.Domain.HR.Employee> people, int max = 4)
+    {
+        var list = people.DistinctBy(p => p.Id).ToList();
+        var sb = new System.Text.StringBuilder("<span class=\"avt-stack\">");
+        foreach (var p in list.Take(max)) sb.Append(Avatar(p, "sm"));
+        if (list.Count > max) sb.Append($"<span class=\"avt avt-more sm\">+{list.Count - max}</span>");
+        return new HtmlString(sb.Append("</span>").ToString());
+    }
+
     /// <summary>An avatar followed by the name: for table cells and cards.</summary>
     public static IHtmlContent Person(string? name, string? sub = null) =>
         string.IsNullOrWhiteSpace(name) ? HtmlString.Empty :
