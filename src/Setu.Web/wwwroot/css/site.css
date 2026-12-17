@@ -1179,3 +1179,24 @@ h1, h2, h3, h4, h5, h6, .h5 { font-family: inherit; }
 .erp-auth-art .auth-logo { margin-left: auto; margin-right: auto; }
 /* never show the header and footer lines from the short-lived card layout, even from an old build */
 .erp-auth .auth-top, .erp-auth .auth-bottom { display: none !important; }
+/* sign-in form: clean fields with icons on the grey side */
+.signin { width: 100%; max-width: 420px; }
+.signin h2 { font-size: 2rem; font-weight: 700; letter-spacing: -.02em; margin-bottom: .35rem; }
+.signin-sub { color: var(--muted); margin-bottom: 1.8rem; }
+.signin .form-label { font-weight: 600; font-size: .86rem; color: var(--ink); margin-bottom: .4rem; }
+.signin .field { position: relative; }
+.signin .field > i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #8A93A3; font-size: 1.05rem; pointer-events: none; }
+.signin .field .form-control { height: 50px; padding-left: 44px; background: #fff !important; border: 1px solid #D5DCE6 !important; border-radius: 12px; font-size: .95rem; color: var(--ink); box-shadow: none; }
+.signin .field .form-control:hover { border-color: #B9C3D3 !important; }
+.signin .field .form-control:focus { border-color: var(--brand) !important; box-shadow: 0 0 0 4px rgba(47,115,224,.14) !important; }
+.signin .field:focus-within > i { color: var(--brand); }
+.signin .field .form-control:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset !important; -webkit-text-fill-color: var(--ink); }
+.signin .field-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: #8A93A3; width: 38px; height: 38px; border-radius: 9px; }
+.signin .field-btn:hover { background: #F1F4FA; color: var(--ink); }
+.signin #Password { padding-right: 48px; }
+.signin .form-check { margin: .1rem 0 .2rem; }
+.signin .form-check-input { width: 1.1em; height: 1.1em; border-color: #C3CCDA; }
+.signin .form-check-input:checked { background-color: var(--brand); border-color: var(--brand); }
+.signin .form-check-label { font-size: .9rem; color: var(--ink-2); }
+.signin-btn { height: 50px; border-radius: 12px; font-size: 1rem; font-weight: 600; }
+.signin-note { display: flex; align-items: flex-start; font-size: .82rem; color: var(--muted); border-top: 1px solid #E2E7F0; padding-top: 1rem; margin: .6rem 0 0; }
