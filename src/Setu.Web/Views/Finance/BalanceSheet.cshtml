@@ -1,0 +1,16 @@
+@model (List<Setu.Application.Services.ReportService.AccountBalance> Assets, List<Setu.Application.Services.ReportService.AccountBalance> Liabilities, List<Setu.Application.Services.ReportService.AccountBalance> Equity, decimal CurrentEarnings)
+@{ ViewData["Title"] = "Balance sheet"; var per = (PeriodVm)ViewBag.Period; var a = Model.Assets.Sum(x => x.Balance); var l = Model.Liabilities.Sum(x => x.Balance); var eq = Model.Equity.Sum(x => x.Balance) + Model.CurrentEarnings; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / Finance</div><h1><i class="bi bi-layout-split me-2 text-primary"></i>Balance sheet</h1><div class="sub">As of @per.To.ToString("dd MMM yyyy") · @per.BaseCurrency</div></div><partial name="_Period" model="per" /></div>
+<div class="row g-3">
+    <div class="col-lg-6"><div class="card"><table class="table mb-0"><tr><th colspan="2" class="bg-light">Assets</th></tr>
+        @foreach (var x in Model.Assets) { <tr><td>@x.Account.DisplayName</td><td class="num">@x.Balance.ToString("N2")</td></tr> }
+        <tr class="table-primary"><th>Total assets</th><th class="num">@a.ToString("N2")</th></tr></table></div></div>
+    <div class="col-lg-6"><div class="card"><table class="table mb-0"><tr><th colspan="2" class="bg-light">Liabilities</th></tr>
+        @foreach (var x in Model.Liabilities) { <tr><td>@x.Account.DisplayName</td><td class="num">@x.Balance.ToString("N2")</td></tr> }
+        <tr><th>Total liabilities</th><th class="num">@l.ToString("N2")</th></tr>
+        <tr><th colspan="2" class="bg-light">Equity</th></tr>
+        @foreach (var x in Model.Equity) { <tr><td>@x.Account.DisplayName</td><td class="num">@x.Balance.ToString("N2")</td></tr> }
+        <tr><td>Profit or loss to date (not yet closed)</td><td class="num">@Model.CurrentEarnings.ToString("N2")</td></tr>
+        <tr class="table-primary"><th>Total liabilities and equity</th><th class="num">@((l + eq).ToString("N2"))</th></tr></table></div></div>
+</div>
+@if (a != l + eq) { <div class="alert alert-danger mt-3">Assets and liabilities plus equity differ by @((a - l - eq).ToString("N2")). Check the trial balance.</div> }

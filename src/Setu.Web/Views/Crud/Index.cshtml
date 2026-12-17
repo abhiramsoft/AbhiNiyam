@@ -1,0 +1,99 @@
+@model CrudListVm
+@{
+    ViewData["Title"] = Model.Entry.Title;
+    var e = Model.Entry;
+    var nowUtc = DateTime.UtcNow;
+    var monthStart = new DateTime(nowUtc.Year, nowUtc.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+    var audited = Model.Rows.OfType<AuditableEntity>().ToList();
+    var months = Enumerable.Range(0, 6).Select(i => monthStart.AddMonths(i - 5)).ToList();
+    var perMonth = months.Select(m => (decimal)audited.Count(a => a.CreatedAtUtc >= m && a.CreatedAtUtc < m.AddMonths(1))).ToList();
+    var addedThisMonth = audited.Count(a => a.CreatedAtUtc >= monthStart);
+    var updated7 = audited.Count(a => (a.ModifiedAtUtc ?? a.CreatedAtUtc) >= nowUtc.AddDays(-7));
+    var enumCol = Model.Columns.FirstOrDefault(c => c.Kind == "enum");
+    string[] tones = ["brand", "accent", "deep", "sky", "peach", "slate", "green", "red"];
+    var groups = enumCol is null ? [] : Model.Rows.GroupBy(r => EntityMeta.Format(enumCol.Prop.GetValue(r))).OrderByDescending(g => g.Count()).Select((g, i) => (Label: g.Key, Value: (double)g.Count(), Tone: tones[i % tones.Length])).ToList();
+    var moneyCol = Model.Columns.FirstOrDefault(c => c.ValueType == typeof(decimal));
+    var moneyTotal = moneyCol is null ? 0 : Model.Rows.Sum(r => moneyCol.Prop.GetValue(r) as decimal? ?? 0);
+    var isPeople = e.Type == typeof(Setu.Domain.HR.Employee);
+    var cols = Model.Columns.Where(c => !(isPeople && c.Name is "LastName" or "EmployeeCode")).ToList();
+    var firstText = isPeople ? cols.FirstOrDefault(c => c.Name == "FirstName") : cols.FirstOrDefault(c => c.Kind == "text" && c.LookupType is null);
+    var empLookup = typeof(Setu.Domain.HR.Employee);
+}
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a href="/">Home</a> / @e.Section</div>
+        <h1><i class="bi bi-@e.Icon me-2 text-primary"></i>@e.Title</h1>
+        <div class="sub">@e.Description</div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (Model.CanExport) { <a class="btn btn-outline-secondary" href="/m/@e.Key/Export"><i class="bi bi-file-earmark-excel me-1"></i>Export to Excel</a> }
+        @if (Model.CanCreate) { <a class="btn btn-brand" href="/m/@e.Key/Create"><i class="bi bi-plus-lg me-1"></i>New @e.Singular</a> }
+    </div>
+</div>
+@if (Model.Rows.Count > 0)
+{
+<div class="stats">
+    <div class="stat hero-stat"><div class="top"><span class="lbl">Total @e.Title.ToLower()</span><span class="ibub sm"><i class="bi bi-@e.Icon"></i></span></div>
+        <div class="v" data-count="@Model.Rows.Count">@Model.Rows.Count</div>
+        <div class="foot"><span>Added over 6 months</span>@Ui.Spark(perMonth, "brand", 100, 30)</div></div>
+    <div class="stat"><div class="top"><span class="lbl">Added this month</span><span class="ibub soft sm"><i class="bi bi-plus-circle"></i></span></div>
+        <div class="v">@addedThisMonth</div>
+        <div class="foot"><span>@months[^1].ToString("MMMM")</span>@Ui.Bars(perMonth, "brand", 90, 30)</div></div>
+    <div class="stat"><div class="top"><span class="lbl">Changed in the last 7 days</span><span class="ibub soft o sm"><i class="bi bi-activity"></i></span></div>
+        <div class="v">@updated7</div>
+        <div class="foot"><span>@(Model.Rows.Count == 0 ? 0 : Math.Round(updated7 * 100.0 / Model.Rows.Count))% of all rows</span>@Ui.Ring(Model.Rows.Count == 0 ? 0 : updated7 * 100.0 / Model.Rows.Count, null, 40, "accent")</div></div>
+    @if (moneyCol is not null)
+    {
+        <div class="stat"><div class="top"><span class="lbl">@moneyCol.Label (total)</span><span class="ibub soft sm"><i class="bi bi-currency-rupee"></i></span></div>
+            <div class="v">@moneyTotal.ToString("N0")</div><div class="foot"><span>Across @Model.Rows.Count rows</span></div></div>
+    }
+    else if (groups.Count > 0)
+    {
+        <div class="stat"><div class="top"><span class="lbl">By @enumCol!.Label.ToLower()</span><span class="ibub soft sm"><i class="bi bi-pie-chart"></i></span></div>
+            <div class="mt-3">@Ui.Split(groups.Take(5))</div></div>
+    }
+</div>
+}
+<div class="card">
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty">@Ui.EmptyArt(e.Icon)<h5>No @e.Title.ToLower() yet</h5><p>@e.Description.</p>
+            @if (Model.CanCreate) { <a class="btn btn-brand" href="/m/@e.Key/Create"><i class="bi bi-plus-lg me-1"></i>Create the first @e.Singular</a> }</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover js-grid">
+                <thead><tr>
+                    @foreach (var c in cols) { <th class="@(c.Kind == "number" ? "num" : "")">@(c == firstText && isPeople ? "Name" : c.Label)</th> }
+                    @foreach (var c in Model.Computed) { <th class="num">@c.Label</th> }
+                    <th></th>
+                </tr></thead>
+                <tbody>
+                @foreach (var r in Model.Rows)
+                {
+                    <tr>
+                        @foreach (var c in cols)
+                        {
+                            var v = c.Prop.GetValue(r);
+                            <td class="@(c.Kind == "number" ? "num" : "")" data-order="@(v is DateOnly d ? d.ToString("yyyyMMdd") : v is decimal m ? m.ToString(System.Globalization.CultureInfo.InvariantCulture) : null)">
+                                @if (c.LookupType is { } lt && v is long id) { var nm = Model.Lookups[lt].TryGetValue(id, out var n) ? n : ""; if (lt == empLookup) { @Ui.Person(nm) } else { @nm } }
+                                else if (c == firstText && r is Setu.Domain.HR.Employee emp) { @Ui.Person(emp, emp.EmployeeCode) }
+                                else if (c == firstText) { <span class="d-inline-flex align-items-center gap-2 fw-semibold"><span class="ibub soft sm @(r.Id % 2 == 0 ? "o" : "")"><i class="bi bi-@e.Icon"></i></span>@EntityMeta.Format(v)</span> }
+                                else if (c.Kind == "enum") { <span class="pill @UiHelpers.PillClass(v)">@EntityMeta.Format(v)</span> }
+                                else if (c.Kind == "bool") { if (v is true) { <i class="bi bi-check-circle-fill text-success"></i> } }
+                                else { @EntityMeta.Format(v) }
+                            </td>
+                        }
+                        @foreach (var c in Model.Computed) { <td class="num">@EntityMeta.Format(c.Prop.GetValue(r))</td> }
+                        <td class="text-end text-nowrap">
+                            @if (e.Workflow is not null) { <a class="btn btn-sm btn-soft" href="/Workflow/@e.Workflow/@r.Id"><i class="bi bi-diagram-3"></i> Workflow</a> }
+                            <a class="btn btn-sm btn-outline-secondary" href="/m/@e.Key/Edit/@r.Id">@(Model.CanEdit ? "Open" : "View")</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

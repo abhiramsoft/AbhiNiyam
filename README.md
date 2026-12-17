@@ -16,20 +16,20 @@ with Testcontainers · Azure App Service, Azure SQL, Blob Storage, Key Vault, Ap
 
 | Project | Purpose |
 |---|---|
-| `AbhiRam.ERP.Domain` | Entities and business rules (pay proration, timesheet rules, task status flow, balanced journals, offer letter totals) |
-| `AbhiRam.ERP.Application` | Services: projects, timesheets, payroll, people, workflow (maker-checker approvals and ledger postings), reports |
-| `AbhiRam.ERP.Infrastructure` | EF Core `ErpDbContext` (schemas, audit log, soft delete, company filters, protected posted records), Identity, email outbox, file storage, background jobs, migrations |
-| `AbhiRam.ERP.Web` | The MVC web app |
-| `AbhiRam.ERP.API` | Bearer-token REST API (`/api/me/tasks`, `/api/projects`, `/api/timesheets/entries`, ...) |
-| `AbhiRam.ERP.Tests` | Unit tests and an end-to-end test against a real SQL Server container |
+| `Setu.Domain` | Entities and business rules (pay proration, timesheet rules, task status flow, balanced journals, offer letter totals) |
+| `Setu.Application` | Services: projects, timesheets, payroll, people, workflow (maker-checker approvals and ledger postings), reports |
+| `Setu.Infrastructure` | EF Core `ErpDbContext` (schemas, audit log, soft delete, company filters, protected posted records), Identity, email outbox, file storage, background jobs, migrations |
+| `Setu.Web` | The MVC web app |
+| `Setu.API` | Bearer-token REST API (`/api/me/tasks`, `/api/projects`, `/api/timesheets/entries`, ...) |
+| `Setu.Tests` | Unit tests and an end-to-end test against a real SQL Server container |
 
 ## Run it locally
 
 1. Install the .NET 10 SDK and SQL Server (Developer edition, LocalDB, or Docker:
    `docker run -d --name erpsql -e ACCEPT_EULA=Y -e 'MSSQL_SA_PASSWORD=<a strong password>' -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest`).
 2. The default connection string uses SQL Server LocalDB. For another server run
-   `dotnet user-secrets set ConnectionStrings:Erp "Server=localhost,1433;Database=AbhiNiyam;User Id=sa;Password=<yours>;TrustServerCertificate=True" --project src/AbhiRam.ERP.Web`.
-3. `dotnet run --project src/AbhiRam.ERP.Web` — the database is created and migrated on start.
+   `dotnet user-secrets set ConnectionStrings:Erp "Server=localhost,1433;Database=Setu;User Id=sa;Password=<yours>;TrustServerCertificate=True" --project src/Setu.Web`.
+3. `dotnet run --project src/Setu.Web` — the database is created and migrated on start.
 4. Open the site. The first visit runs **Setup**: company details and your founder login, then (optional) the CareConnect,
    VisionCare and Government AMS workspaces, a starter Indian chart of accounts, the bank account with today's balance,
    the second founder's login (one-time password shown once), and the share allotments. Nothing else is invented: there
