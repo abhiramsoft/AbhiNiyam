@@ -1176,3 +1176,6 @@ h1, h2, h3, h4, h5, h6, .h5 { font-family: inherit; }
 
 /* the sign-in page keeps its look from before the colour layer */
 .erp-auth { --bg: #F3F5F9; }
+.erp-auth-art .auth-logo { margin-left: auto; margin-right: auto; }
+/* never show the header and footer lines from the short-lived card layout, even from an old build */
+.erp-auth .auth-top, .erp-auth .auth-bottom { display: none !important; }
