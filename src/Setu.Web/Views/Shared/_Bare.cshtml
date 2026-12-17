@@ -26,13 +26,9 @@
         <div class="erp-auth-foot">Healthcare IT<span class="dot-o">•</span>Interoperability<span class="dot-o">•</span>Government Solutions</div>
     </div>
     <div class="erp-auth-form">
-        <div class="auth-top"><span class="auth-app"><span class="auth-app-ic"><i class="bi bi-bezier2"></i></span>Setu</span><span class="auth-help"><i class="bi bi-question-circle me-1"></i>Trouble signing in? Ask your administrator.</span></div>
-        <div class="auth-card">
-            @if (TempData["error"] is string err) { <div class="alert alert-danger">@err</div> }
-            @if (TempData["ok"] is string ok) { <div class="alert alert-success">@ok</div> }
-            <div>@RenderBody()</div>
-        </div>
-        <div class="auth-bottom"><span><i class="bi bi-lock-fill me-1"></i>Secure connection</span><span>© @DateTime.UtcNow.Year Abhi Ram Software Solutions Pvt. Ltd.</span></div>
+        @if (TempData["error"] is string err) { <div class="alert alert-danger">@err</div> }
+        @if (TempData["ok"] is string ok) { <div class="alert alert-success">@ok</div> }
+        <div>@RenderBody()</div>
     </div>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
