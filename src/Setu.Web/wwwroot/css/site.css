@@ -1198,24 +1198,3 @@ h1, h2, h3, h4, h5, h6, .h5 { font-family: inherit; }
 .erp-auth-form .form-control:focus { background: #fff; border-color: var(--c-blue); box-shadow: 0 0 0 4px rgba(47,115,224,.15); }
 .erp-auth-form h2 { color: var(--ink); }
 .erp-auth-form h2:after { content: ""; display: block; width: 44px; height: 4px; border-radius: 4px; background: var(--c-orange); margin-top: .6rem; }
-
-/* ---------- sign-in form side: a centred card on a soft tinted canvas ---------- */
-.erp-auth-form { position: relative; overflow: hidden; align-items: center; justify-content: space-between; padding: 2rem clamp(1.5rem, 4vw, 3.5rem);
-  background:
-    radial-gradient(circle at 100% 0%, #FFE3CF 0 14%, transparent 14.3%),
-    radial-gradient(circle at 0% 100%, #DCE8FC 0 22%, transparent 22.3%),
-    radial-gradient(#D6E0F0 1.2px, transparent 1.3px) 0 0 / 22px 22px,
-    #F3F6FC; }
-.erp-auth-form > * { max-width: 460px; position: relative; }
-.erp-auth-form > .auth-top, .erp-auth-form > .auth-bottom { max-width: none; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.auth-app { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; font-size: 1.15rem; color: var(--ink); }
-.auth-app-ic { width: 34px; height: 34px; border-radius: 10px; background: var(--c-blue); color: #fff; display: grid; place-items: center; box-shadow: inset 0 -3px 0 var(--c-orange); }
-.auth-help { font-size: .84rem; color: var(--muted); background: #fff; border: 1px solid #E2E7F0; border-radius: 99px; padding: .35rem .85rem; }
-.auth-bottom { font-size: .8rem; color: var(--muted); }
-.auth-card { background: #fff; border: 1px solid #E4E9F2; border-radius: 22px; padding: 2.4rem 2.4rem 2rem; box-shadow: 0 1px 2px rgba(18,18,20,.04), 0 24px 48px -24px rgba(29,79,163,.28); border-top: 4px solid var(--c-blue); }
-.auth-card h2 { font-size: 1.75rem; }
-.auth-card .form-control { height: 48px; border-radius: 12px; }
-.auth-card .btn-brand { height: 50px; border-radius: 12px; font-size: 1rem; font-weight: 600; }
-.auth-card .btn-brand:after { content: "\F138"; font-family: bootstrap-icons; margin-left: .5rem; vertical-align: -2px; }
-.auth-card p.small { background: #F5F7FB; border-radius: 10px; padding: .6rem .75rem; }
-@media (max-width: 900px) { .auth-card { padding: 1.6rem; } .auth-help { display: none; } }
