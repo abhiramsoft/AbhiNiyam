@@ -1198,3 +1198,8 @@ h1, h2, h3, h4, h5, h6, .h5 { font-family: inherit; }
 .erp-auth-form .form-control:focus { background: #fff; border-color: var(--c-blue); box-shadow: 0 0 0 4px rgba(47,115,224,.15); }
 .erp-auth-form h2 { color: var(--ink); }
 .erp-auth-form h2:after { content: ""; display: block; width: 44px; height: 4px; border-radius: 4px; background: var(--c-orange); margin-top: .6rem; }
+
+/* sign-in form side: light grey canvas with a soft pale-blue circle, as before the colour change */
+.erp-auth-form { position: relative; overflow: hidden; background: radial-gradient(circle at -12% -8%, #EAF1FD 0 34%, transparent 34.3%), radial-gradient(circle at 112% 108%, #FFF0E6 0 22%, transparent 22.3%), #F3F5F9; }
+.erp-auth-form > * { position: relative; }
+.erp-auth-form .form-control { background: #fff; border: 1px solid #E2E7F0; }
