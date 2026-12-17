@@ -1,0 +1,2 @@
+@model (bool Active, int Unread)
+<a class="erp-nav-link tone-1 @(Model.Active ? "active" : "")" href="/Inbox" title="Inbox"><i class="bi bi-chat-square-text"></i><span>Inbox</span>@if (Model.Unread > 0) { <span class="count">@(Model.Unread > 99 ? "99+" : Model.Unread)</span> }</a>

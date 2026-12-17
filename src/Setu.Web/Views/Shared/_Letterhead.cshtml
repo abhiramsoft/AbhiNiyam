@@ -1,0 +1,11 @@
+@model Setu.Domain.Organization.Company?
+@{ var c = Model; }
+<div class="lhd">
+    <img class="lhd-logo" src="~/img/abhiram-logo.png" alt="abhiram Software solutions, Private Limited" />
+    <div class="lhd-co">
+        <b>@(c?.LegalName ?? "Abhi Ram Software Solutions Pvt. Ltd.")</b>
+        @if (!string.IsNullOrWhiteSpace(c?.RegisteredAddress)) { <div>@c.RegisteredAddress</div> }
+        <div>@string.Join(" · ", new[] { c?.Cin is { Length: > 0 } ? "CIN " + c.Cin : null, c?.Gstin is { Length: > 0 } ? "GSTIN " + c.Gstin : null, c?.Website }.Where(x => !string.IsNullOrWhiteSpace(x)))</div>
+    </div>
+</div>
+<div class="lhd-bar"></div>

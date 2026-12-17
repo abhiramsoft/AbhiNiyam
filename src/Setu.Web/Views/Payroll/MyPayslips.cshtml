@@ -1,0 +1,12 @@
+@model List<(Setu.Domain.Payroll.PayrollRun Run, Setu.Domain.Payroll.PayrollRunLine Line)>
+@{ ViewData["Title"] = "My payslips"; }
+<div class="page-head"><div><div class="crumbs"><a href="/">Home</a> / My work</div><h1><i class="bi bi-file-earmark-person me-2 text-primary"></i>My payslips</h1></div></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+    <thead><tr><th>Month</th><th>Type</th><th class="num">Gross</th><th class="num">Deductions</th><th class="num">Net</th><th>Status</th><th></th></tr></thead><tbody>
+    @foreach (var (r, l) in Model)
+    {
+        <tr><td class="fw-semibold">@r.Month.ToString("MMMM yyyy")</td><td>@(l.IsStipend ? "Stipend" : "Salary")</td><td class="num">@l.GrossPay.ToString("N0")</td><td class="num">@l.Deductions.ToString("N0")</td><td class="num fw-semibold">@l.NetPay.ToString("N0") @l.Currency</td>
+            <td><span class="pill @UiHelpers.PillClass(l.PaymentStatus)">@l.PaymentStatus</span></td><td class="text-end"><a class="btn btn-sm btn-soft" href="/Payroll/Payslip?lineId=@l.Id"><i class="bi bi-printer me-1"></i>Payslip</a></td></tr>
+    }
+    @if (Model.Count == 0) { <tr><td colspan="7" class="text-muted text-center py-4">No payslips yet. They appear once a month's run is approved.</td></tr> }
+    </tbody></table></div></div>

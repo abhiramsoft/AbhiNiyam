@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Setu.API/Setu.API.csproj" />
+    <Project Path="src/Setu.Application/Setu.Application.csproj" />
+    <Project Path="src/Setu.Domain/Setu.Domain.csproj" />
+    <Project Path="src/Setu.Infrastructure/Setu.Infrastructure.csproj" />
+    <Project Path="src/Setu.Web/Setu.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Setu.Tests/Setu.Tests.csproj" />
+  </Folder>
+</Solution>

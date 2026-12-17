@@ -1,0 +1,67 @@
+@model CrudEditVm
+@{
+    var e = Model.Entry;
+    ViewData["Title"] = Model.IsNew ? $"New {e.Singular}" : $"{e.Title}: {(Model.Item as IHasDisplayName)?.DisplayName}";
+    var action = Model.IsNew ? $"/m/{e.Key}/Create" : $"/m/{e.Key}/Edit/{Model.Item.Id}";
+    var longFields = Model.Fields.Where(f => f.Kind == "textarea").ToList();
+    var short_ = Model.Fields.Where(f => f.Kind != "textarea").ToList();
+}
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a href="/">Home</a> / <a href="/m/@e.Key">@e.Title</a></div>
+        <h1>@(Model.IsNew ? $"New {e.Singular}" : (Model.Item as IHasDisplayName)?.DisplayName ?? e.Singular)</h1>
+        @if (Model.WorkflowStatus is not null && !Model.IsNew) { <div class="sub">Status: <span class="pill pill-blue">@Model.WorkflowStatus</span></div> }
+    </div>
+    <div class="d-flex gap-2">
+        @if (e.Workflow is not null && !Model.IsNew) { <a class="btn btn-soft" href="/Workflow/@e.Workflow/@Model.Item.Id"><i class="bi bi-diagram-3 me-1"></i>Approval workflow</a> }
+        @if (e.Key == "Employee" && !Model.IsNew) { <a class="btn btn-soft" href="/Employees/@Model.Item.Id"><i class="bi bi-person-badge me-1"></i>Employee 360</a> }
+        @if (e.Key == "Internship" && !Model.IsNew) { <a class="btn btn-soft" href="/Onboarding?employeeId=@(((Setu.Domain.HR.Internship)Model.Item).EmployeeId)"><i class="bi bi-list-check me-1"></i>Onboarding</a> }
+        <a class="btn btn-outline-secondary" href="/m/@e.Key">Back to list</a>
+    </div>
+</div>
+@if (Model.ReadOnly) { <div class="alert alert-info"><i class="bi bi-lock me-2"></i>@Model.ReadOnlyReason</div> }
+<form method="post" action="@action" class="needs-validation" novalidate>
+    @Html.AntiForgeryToken()
+    <fieldset @(Model.ReadOnly ? "disabled" : "")>
+    <div class="row g-4">
+        <div class="@(longFields.Count > 0 ? "col-xl-7" : "col-xl-10")">
+            <div class="form-section">
+                <div class="row g-3">
+                    @foreach (var f in short_)
+                    {
+                        <div class="@(f.Kind == "bool" ? "col-md-6 d-flex align-items-end" : "col-md-6")">
+                            <partial name="~/Views/Crud/_Field.cshtml" model="(f, (object)Model.Item, Model.Lookups, ViewData.ModelState)" />
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        @if (longFields.Count > 0)
+        {
+            <div class="col-xl-5">
+                <div class="form-section">
+                    @foreach (var f in longFields)
+                    {
+                        <div class="mb-3"><partial name="~/Views/Crud/_Field.cshtml" model="(f, (object)Model.Item, Model.Lookups, ViewData.ModelState)" /></div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+    </fieldset>
+    <div class="d-flex gap-2 mt-4">
+        @if (!Model.ReadOnly) { <button class="btn btn-brand px-4"><i class="bi bi-check2 me-1"></i>Save</button> }
+        <a class="btn btn-outline-secondary" href="/m/@e.Key">Cancel</a>
+    </div>
+</form>
+@if (Model.CanDelete)
+{
+    <form method="post" action="/m/@e.Key/Delete/@Model.Item.Id" class="mt-3">
+        @Html.AntiForgeryToken()
+        <button class="btn btn-link text-danger p-0" data-confirm="Delete this @e.Singular? It stays in the audit history."><i class="bi bi-trash me-1"></i>Delete @e.Singular</button>
+    </form>
+}
+@if (!Model.IsNew && Model.Item is AuditableEntity a)
+{
+    <p class="small text-muted mt-4">Created @EntityMeta.Format(a.CreatedAtUtc)@(a.ModifiedAtUtc is { } m ? $" · last changed {EntityMeta.Format(m)}" : "") · <a href="/Admin/Audit?type=@e.Key&id=@Model.Item.Id">change history</a></p>
+}

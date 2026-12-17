@@ -1,0 +1,63 @@
+@model WorkItemDetailsVm
+@using Setu.Domain.Projects
+@{ var w = Model.Item; ViewData["Title"] = w.Key + " " + w.Title; var canMove = Model.CanLead || Model.IsMine; }
+<div class="page-head">
+    <div><div class="crumbs"><a href="/">Home</a> / <a href="/Projects/Details/@w.ProjectId">@w.Project?.Name</a> / <a href="/Projects/Board/@w.ProjectId">Board</a></div>
+        <h1><span class="text-muted fs-5 me-2">@w.Key</span>@w.Title</h1>
+        <div class="sub"><span class="pill @UiHelpers.PillClass(w.Status)">@EntityMeta.Format(w.Status)</span> <span class="pill @UiHelpers.PillClass(w.Priority)">@w.Priority</span> <span class="pill">@w.Type</span>
+            @if (w.ReviewStatus != ReviewStatus.NotReviewed) { <span class="pill @(w.ReviewStatus == ReviewStatus.Approved ? "pill-green" : "pill-orange")">Review: @EntityMeta.Format(w.ReviewStatus)</span> }</div></div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-soft" href="/Timesheets?task=@w.Id"><i class="bi bi-stopwatch me-1"></i>Log time</a>
+        @if (canMove) { <a class="btn btn-outline-secondary" href="/WorkItems/Edit/@w.Id"><i class="bi bi-pencil me-1"></i>Edit</a> }
+    </div>
+</div>
+@if (canMove)
+{
+    <div class="card card-body mb-3 d-flex flex-row flex-wrap gap-2 align-items-center">
+        <span class="text-muted small me-2">Move to</span>
+        @foreach (var s in WorkItem.NextStatuses(w.Status))
+        {
+            <form method="post" action="/WorkItems/Move" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@w.Id" /><input type="hidden" name="to" value="@s" /><button class="btn btn-sm @(s == WorkItemStatus.Completed ? "btn-success" : s == WorkItemStatus.Cancelled ? "btn-outline-danger" : "btn-outline-primary")">@EntityMeta.Format(s)</button></form>
+        }
+        @if (Model.CanLead && !Model.IsMine)
+        {
+            <span class="ms-auto text-muted small">Review</span>
+            <form method="post" action="/WorkItems/Review" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@w.Id" /><input type="hidden" name="review" value="Approved" /><button class="btn btn-sm btn-success"><i class="bi bi-hand-thumbs-up"></i> Approve</button></form>
+            <form method="post" action="/WorkItems/Review" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@w.Id" /><input type="hidden" name="review" value="ChangesRequested" /><button class="btn btn-sm btn-outline-warning"><i class="bi bi-arrow-repeat"></i> Request changes</button></form>
+        }
+    </div>
+}
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card mb-3"><div class="card-header">Details / steps</div><div class="card-body" style="white-space:pre-line">@(string.IsNullOrWhiteSpace(w.Description) ? "No details." : w.Description)</div></div>
+        <div class="card mb-3"><div class="card-header">Acceptance criteria / deliverable</div><div class="card-body" style="white-space:pre-line">@(string.IsNullOrWhiteSpace(w.AcceptanceCriteria) ? "Not set." : w.AcceptanceCriteria)</div></div>
+        <div class="card" id="comments"><div class="card-header">Comments and review notes</div><div class="card-body">
+            <div class="timeline mb-3">
+            @foreach (var (c, author) in Model.Comments)
+            {
+                <div class="t-item"><div class="small text-muted"><strong class="text-body">@author</strong> · @Time.Local(c.CreatedAtUtc).ToString("dd MMM yyyy h:mm tt")</div><div style="white-space:pre-line">@c.Body</div></div>
+            }
+            @if (Model.Comments.Count == 0) { <div class="text-muted small">No comments yet.</div> }
+            </div>
+            <form method="post" action="/WorkItems/Comment/@w.Id">@Html.AntiForgeryToken()<textarea name="body" class="form-control mb-2" rows="3" placeholder="Progress update, question, blocker or review note" required></textarea><button class="btn btn-brand btn-sm">Add comment</button></form>
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-3"><div class="card-body">
+            <dl class="row mb-0 small">
+                <dt class="col-5 text-muted">Assignee</dt><dd class="col-7">@if (w.Assignee is not null) { @Ui.Person(w.Assignee) } else { <text>Unassigned</text> }</dd>
+                <dt class="col-5 text-muted">Reporter</dt><dd class="col-7">@(Model.Reporter ?? "-")</dd>
+                <dt class="col-5 text-muted">Start</dt><dd class="col-7">@w.StartDate?.ToString("dd MMM yyyy")</dd>
+                <dt class="col-5 text-muted">Due</dt><dd class="col-7">@w.DueDate?.ToString("dd MMM yyyy")</dd>
+                <dt class="col-5 text-muted">Estimate</dt><dd class="col-7">@w.EstimatedHours.ToString("0.##") h</dd>
+                <dt class="col-5 text-muted">Logged</dt><dd class="col-7">@w.ActualHours.ToString("0.##") h</dd>
+                @if (w.CompletedAtUtc is { } cAt) { <dt class="col-5 text-muted">Completed</dt><dd class="col-7">@Time.Local(cAt).ToString("dd MMM yyyy")</dd> }
+            </dl>
+            @if (w.EstimatedHours > 0) { var pct = (int)Math.Min(100, w.ActualHours * 100 / w.EstimatedHours); <div class="progress mt-2" style="height:8px"><div class="progress-bar @(w.ActualHours > w.EstimatedHours ? "bg-warning" : "")" style="width:@pct%"></div></div> }
+        </div></div>
+        <div class="card"><div class="card-header">Time logged</div><div class="list-group list-group-flush list-tight">
+            @foreach (var t in Model.Time) { <div class="list-group-item d-flex justify-content-between small"><span>@t.Date.ToString("ddd dd MMM")<br /><span class="text-muted">@t.Notes</span></span><strong>@t.Hours.ToString("0.##") h</strong></div> }
+            @if (Model.Time.Count == 0) { <div class="list-group-item text-muted small">No time logged yet.</div> }
+        </div></div>
+    </div>
+</div>
