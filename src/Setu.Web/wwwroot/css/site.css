@@ -1200,3 +1200,7 @@ h1, h2, h3, h4, h5, h6, .h5 { font-family: inherit; }
 .signin .form-check-label { font-size: .9rem; color: var(--ink-2); }
 .signin-btn { height: 50px; border-radius: 12px; font-size: 1rem; font-weight: 600; }
 .signin-note { display: flex; align-items: flex-start; font-size: .82rem; color: var(--muted); border-top: 1px solid #E2E7F0; padding-top: 1rem; margin: .6rem 0 0; }
+.signin-brand { display: flex; align-items: center; gap: .75rem; margin-bottom: 2rem; }
+.signin-brand .sb-mark { width: 46px; height: 46px; border-radius: 13px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 1.35rem; box-shadow: inset 0 -4px 0 var(--accent); }
+.signin-brand b { display: block; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; color: var(--brand); }
+.signin-brand small { display: block; font-size: .8rem; color: var(--muted); letter-spacing: .02em; }
