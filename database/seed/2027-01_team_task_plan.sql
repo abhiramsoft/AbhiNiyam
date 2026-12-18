@@ -6,26 +6,28 @@
      to that client and go live.
 
    Who does what (one main task per working day, Mon to Fri, Telangana holidays skipped,
-   plus one weekly growth task of about 1 hour in project MKT):
+   plus one weekly growth task of about 1 hour in the product it is about):
      * Upender (founder)        142 tasks: product, US sales and leads, money, the interns
      * QA manager (2nd founder) 142 tasks: testing, guiding the interns, LinkedIn and demo content
      * Summith (Intern 1)       142 tasks: CareConnect development (4 to 5 hours a day)
      * Sricharan (Intern 2)     141 tasks: CareConnect testing, US lead research, small coding
    All four people also do marketing, learn our products, sell and advertise: every week each
-   person gets one growth task (Product, Market, Sales or Advertise) in project MKT, for example
-   learning VisionCare and AMS, LinkedIn posts, finding US leads, a small paid ad test and a free
-   online demo session.
+   person gets one growth task (Product, Market, Sales or Advertise) inside the product's own project, for example
+   learning VisionCare, LinkedIn posts, finding US leads, a small paid ad test and a free
+   online demo session. Marketing is part of every product: CareConnect growth tasks are in CC,
+   VisionCare ones in VC and Government AMS ones in AMS. There is no separate marketing project.
+   Interns get no Government AMS tasks; the QA manager assigns AMS work to them in the ERP if needed.
    Every task title starts with its type: Learn, Setup, Build, Test, Product, Market, Sales,
    Advertise, Money, Team or Review. CareConnect work goes to project CC; money, team and review
-   tasks of the founders go to project OPS; growth tasks go to MKT. VisionCare and Government AMS
+   tasks of the founders go to project OPS. VisionCare and Government AMS
    development is paused until CareConnect has a client.
 
    WHAT THIS SCRIPT DOES (one transaction, all or nothing)
      1. DELETES every task loaded by an earlier task-plan script (the old 485-task plan, and
-        this plan if it was loaded before). Only tasks created by these scripts are touched;
+        this plan if it was loaded before), and retires the old MKT project if nothing else uses it. Only tasks created by these scripts are touched;
         tasks you typed into the ERP yourself stay. Timesheet hours already logged against
         a deleted task are kept (they stay on the project, just not linked to the task).
-     2. INSERTS the new plan above, with task keys starting again from CC-001 / OPS-001 / MKT-001
+     2. INSERTS the new plan above, with task keys starting again from CC-001 / OPS-001 / VC-001 / AMS-001
         (or after the highest key still in use).
    So running it again simply replaces the plan with a fresh copy.
 
@@ -49,7 +51,7 @@ DECLARE @FounderFirstName nvarchar(100) = N'Upender';
 DECLARE @QaFirstName      nvarchar(100) = NULL;        -- first name of the QA manager; NULL = the other founder on file
 DECLARE @Intern1FirstName nvarchar(100) = N'Summith';  -- CareConnect development, joins 4 Jan 2027
 DECLARE @Intern2FirstName nvarchar(100) = N'Sricharan';-- CareConnect testing and leads, joins 6 Jan 2027
-DECLARE @By nvarchar(100) = N'sql:team-task-plan-2027-v2';
+DECLARE @By nvarchar(100) = N'sql:team-task-plan-2027-v3';
 DECLARE @Now datetime2 = SYSUTCDATETIME();
 
 IF OBJECT_ID('tempdb..#Plan') IS NOT NULL DROP TABLE #Plan;
@@ -74,7 +76,7 @@ Week 1 · Setup · This month: January: understand CareConnect and who our US bu
 Done when: Summith set up and the check-in time fixed.
 
 Week 1 · Team · This month: January: understand CareConnect and who our US buyers are', N'Summith set up and the check-in time fixed.', '2027-01-04', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Product: Teach the team our 3 products', N'What to do: Give a 30-minute talk to the whole team: CareConnect, VisionCare and Government AMS. What each one does, who buys it, why it matters.
+(N'FOUNDER', N'CC', N'Product: Teach the team our 3 products', N'What to do: Give a 30-minute talk to the whole team: CareConnect, VisionCare and Government AMS. What each one does, who buys it, why it matters.
 
 Done when: Talk done; everyone has the notes.
 
@@ -84,7 +86,7 @@ Week 1 · Product · Weekly growth task (about 1 hour) · This month: January: u
 Done when: One line chosen and pinned in the ERP.
 
 Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'One line chosen and pinned in the ERP.', '2027-01-05', 3.0, 2),
-(N'INTERN1', N'MKT', N'Product: Write your 30-second CareConnect pitch', N'What to do: Write how you would explain CareConnect to a friend in 30 seconds. Practise it once with the team.
+(N'INTERN1', N'CC', N'Product: Write your 30-second CareConnect pitch', N'What to do: Write how you would explain CareConnect to a friend in 30 seconds. Practise it once with the team.
 
 Done when: Pitch written and practised.
 
@@ -94,7 +96,7 @@ Week 1 · Product · Weekly growth task (about 1 hour) · This month: January: u
 Done when: The Hello app runs and you sent a screenshot to the QA founder.
 
 Week 1 · Setup · This month: January: understand CareConnect and who our US buyers are', N'The Hello app runs and you sent a screenshot to the QA founder.', '2027-01-05', 3.5, 2),
-(N'QA', N'MKT', N'Product: Write your 30-second CareConnect pitch', N'What to do: Write how you would explain CareConnect to a stranger in 30 seconds. Say it out loud to Upender.
+(N'QA', N'CC', N'Product: Write your 30-second CareConnect pitch', N'What to do: Write how you would explain CareConnect to a stranger in 30 seconds. Say it out loud to Upender.
 
 Done when: Pitch written and practised.
 
@@ -134,7 +136,7 @@ Week 1 · Learn · This month: January: understand CareConnect and who our US bu
 Done when: Screen list and a "words I don''t know" list shared.
 
 Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Screen list and a "words I don''t know" list shared.', '2027-01-07', 4.5, 2),
-(N'INTERN2', N'MKT', N'Product: Write your 30-second CareConnect pitch', N'What to do: Same as Summith: explain CareConnect in 30 seconds and practise it once.
+(N'INTERN2', N'CC', N'Product: Write your 30-second CareConnect pitch', N'What to do: Same as Summith: explain CareConnect in 30 seconds and practise it once.
 
 Done when: Pitch written and practised.
 
@@ -189,7 +191,7 @@ Week 2 · Learn · This month: January: understand CareConnect and who our US bu
 Done when: Bug rules shared; first bug logged.
 
 Week 2 · Test · This month: January: understand CareConnect and who our US buyers are', N'Bug rules shared; first bug logged.', '2027-01-11', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Product: Explain VisionCare to the team', N'What to do: 20 minutes: what VisionCare does, who uses it (eye clinics, optical shops), what is built.
+(N'FOUNDER', N'VC', N'Product: Explain VisionCare to the team', N'What to do: 20 minutes: what VisionCare does, who uses it (eye clinics, optical shops), what is built.
 
 Done when: Talk done.
 
@@ -199,7 +201,7 @@ Week 2 · Product · Weekly growth task (about 1 hour) · This month: January: u
 Done when: One way chosen and the account opened or applied for.
 
 Week 2 · Money · This month: January: understand CareConnect and who our US buyers are', N'One way chosen and the account opened or applied for.', '2027-01-12', 3.0, 3),
-(N'INTERN1', N'MKT', N'Product: Learn VisionCare and write its 30-second pitch', N'What to do: After Upender''s talk, write a 30-second pitch for VisionCare.
+(N'INTERN1', N'VC', N'Product: Learn VisionCare and write its 30-second pitch', N'What to do: After Upender''s talk, write a 30-second pitch for VisionCare.
 
 Done when: Pitch written.
 
@@ -209,7 +211,7 @@ Week 2 · Product · Weekly growth task (about 1 hour) · This month: January: u
 Done when: 3 messages explained line by line, shared with Upender.
 
 Week 2 · Learn · This month: January: understand CareConnect and who our US buyers are', N'3 messages explained line by line, shared with Upender.', '2027-01-12', 3.5, 2),
-(N'INTERN2', N'MKT', N'Product: Learn VisionCare and write its 30-second pitch', N'What to do: After Upender''s talk, write a 30-second pitch for VisionCare.
+(N'INTERN2', N'VC', N'Product: Learn VisionCare and write its 30-second pitch', N'What to do: After Upender''s talk, write a 30-second pitch for VisionCare.
 
 Done when: Pitch written.
 
@@ -219,7 +221,7 @@ Week 2 · Product · Weekly growth task (about 1 hour) · This month: January: u
 Done when: 3 messages explained, shared with Upender.
 
 Week 2 · Learn · This month: January: understand CareConnect and who our US buyers are', N'3 messages explained, shared with Upender.', '2027-01-12', 3.5, 2),
-(N'QA', N'MKT', N'Product: Learn VisionCare and write its 30-second pitch', N'What to do: Listen to Upender''s talk and write a 30-second pitch for VisionCare.
+(N'QA', N'VC', N'Product: Learn VisionCare and write its 30-second pitch', N'What to do: Listen to Upender''s talk and write a 30-second pitch for VisionCare.
 
 Done when: Pitch written.
 
@@ -269,7 +271,7 @@ Week 3 · Learn · This month: January: understand CareConnect and who our US bu
 Done when: Checklist saved.
 
 Week 3 · Test · This month: January: understand CareConnect and who our US buyers are', N'Checklist saved.', '2027-01-18', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Product: Explain Government AMS to the team', N'What to do: 20 minutes: what AMS does (government asset and advertisement management), who buys it, how government buying works (GeM, tenders).
+(N'FOUNDER', N'AMS', N'Product: Explain Government AMS to the team', N'What to do: 20 minutes: what AMS does (government asset and advertisement management), who buys it, how government buying works (GeM, tenders).
 
 Done when: Talk done.
 
@@ -279,27 +281,27 @@ Week 3 · Product · Weekly growth task (about 1 hour) · This month: January: u
 Done when: Page live.
 
 Week 3 · Market · This month: January: understand CareConnect and who our US buyers are', N'Page live.', '2027-01-19', 3.0, 2),
-(N'INTERN1', N'MKT', N'Product: Learn Government AMS and write its 30-second pitch', N'What to do: Write a 30-second pitch for AMS.
+(N'INTERN1', N'CC', N'Market: Find 3 CareConnect competitors and how they sell', N'What to do: Find 3 companies that sell HL7/FHIR integration to US clinics. Note their price (if shown), who they target and one thing we do better.
 
-Done when: Pitch written.
+Done when: 3 competitors noted in a shared doc.
 
-Week 3 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Pitch written.', '2027-01-19', 1.0, 2),
+Week 3 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'3 competitors noted in a shared doc.', '2027-01-19', 1.0, 2),
 (N'INTERN1', N'CC', N'Learn: FHIR in one day', N'What to do: FHIR is the newer, web-style way to share health data (JSON). Use Postman to read a Patient and an Observation from a free public FHIR test server.
 
 Done when: Postman collection with 5 working requests shared.
 
 Week 3 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Postman collection with 5 working requests shared.', '2027-01-19', 3.5, 2),
-(N'INTERN2', N'MKT', N'Product: Learn Government AMS and write its 30-second pitch', N'What to do: Write a 30-second pitch for AMS.
+(N'INTERN2', N'CC', N'Market: Find 3 CareConnect competitors and how they sell', N'What to do: Find 3 companies that sell HL7/FHIR integration to US clinics. Note their price (if shown), who they target and one thing we do better.
 
-Done when: Pitch written.
+Done when: 3 competitors noted in a shared doc.
 
-Week 3 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Pitch written.', '2027-01-19', 1.0, 2),
+Week 3 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'3 competitors noted in a shared doc.', '2027-01-19', 1.0, 2),
 (N'INTERN2', N'CC', N'Test: Testing basics', N'What to do: Learn the basics: test case, expected vs actual, steps to repeat, severity. Write 10 test cases for receiving a message.
 
 Done when: 10 test cases saved.
 
 Week 3 · Test · This month: January: understand CareConnect and who our US buyers are', N'10 test cases saved.', '2027-01-19', 3.5, 2),
-(N'QA', N'MKT', N'Product: Learn Government AMS and write its 30-second pitch', N'What to do: Write a 30-second pitch for AMS.
+(N'QA', N'AMS', N'Product: Learn Government AMS and write its 30-second pitch', N'What to do: Write a 30-second pitch for AMS.
 
 Done when: Pitch written.
 
@@ -389,7 +391,7 @@ Week 4 · Learn · This month: January: understand CareConnect and who our US bu
 Done when: Page checked and fixed.
 
 Week 4 · Market · This month: January: understand CareConnect and who our US buyers are', N'Page checked and fixed.', '2027-01-25', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Market: Fix your LinkedIn profile for US healthcare buyers', N'What to do: Headline that says what we help with, a clear photo, company page linked, a short "about".
+(N'FOUNDER', N'CC', N'Market: Fix your LinkedIn profile for US healthcare buyers', N'What to do: Headline that says what we help with, a clear photo, company page linked, a short "about".
 
 Done when: Profile updated.
 
@@ -399,7 +401,7 @@ Week 4 · Market · Weekly growth task (about 1 hour) · This month: January: un
 Done when: Messages ready, saved in the shared folder.
 
 Week 4 · Sales · This month: January: understand CareConnect and who our US buyers are', N'Messages ready, saved in the shared folder.', '2027-01-27', 3.0, 3),
-(N'INTERN1', N'MKT', N'Market: Make or fix your LinkedIn profile', N'What to do: Add your internship, a photo, and follow the company page.
+(N'INTERN1', N'CC', N'Market: Make or fix your LinkedIn profile', N'What to do: Add your internship, a photo, and follow the company page.
 
 Done when: Profile updated.
 
@@ -409,7 +411,7 @@ Week 4 · Market · Weekly growth task (about 1 hour) · This month: January: un
 Done when: 2 pull requests merged; bugs closed in the ERP.
 
 Week 4 · Build · This month: January: understand CareConnect and who our US buyers are', N'2 pull requests merged; bugs closed in the ERP.', '2027-01-27', 3.5, 2),
-(N'INTERN2', N'MKT', N'Market: Make or fix your LinkedIn profile', N'What to do: Add your internship, a photo, and follow the company page.
+(N'INTERN2', N'CC', N'Market: Make or fix your LinkedIn profile', N'What to do: Add your internship, a photo, and follow the company page.
 
 Done when: Profile updated.
 
@@ -419,7 +421,7 @@ Week 4 · Market · Weekly growth task (about 1 hour) · This month: January: un
 Done when: 25 leads entered in the ERP CRM.
 
 Week 4 · Market · This month: January: understand CareConnect and who our US buyers are', N'25 leads entered in the ERP CRM.', '2027-01-27', 3.5, 2),
-(N'QA', N'MKT', N'Market: Fix your LinkedIn profile', N'What to do: Headline with your role at Abhi Ram Software Solutions, photo, company page linked.
+(N'QA', N'CC', N'Market: Fix your LinkedIn profile', N'What to do: Headline with your role at Abhi Ram Software Solutions, photo, company page linked.
 
 Done when: Profile updated.
 
@@ -489,7 +491,7 @@ Week 5 · Test · This month: February: make the demo and start finding US leads
 Done when: Every demo task has a clear done line.
 
 Week 5 · Test · This month: February: make the demo and start finding US leads', N'Every demo task has a clear done line.', '2027-02-01', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Advertise: Decide our look and words', N'What to do: One page: logo, 2 colours, one line, and 5 words we always use. Share with everyone.
+(N'FOUNDER', N'CC', N'Advertise: Decide our look and words', N'What to do: One page: logo, 2 colours, one line, and 5 words we always use. Share with everyone.
 
 Done when: Brand page shared.
 
@@ -499,7 +501,7 @@ Week 5 · Advertise · Weekly growth task (about 1 hour) · This month: February
 Done when: Demo task list in the ERP.
 
 Week 5 · Product · This month: February: make the demo and start finding US leads', N'Demo task list in the ERP.', '2027-02-02', 3.0, 2),
-(N'INTERN1', N'MKT', N'Advertise: Share the company page with your network', N'What to do: Invite 30 friends, classmates and teachers to follow the company page.
+(N'INTERN1', N'CC', N'Advertise: Share the company page with your network', N'What to do: Invite 30 friends, classmates and teachers to follow the company page.
 
 Done when: 30 invites sent.
 
@@ -509,7 +511,7 @@ Week 5 · Advertise · Weekly growth task (about 1 hour) · This month: February
 Done when: Works with 5 sample messages; merged.
 
 Week 5 · Build · This month: February: make the demo and start finding US leads', N'Works with 5 sample messages; merged.', '2027-02-02', 3.5, 2),
-(N'INTERN2', N'MKT', N'Advertise: Share the company page with your network', N'What to do: Invite 30 friends, classmates and teachers to follow the company page.
+(N'INTERN2', N'CC', N'Advertise: Share the company page with your network', N'What to do: Invite 30 friends, classmates and teachers to follow the company page.
 
 Done when: 30 invites sent.
 
@@ -519,7 +521,7 @@ Week 5 · Advertise · Weekly growth task (about 1 hour) · This month: February
 Done when: 50 leads total in the CRM.
 
 Week 5 · Market · This month: February: make the demo and start finding US leads', N'50 leads total in the CRM.', '2027-02-02', 3.5, 2),
-(N'QA', N'MKT', N'Advertise: Make 3 post templates in Canva', N'What to do: Simple templates with our logo and colours for tips, product screens and news.
+(N'QA', N'CC', N'Advertise: Make 3 post templates in Canva', N'What to do: Simple templates with our logo and colours for tips, product screens and news.
 
 Done when: 3 templates ready.
 
@@ -609,7 +611,7 @@ Week 6 · Test · This month: February: make the demo and start finding US leads
 Done when: Results sheet; bugs logged.
 
 Week 6 · Test · This month: February: make the demo and start finding US leads', N'Results sheet; bugs logged.', '2027-02-08', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Market: Write a LinkedIn post: why we started', N'What to do: A short honest post on why we started the company.
+(N'FOUNDER', N'CC', N'Market: Write a LinkedIn post: why we started', N'What to do: A short honest post on why we started the company.
 
 Done when: Post published.
 
@@ -619,7 +621,7 @@ Week 6 · Market · Weekly growth task (about 1 hour) · This month: February: m
 Done when: 10 sent; logged.
 
 Week 6 · Sales · This month: February: make the demo and start finding US leads', N'10 sent; logged.', '2027-02-09', 3.0, 3),
-(N'INTERN1', N'MKT', N'Market: Write a LinkedIn post: my first month as an intern', N'What to do: What you learned about healthcare data. Upender checks before posting.
+(N'INTERN1', N'CC', N'Market: Write a LinkedIn post: my first month as an intern', N'What to do: What you learned about healthcare data. Upender checks before posting.
 
 Done when: Post published.
 
@@ -629,7 +631,7 @@ Week 6 · Market · Weekly growth task (about 1 hour) · This month: February: m
 Done when: Works with 5 sample results; merged.
 
 Week 6 · Build · This month: February: make the demo and start finding US leads', N'Works with 5 sample results; merged.', '2027-02-09', 3.5, 2),
-(N'INTERN2', N'MKT', N'Market: Write a LinkedIn post: my first month as an intern', N'What to do: What you learned about testing and US healthcare. Upender checks before posting.
+(N'INTERN2', N'CC', N'Market: Write a LinkedIn post: my first month as an intern', N'What to do: What you learned about testing and US healthcare. Upender checks before posting.
 
 Done when: Post published.
 
@@ -639,7 +641,7 @@ Week 6 · Market · Weekly growth task (about 1 hour) · This month: February: m
 Done when: Comparison table shared.
 
 Week 6 · Market · This month: February: make the demo and start finding US leads', N'Comparison table shared.', '2027-02-09', 3.5, 2),
-(N'QA', N'MKT', N'Market: Write a LinkedIn post: how we test', N'What to do: A short post on how a small team checks quality.
+(N'QA', N'CC', N'Market: Write a LinkedIn post: how we test', N'What to do: A short post on how a small team checks quality.
 
 Done when: Post published.
 
@@ -729,7 +731,7 @@ Week 7 · Test · This month: February: make the demo and start finding US leads
 Done when: PDF ready.
 
 Week 7 · Market · This month: February: make the demo and start finding US leads', N'PDF ready.', '2027-02-15', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Sales: Find 10 US leads yourself', N'What to do: Small labs, clinics or health-tech startups. Add them to the CRM.
+(N'FOUNDER', N'CC', N'Sales: Find 10 US leads yourself', N'What to do: Small labs, clinics or health-tech startups. Add them to the CRM.
 
 Done when: 10 leads in the CRM.
 
@@ -739,7 +741,7 @@ Week 7 · Sales · Weekly growth task (about 1 hour) · This month: February: ma
 Done when: 10 sent; replies answered.
 
 Week 7 · Sales · This month: February: make the demo and start finding US leads', N'10 sent; replies answered.', '2027-02-16', 3.0, 3),
-(N'INTERN1', N'MKT', N'Sales: Find 10 US leads', N'What to do: Search LinkedIn and Google. Add them to the CRM with the reason they may need us.
+(N'INTERN1', N'CC', N'Sales: Find 10 US leads', N'What to do: Search LinkedIn and Google. Add them to the CRM with the reason they may need us.
 
 Done when: 10 leads in the CRM.
 
@@ -749,7 +751,7 @@ Week 7 · Sales · Weekly growth task (about 1 hour) · This month: February: ma
 Done when: Resend works and is recorded; merged.
 
 Week 7 · Build · This month: February: make the demo and start finding US leads', N'Resend works and is recorded; merged.', '2027-02-16', 3.5, 2),
-(N'INTERN2', N'MKT', N'Sales: Find 10 US leads in a new area', N'What to do: A type of buyer nobody has tried yet.
+(N'INTERN2', N'CC', N'Sales: Find 10 US leads in a new area', N'What to do: A type of buyer nobody has tried yet.
 
 Done when: 10 leads in the CRM.
 
@@ -759,7 +761,7 @@ Week 7 · Sales · Weekly growth task (about 1 hour) · This month: February: ma
 Done when: 3 message drafts approved by Upender.
 
 Week 7 · Market · This month: February: make the demo and start finding US leads', N'3 message drafts approved by Upender.', '2027-02-16', 3.5, 2),
-(N'QA', N'MKT', N'Sales: Find 10 US leads', N'What to do: Same as Upender. Add to the CRM.
+(N'QA', N'CC', N'Sales: Find 10 US leads', N'What to do: Same as Upender. Add to the CRM.
 
 Done when: 10 leads in the CRM.
 
@@ -849,7 +851,7 @@ Week 8 · Test · This month: February: make the demo and start finding US leads
 Done when: Demo passes.
 
 Week 8 · Test · This month: February: make the demo and start finding US leads', N'Demo passes.', '2027-02-22', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Advertise: Share the demo video everywhere', N'What to do: Company page, your profile, and 3 groups where US health-tech people talk.
+(N'FOUNDER', N'CC', N'Advertise: Share the demo video everywhere', N'What to do: Company page, your profile, and 3 groups where US health-tech people talk.
 
 Done when: Shared in 5 places.
 
@@ -859,7 +861,7 @@ Week 8 · Advertise · Weekly growth task (about 1 hour) · This month: February
 Done when: 10 sent; logged.
 
 Week 8 · Sales · This month: February: make the demo and start finding US leads', N'10 sent; logged.', '2027-02-23', 3.0, 3),
-(N'INTERN1', N'MKT', N'Advertise: Share the demo video', N'What to do: Share on your profile with 2 lines about what you built.
+(N'INTERN1', N'CC', N'Advertise: Share the demo video', N'What to do: Share on your profile with 2 lines about what you built.
 
 Done when: Shared.
 
@@ -869,7 +871,7 @@ Week 8 · Advertise · Weekly growth task (about 1 hour) · This month: February
 Done when: Demo resets in one step.
 
 Week 8 · Build · This month: February: make the demo and start finding US leads', N'Demo resets in one step.', '2027-02-23', 3.5, 2),
-(N'INTERN2', N'MKT', N'Advertise: Share the demo video', N'What to do: Share on your profile with 2 lines about what you tested.
+(N'INTERN2', N'CC', N'Advertise: Share the demo video', N'What to do: Share on your profile with 2 lines about what you tested.
 
 Done when: Shared.
 
@@ -879,7 +881,7 @@ Week 8 · Advertise · Weekly growth task (about 1 hour) · This month: February
 Done when: Tech column filled in the CRM.
 
 Week 8 · Market · This month: February: make the demo and start finding US leads', N'Tech column filled in the CRM.', '2027-02-23', 3.5, 2),
-(N'QA', N'MKT', N'Advertise: Make a 30-second cut of the demo video', N'What to do: Short version for LinkedIn with captions.
+(N'QA', N'CC', N'Advertise: Make a 30-second cut of the demo video', N'What to do: Short version for LinkedIn with captions.
 
 Done when: Short video ready.
 
@@ -969,7 +971,7 @@ Week 9 · Test · This month: March: talk to US leads and offer a small paid pil
 Done when: Results logged.
 
 Week 9 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Results logged.', '2027-03-01', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Sales: Send 10 LinkedIn connection requests', N'What to do: To leads in the CRM. Short personal note.
+(N'FOUNDER', N'CC', N'Sales: Send 10 LinkedIn connection requests', N'What to do: To leads in the CRM. Short personal note.
 
 Done when: 10 sent.
 
@@ -979,7 +981,7 @@ Week 9 · Sales · Weekly growth task (about 1 hour) · This month: March: talk 
 Done when: Call notes in the CRM.
 
 Week 9 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'Call notes in the CRM.', '2027-03-02', 3.0, 3),
-(N'INTERN1', N'MKT', N'Sales: Send 10 LinkedIn connection requests', N'What to do: To the leads you found. Use the approved message.
+(N'INTERN1', N'CC', N'Sales: Send 10 LinkedIn connection requests', N'What to do: To the leads you found. Use the approved message.
 
 Done when: 10 sent.
 
@@ -989,7 +991,7 @@ Week 9 · Sales · Weekly growth task (about 1 hour) · This month: March: talk 
 Done when: Fixes merged.
 
 Week 9 · Build · This month: March: talk to US leads and offer a small paid pilot', N'Fixes merged.', '2027-03-02', 3.5, 2),
-(N'INTERN2', N'MKT', N'Sales: Send 10 LinkedIn connection requests', N'What to do: To the leads you found. Use the approved message.
+(N'INTERN2', N'CC', N'Sales: Send 10 LinkedIn connection requests', N'What to do: To the leads you found. Use the approved message.
 
 Done when: 10 sent.
 
@@ -999,7 +1001,7 @@ Week 9 · Sales · Weekly growth task (about 1 hour) · This month: March: talk 
 Done when: List shared with Upender for proposals.
 
 Week 9 · Market · This month: March: talk to US leads and offer a small paid pilot', N'List shared with Upender for proposals.', '2027-03-02', 3.5, 2),
-(N'QA', N'MKT', N'Sales: Send 10 LinkedIn connection requests', N'What to do: To leads in the CRM. Short personal note.
+(N'QA', N'CC', N'Sales: Send 10 LinkedIn connection requests', N'What to do: To leads in the CRM. Short personal note.
 
 Done when: 10 sent.
 
@@ -1089,7 +1091,7 @@ Week 10 · Market · This month: March: talk to US leads and offer a small paid 
 Done when: Results logged.
 
 Week 10 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Results logged.', '2027-03-08', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Market: Write a short article: HL7 vs FHIR in plain words', N'What to do: 500 words for the website and LinkedIn.
+(N'FOUNDER', N'CC', N'Market: Write a short article: HL7 vs FHIR in plain words', N'What to do: 500 words for the website and LinkedIn.
 
 Done when: Article published.
 
@@ -1099,7 +1101,7 @@ Week 10 · Market · Weekly growth task (about 1 hour) · This month: March: tal
 Done when: 3 tasks in the ERP.
 
 Week 10 · Product · This month: March: talk to US leads and offer a small paid pilot', N'3 tasks in the ERP.', '2027-03-09', 3.0, 2),
-(N'INTERN1', N'MKT', N'Market: Check the article for technical mistakes', N'What to do: Read Upender''s article and fix any wrong details.
+(N'INTERN1', N'CC', N'Market: Check the article for technical mistakes', N'What to do: Read Upender''s article and fix any wrong details.
 
 Done when: Comments shared.
 
@@ -1109,7 +1111,7 @@ Week 10 · Market · Weekly growth task (about 1 hour) · This month: March: tal
 Done when: One-page note shared.
 
 Week 10 · Learn · This month: March: talk to US leads and offer a small paid pilot', N'One-page note shared.', '2027-03-09', 3.5, 2),
-(N'INTERN2', N'MKT', N'Market: Share the article in 2 groups', N'What to do: Post it where US health-tech people talk.
+(N'INTERN2', N'CC', N'Market: Share the article in 2 groups', N'What to do: Post it where US health-tech people talk.
 
 Done when: Shared in 2 groups.
 
@@ -1119,7 +1121,7 @@ Week 10 · Market · Weekly growth task (about 1 hour) · This month: March: tal
 Done when: Bugs logged.
 
 Week 10 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Bugs logged.', '2027-03-09', 3.5, 2),
-(N'QA', N'MKT', N'Market: Turn the article into a 5-slide post', N'What to do: Carousel post made from Upender''s article.
+(N'QA', N'CC', N'Market: Turn the article into a 5-slide post', N'What to do: Carousel post made from Upender''s article.
 
 Done when: Carousel ready.
 
@@ -1169,7 +1171,7 @@ Week 11 · Test · This month: March: talk to US leads and offer a small paid pi
 Done when: Decision noted.
 
 Week 11 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Decision noted.', '2027-03-15', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Advertise: Try a small paid ad', N'What to do: Set a small budget (example ₹3,000) for a LinkedIn or Google ad to US clinic and lab owners. Decide the goal: demo bookings.
+(N'FOUNDER', N'CC', N'Advertise: Try a small paid ad', N'What to do: Set a small budget (example ₹3,000) for a LinkedIn or Google ad to US clinic and lab owners. Decide the goal: demo bookings.
 
 Done when: Ad live with budget set.
 
@@ -1179,7 +1181,7 @@ Week 11 · Advertise · Weekly growth task (about 1 hour) · This month: March: 
 Done when: 5 offers sent.
 
 Week 11 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'5 offers sent.', '2027-03-16', 3.0, 3),
-(N'INTERN1', N'MKT', N'Advertise: Write 3 ad headlines', N'What to do: Short, simple, about the buyer''s problem.
+(N'INTERN1', N'CC', N'Advertise: Write 3 ad headlines', N'What to do: Short, simple, about the buyer''s problem.
 
 Done when: 3 headlines shared.
 
@@ -1189,7 +1191,7 @@ Week 11 · Advertise · Weekly growth task (about 1 hour) · This month: March: 
 Done when: Changes show in the audit list; merged.
 
 Week 11 · Build · This month: March: talk to US leads and offer a small paid pilot', N'Changes show in the audit list; merged.', '2027-03-16', 3.5, 2),
-(N'INTERN2', N'MKT', N'Advertise: Set up a sheet to track the ad', N'What to do: Views, clicks, demo bookings and cost per day.
+(N'INTERN2', N'CC', N'Advertise: Set up a sheet to track the ad', N'What to do: Views, clicks, demo bookings and cost per day.
 
 Done when: Tracking sheet ready.
 
@@ -1199,7 +1201,7 @@ Week 11 · Advertise · Weekly growth task (about 1 hour) · This month: March: 
 Done when: 3 drafts with Upender.
 
 Week 11 · Market · This month: March: talk to US leads and offer a small paid pilot', N'3 drafts with Upender.', '2027-03-16', 3.5, 2),
-(N'QA', N'MKT', N'Advertise: Make the ad picture and text', N'What to do: 2 versions of the ad picture and text.
+(N'QA', N'CC', N'Advertise: Make the ad picture and text', N'What to do: 2 versions of the ad picture and text.
 
 Done when: 2 versions ready.
 
@@ -1289,7 +1291,7 @@ Week 12 · Test · This month: March: talk to US leads and offer a small paid pi
 Done when: Checklist done.
 
 Week 12 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Checklist done.', '2027-03-22', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Sales: Pitch practice with the whole team', N'What to do: Everyone gives the 2-minute pitch; you play the US buyer and ask hard questions.
+(N'FOUNDER', N'CC', N'Sales: Pitch practice with the whole team', N'What to do: Everyone gives the 2-minute pitch; you play the US buyer and ask hard questions.
 
 Done when: Practice done; notes shared.
 
@@ -1299,7 +1301,7 @@ Week 12 · Sales · Weekly growth task (about 1 hour) · This month: March: talk
 Done when: Follow-ups sent.
 
 Week 12 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'Follow-ups sent.', '2027-03-24', 3.0, 3),
-(N'INTERN1', N'MKT', N'Sales: Give your 2-minute pitch', N'What to do: Practise with Upender as the buyer.
+(N'INTERN1', N'CC', N'Sales: Give your 2-minute pitch', N'What to do: Practise with Upender as the buyer.
 
 Done when: Pitch practised.
 
@@ -1309,7 +1311,7 @@ Week 12 · Sales · Weekly growth task (about 1 hour) · This month: March: talk
 Done when: High issues closed.
 
 Week 12 · Build · This month: March: talk to US leads and offer a small paid pilot', N'High issues closed.', '2027-03-24', 3.5, 2),
-(N'INTERN2', N'MKT', N'Sales: Give your 2-minute pitch', N'What to do: Practise with Upender as the buyer.
+(N'INTERN2', N'CC', N'Sales: Give your 2-minute pitch', N'What to do: Practise with Upender as the buyer.
 
 Done when: Pitch practised.
 
@@ -1319,7 +1321,7 @@ Week 12 · Sales · Weekly growth task (about 1 hour) · This month: March: talk
 Done when: One-line weekly report shared with Upender.
 
 Week 12 · Market · This month: March: talk to US leads and offer a small paid pilot', N'One-line weekly report shared with Upender.', '2027-03-24', 3.5, 2),
-(N'QA', N'MKT', N'Sales: Give your 2-minute pitch', N'What to do: Practise with Upender as the buyer.
+(N'QA', N'CC', N'Sales: Give your 2-minute pitch', N'What to do: Practise with Upender as the buyer.
 
 Done when: Pitch practised.
 
@@ -1369,7 +1371,7 @@ Week 13 · Test · This month: March: talk to US leads and offer a small paid pi
 Done when: Passes or bugs logged.
 
 Week 13 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Passes or bugs logged.', '2027-03-29', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Product: Present one competitor to the team', N'What to do: Pick one competitor; 5 minutes on what they do better and worse.
+(N'FOUNDER', N'CC', N'Product: Present one competitor to the team', N'What to do: Pick one competitor; 5 minutes on what they do better and worse.
 
 Done when: Presented.
 
@@ -1379,7 +1381,7 @@ Week 13 · Product · Weekly growth task (about 1 hour) · This month: March: ta
 Done when: Notes in the CRM.
 
 Week 13 · Sales · This month: March: talk to US leads and offer a small paid pilot', N'Notes in the CRM.', '2027-03-30', 3.0, 3),
-(N'INTERN1', N'MKT', N'Product: Present one competitor', N'What to do: Different competitor; 5 minutes.
+(N'INTERN1', N'CC', N'Product: Present one competitor', N'What to do: Different competitor; 5 minutes.
 
 Done when: Presented.
 
@@ -1389,7 +1391,7 @@ Week 13 · Product · Weekly growth task (about 1 hour) · This month: March: ta
 Done when: Test site opens from a browser; demo works there.
 
 Week 13 · Build · This month: March: talk to US leads and offer a small paid pilot', N'Test site opens from a browser; demo works there.', '2027-03-30', 3.5, 2),
-(N'INTERN2', N'MKT', N'Product: Present one competitor', N'What to do: Different competitor; 5 minutes.
+(N'INTERN2', N'CC', N'Product: Present one competitor', N'What to do: Different competitor; 5 minutes.
 
 Done when: Presented.
 
@@ -1399,7 +1401,7 @@ Week 13 · Product · Weekly growth task (about 1 hour) · This month: March: ta
 Done when: Result logged.
 
 Week 13 · Test · This month: March: talk to US leads and offer a small paid pilot', N'Result logged.', '2027-03-30', 3.5, 2),
-(N'QA', N'MKT', N'Product: Present one competitor', N'What to do: Different competitor; 5 minutes.
+(N'QA', N'CC', N'Product: Present one competitor', N'What to do: Different competitor; 5 minutes.
 
 Done when: Presented.
 
@@ -1489,7 +1491,7 @@ Week 14 · Learn · This month: April: win the first US client and start the int
 Done when: Notes shared.
 
 Week 14 · Test · This month: April: win the first US client and start the integration', N'Notes shared.', '2027-04-06', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Sales: Follow up 10 leads', N'What to do: One friendly follow-up each.
+(N'FOUNDER', N'CC', N'Sales: Follow up 10 leads', N'What to do: One friendly follow-up each.
 
 Done when: 10 follow-ups logged.
 
@@ -1499,7 +1501,7 @@ Week 14 · Sales · Weekly growth task (about 1 hour) · This month: April: win 
 Done when: Done and recorded.
 
 Week 14 · Money · This month: April: win the first US client and start the integration', N'Done and recorded.', '2027-04-08', 3.0, 3),
-(N'INTERN1', N'MKT', N'Sales: Follow up 10 of your leads', N'What to do: Use the approved message.
+(N'INTERN1', N'CC', N'Sales: Follow up 10 of your leads', N'What to do: Use the approved message.
 
 Done when: 10 follow-ups logged.
 
@@ -1509,7 +1511,7 @@ Week 14 · Sales · Weekly growth task (about 1 hour) · This month: April: win 
 Done when: Integration task list in the ERP.
 
 Week 14 · Build · This month: April: win the first US client and start the integration', N'Integration task list in the ERP.', '2027-04-08', 3.5, 2),
-(N'INTERN2', N'MKT', N'Sales: Follow up 10 of your leads', N'What to do: Use the approved message.
+(N'INTERN2', N'CC', N'Sales: Follow up 10 of your leads', N'What to do: Use the approved message.
 
 Done when: 10 follow-ups logged.
 
@@ -1519,7 +1521,7 @@ Week 14 · Sales · Weekly growth task (about 1 hour) · This month: April: win 
 Done when: Test cases saved.
 
 Week 14 · Test · This month: April: win the first US client and start the integration', N'Test cases saved.', '2027-04-08', 3.5, 2),
-(N'QA', N'MKT', N'Sales: Follow up 10 leads', N'What to do: One friendly follow-up each.
+(N'QA', N'CC', N'Sales: Follow up 10 leads', N'What to do: One friendly follow-up each.
 
 Done when: 10 follow-ups logged.
 
@@ -1569,7 +1571,7 @@ Week 15 · Test · This month: April: win the first US client and start the inte
 Done when: Test cases approved.
 
 Week 15 · Test · This month: April: win the first US client and start the integration', N'Test cases approved.', '2027-04-12', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Market: Join 2 online US health-tech communities', N'What to do: Join and answer one question in each. Be helpful, don''t sell.
+(N'FOUNDER', N'CC', N'Market: Join 2 online US health-tech communities', N'What to do: Join and answer one question in each. Be helpful, don''t sell.
 
 Done when: Joined and answered.
 
@@ -1579,7 +1581,7 @@ Week 15 · Market · Weekly growth task (about 1 hour) · This month: April: win
 Done when: Invoice sent and recorded.
 
 Week 15 · Money · This month: April: win the first US client and start the integration', N'Invoice sent and recorded.', '2027-04-13', 3.0, 3),
-(N'INTERN1', N'MKT', N'Market: Answer one HL7 or FHIR question online', N'What to do: On a forum or community. Be helpful.
+(N'INTERN1', N'CC', N'Market: Answer one HL7 or FHIR question online', N'What to do: On a forum or community. Be helpful.
 
 Done when: One answer posted.
 
@@ -1589,7 +1591,7 @@ Week 15 · Market · Weekly growth task (about 1 hour) · This month: April: win
 Done when: Their samples parse without errors.
 
 Week 15 · Build · This month: April: win the first US client and start the integration', N'Their samples parse without errors.', '2027-04-13', 3.5, 2),
-(N'INTERN2', N'MKT', N'Market: Answer one question online', N'What to do: On a forum or community. Be helpful.
+(N'INTERN2', N'CC', N'Market: Answer one question online', N'What to do: On a forum or community. Be helpful.
 
 Done when: One answer posted.
 
@@ -1599,7 +1601,7 @@ Week 15 · Market · Weekly growth task (about 1 hour) · This month: April: win
 Done when: Report shared.
 
 Week 15 · Market · This month: April: win the first US client and start the integration', N'Report shared.', '2027-04-13', 3.5, 2),
-(N'QA', N'MKT', N'Market: Join 1 US health-tech community', N'What to do: Answer one testing or quality question.
+(N'QA', N'CC', N'Market: Join 1 US health-tech community', N'What to do: Answer one testing or quality question.
 
 Done when: Joined and answered.
 
@@ -1649,7 +1651,7 @@ Week 16 · Test · This month: April: win the first US client and start the inte
 Done when: Results sheet complete.
 
 Week 16 · Test · This month: April: win the first US client and start the integration', N'Results sheet complete.', '2027-04-19', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Advertise: Review the ad results', N'What to do: Cost, clicks, bookings. Stop, change or keep the ad.
+(N'FOUNDER', N'CC', N'Advertise: Review the ad results', N'What to do: Cost, clicks, bookings. Stop, change or keep the ad.
 
 Done when: Decision noted.
 
@@ -1659,7 +1661,7 @@ Week 16 · Advertise · Weekly growth task (about 1 hour) · This month: April: 
 Done when: Review done; issues added.
 
 Week 16 · Product · This month: April: win the first US client and start the integration', N'Review done; issues added.', '2027-04-20', 3.0, 2),
-(N'INTERN1', N'MKT', N'Advertise: Write 3 new ad headlines', N'What to do: Based on what worked.
+(N'INTERN1', N'CC', N'Advertise: Write 3 new ad headlines', N'What to do: Based on what worked.
 
 Done when: 3 headlines shared.
 
@@ -1669,7 +1671,7 @@ Week 16 · Advertise · Weekly growth task (about 1 hour) · This month: April: 
 Done when: Mapping matches the spec; merged.
 
 Week 16 · Build · This month: April: win the first US client and start the integration', N'Mapping matches the spec; merged.', '2027-04-20', 3.5, 2),
-(N'INTERN2', N'MKT', N'Advertise: Update the ad tracking sheet', N'What to do: Fill in this month''s numbers.
+(N'INTERN2', N'CC', N'Advertise: Update the ad tracking sheet', N'What to do: Fill in this month''s numbers.
 
 Done when: Sheet up to date.
 
@@ -1679,7 +1681,7 @@ Week 16 · Advertise · Weekly growth task (about 1 hour) · This month: April: 
 Done when: Bugs logged.
 
 Week 16 · Test · This month: April: win the first US client and start the integration', N'Bugs logged.', '2027-04-20', 3.5, 2),
-(N'QA', N'MKT', N'Advertise: Make a new ad version', N'What to do: Based on the results.
+(N'QA', N'CC', N'Advertise: Make a new ad version', N'What to do: Based on the results.
 
 Done when: New version ready.
 
@@ -1769,7 +1771,7 @@ Week 17 · Test · This month: April: win the first US client and start the inte
 Done when: Results logged.
 
 Week 17 · Test · This month: April: win the first US client and start the integration', N'Results logged.', '2027-04-26', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Sales: Find 10 look-alike leads', N'What to do: Companies like our first client or best lead.
+(N'FOUNDER', N'CC', N'Sales: Find 10 look-alike leads', N'What to do: Companies like our first client or best lead.
 
 Done when: 10 in the CRM.
 
@@ -1779,7 +1781,7 @@ Week 17 · Sales · Weekly growth task (about 1 hour) · This month: April: win 
 Done when: Update sent.
 
 Week 17 · Sales · This month: April: win the first US client and start the integration', N'Update sent.', '2027-04-27', 3.0, 3),
-(N'INTERN1', N'MKT', N'Sales: Find 10 look-alike leads', N'What to do: Same.
+(N'INTERN1', N'CC', N'Sales: Find 10 look-alike leads', N'What to do: Same.
 
 Done when: 10 in the CRM.
 
@@ -1789,7 +1791,7 @@ Week 17 · Sales · Weekly growth task (about 1 hour) · This month: April: win 
 Done when: All sample messages accepted.
 
 Week 17 · Build · This month: April: win the first US client and start the integration', N'All sample messages accepted.', '2027-04-27', 3.5, 2),
-(N'INTERN2', N'MKT', N'Sales: Find 10 look-alike leads', N'What to do: Same.
+(N'INTERN2', N'CC', N'Sales: Find 10 look-alike leads', N'What to do: Same.
 
 Done when: 10 in the CRM.
 
@@ -1799,7 +1801,7 @@ Week 17 · Sales · Weekly growth task (about 1 hour) · This month: April: win 
 Done when: Result logged.
 
 Week 17 · Test · This month: April: win the first US client and start the integration', N'Result logged.', '2027-04-27', 3.5, 2),
-(N'QA', N'MKT', N'Sales: Find 10 look-alike leads', N'What to do: Same.
+(N'QA', N'CC', N'Sales: Find 10 look-alike leads', N'What to do: Same.
 
 Done when: 10 in the CRM.
 
@@ -1889,7 +1891,7 @@ Week 18 · Test · This month: May: build, test and go live with the client', N'
 Done when: List current every day.
 
 Week 18 · Test · This month: May: build, test and go live with the client', N'List current every day.', '2027-05-03', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Market: Collect facts for the client story', N'What to do: Before and after: time saved, errors cut, how fast we delivered.
+(N'FOUNDER', N'CC', N'Market: Collect facts for the client story', N'What to do: Before and after: time saved, errors cut, how fast we delivered.
 
 Done when: Facts collected.
 
@@ -1899,7 +1901,7 @@ Week 18 · Market · Weekly growth task (about 1 hour) · This month: May: build
 Done when: Round 1 issue list complete.
 
 Week 18 · Product · This month: May: build, test and go live with the client', N'Round 1 issue list complete.', '2027-05-04', 3.0, 2),
-(N'INTERN1', N'MKT', N'Market: Add the technical part to the client story', N'What to do: What we connected and how, in 5 simple lines.
+(N'INTERN1', N'CC', N'Market: Add the technical part to the client story', N'What to do: What we connected and how, in 5 simple lines.
 
 Done when: Added.
 
@@ -1909,7 +1911,7 @@ Week 18 · Market · Weekly growth task (about 1 hour) · This month: May: build
 Done when: Accepted by the client''s test system.
 
 Week 18 · Build · This month: May: build, test and go live with the client', N'Accepted by the client''s test system.', '2027-05-04', 3.5, 2),
-(N'INTERN2', N'MKT', N'Market: Add screenshots to the client story', N'What to do: Clean screenshots with no real data.
+(N'INTERN2', N'CC', N'Market: Add screenshots to the client story', N'What to do: Clean screenshots with no real data.
 
 Done when: Added.
 
@@ -1919,7 +1921,7 @@ Week 18 · Market · Weekly growth task (about 1 hour) · This month: May: build
 Done when: Every fix re-tested.
 
 Week 18 · Test · This month: May: build, test and go live with the client', N'Every fix re-tested.', '2027-05-04', 3.5, 2),
-(N'QA', N'MKT', N'Market: Draft the client story', N'What to do: One page with simple words and numbers.
+(N'QA', N'CC', N'Market: Draft the client story', N'What to do: One page with simple words and numbers.
 
 Done when: Draft shared.
 
@@ -2009,7 +2011,7 @@ Week 19 · Test · This month: May: build, test and go live with the client', N'
 Done when: List current.
 
 Week 19 · Test · This month: May: build, test and go live with the client', N'List current.', '2027-05-10', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Advertise: Improve the website', N'What to do: Add the client story or quote, demo video and "Book a call" on every page.
+(N'FOUNDER', N'CC', N'Advertise: Improve the website', N'What to do: Add the client story or quote, demo video and "Book a call" on every page.
 
 Done when: Website updated.
 
@@ -2019,7 +2021,7 @@ Week 19 · Advertise · Weekly growth task (about 1 hour) · This month: May: bu
 Done when: Go-live plan agreed.
 
 Week 19 · Product · This month: May: build, test and go live with the client', N'Go-live plan agreed.', '2027-05-11', 3.0, 2),
-(N'INTERN1', N'MKT', N'Advertise: Make the website load faster', N'What to do: Check speed with a free tool; fix big images.
+(N'INTERN1', N'CC', N'Advertise: Make the website load faster', N'What to do: Check speed with a free tool; fix big images.
 
 Done when: Faster page.
 
@@ -2029,7 +2031,7 @@ Week 19 · Advertise · Weekly growth task (about 1 hour) · This month: May: bu
 Done when: Checklist ready.
 
 Week 19 · Build · This month: May: build, test and go live with the client', N'Checklist ready.', '2027-05-11', 3.5, 2),
-(N'INTERN2', N'MKT', N'Advertise: Check the website words for mistakes', N'What to do: Spelling and clear words.
+(N'INTERN2', N'CC', N'Advertise: Check the website words for mistakes', N'What to do: Spelling and clear words.
 
 Done when: Fixed.
 
@@ -2039,7 +2041,7 @@ Week 19 · Advertise · Weekly growth task (about 1 hour) · This month: May: bu
 Done when: Tests added and passing.
 
 Week 19 · Test · This month: May: build, test and go live with the client', N'Tests added and passing.', '2027-05-11', 3.5, 2),
-(N'QA', N'MKT', N'Advertise: Test the website on phone and laptop', N'What to do: Check every link and form.
+(N'QA', N'CC', N'Advertise: Test the website on phone and laptop', N'What to do: Check every link and form.
 
 Done when: All work.
 
@@ -2129,7 +2131,7 @@ Week 20 · Test · This month: May: build, test and go live with the client', N'
 Done when: Go-live checked.
 
 Week 20 · Test · This month: May: build, test and go live with the client', N'Go-live checked.', '2027-05-18', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Sales: Write an outreach email version', N'What to do: Your version of a short email to leads. Team picks the best.
+(N'FOUNDER', N'CC', N'Sales: Write an outreach email version', N'What to do: Your version of a short email to leads. Team picks the best.
 
 Done when: Version shared.
 
@@ -2139,7 +2141,7 @@ Week 20 · Sales · Weekly growth task (about 1 hour) · This month: May: build,
 Done when: Answer noted.
 
 Week 20 · Sales · This month: May: build, test and go live with the client', N'Answer noted.', '2027-05-19', 3.0, 3),
-(N'INTERN1', N'MKT', N'Sales: Write an outreach email version', N'What to do: Your version.
+(N'INTERN1', N'CC', N'Sales: Write an outreach email version', N'What to do: Your version.
 
 Done when: Version shared.
 
@@ -2149,7 +2151,7 @@ Week 20 · Sales · Weekly growth task (about 1 hour) · This month: May: build,
 Done when: Urgent issues fixed.
 
 Week 20 · Build · This month: May: build, test and go live with the client', N'Urgent issues fixed.', '2027-05-19', 3.5, 2),
-(N'INTERN2', N'MKT', N'Sales: Write an outreach email version', N'What to do: Your version.
+(N'INTERN2', N'CC', N'Sales: Write an outreach email version', N'What to do: Your version.
 
 Done when: Version shared.
 
@@ -2159,7 +2161,7 @@ Week 20 · Sales · Weekly growth task (about 1 hour) · This month: May: build,
 Done when: Numbers match or gaps reported.
 
 Week 20 · Test · This month: May: build, test and go live with the client', N'Numbers match or gaps reported.', '2027-05-19', 3.5, 2),
-(N'QA', N'MKT', N'Sales: Write an outreach email version', N'What to do: Your version.
+(N'QA', N'CC', N'Sales: Write an outreach email version', N'What to do: Your version.
 
 Done when: Version shared.
 
@@ -2229,7 +2231,7 @@ Week 21 · Test · This month: May: build, test and go live with the client', N'
 Done when: Story ready for Upender.
 
 Week 21 · Market · This month: May: build, test and go live with the client', N'Story ready for Upender.', '2027-05-24', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Market: LinkedIn post: our first US go-live', N'What to do: What we did and what we learned (client name only if allowed).
+(N'FOUNDER', N'CC', N'Market: LinkedIn post: our first US go-live', N'What to do: What we did and what we learned (client name only if allowed).
 
 Done when: Post published.
 
@@ -2239,7 +2241,7 @@ Week 21 · Market · Weekly growth task (about 1 hour) · This month: May: build
 Done when: Answer noted in the CRM.
 
 Week 21 · Sales · This month: May: build, test and go live with the client', N'Answer noted in the CRM.', '2027-05-25', 3.0, 3),
-(N'INTERN1', N'MKT', N'Market: Share the go-live post', N'What to do: 2 lines about your part.
+(N'INTERN1', N'CC', N'Market: Share the go-live post', N'What to do: 2 lines about your part.
 
 Done when: Shared.
 
@@ -2249,7 +2251,7 @@ Week 21 · Market · Weekly growth task (about 1 hour) · This month: May: build
 Done when: Clean-up merged.
 
 Week 21 · Build · This month: May: build, test and go live with the client', N'Clean-up merged.', '2027-05-25', 3.5, 2),
-(N'INTERN2', N'MKT', N'Market: Share the go-live post', N'What to do: 2 lines about your part.
+(N'INTERN2', N'CC', N'Market: Share the go-live post', N'What to do: 2 lines about your part.
 
 Done when: Shared.
 
@@ -2259,7 +2261,7 @@ Week 21 · Market · Weekly growth task (about 1 hour) · This month: May: build
 Done when: Story ready for Upender.
 
 Week 21 · Market · This month: May: build, test and go live with the client', N'Story ready for Upender.', '2027-05-25', 3.5, 2),
-(N'QA', N'MKT', N'Market: Share and comment on the go-live post', N'What to do: Add your view as the tester.
+(N'QA', N'CC', N'Market: Share and comment on the go-live post', N'What to do: Add your view as the tester.
 
 Done when: Shared.
 
@@ -2349,7 +2351,7 @@ Week 22 · Test · This month: May: build, test and go live with the client', N'
 Done when: Note shared.
 
 Week 22 · Test · This month: May: build, test and go live with the client', N'Note shared.', '2027-05-31', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Product: Plan VisionCare and AMS sales in India', N'What to do: Who buys each one in India, and how (eye hospitals, optical chains, city corporations, GeM).
+(N'FOUNDER', N'VC', N'Product: Plan VisionCare and AMS sales in India', N'What to do: Who buys each one in India, and how (eye hospitals, optical chains, city corporations, GeM).
 
 Done when: One page.
 
@@ -2359,7 +2361,7 @@ Week 22 · Product · Weekly growth task (about 1 hour) · This month: June: sup
 Done when: Offer sent.
 
 Week 22 · Sales · This month: June: support the client, share the story, plan the next 6 months', N'Offer sent.', '2027-06-01', 3.0, 3),
-(N'INTERN1', N'MKT', N'Product: List 10 city or state bodies that could use AMS', N'What to do: For AMS later.
+(N'INTERN1', N'CC', N'Sales: List 10 US clinics or labs for CareConnect', N'What to do: Find 10 small US clinics or labs that may need HL7/FHIR integration. Add each to the CRM with a contact if you can.
 
 Done when: 10 in the CRM.
 
@@ -2369,7 +2371,7 @@ Week 22 · Product · Weekly growth task (about 1 hour) · This month: June: sup
 Done when: Gap list shared with Upender.
 
 Week 22 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Gap list shared with Upender.', '2027-06-01', 3.5, 2),
-(N'INTERN2', N'MKT', N'Product: List 20 optical shops in Hyderabad', N'What to do: For VisionCare later.
+(N'INTERN2', N'VC', N'Product: List 20 optical shops in Hyderabad', N'What to do: For VisionCare later.
 
 Done when: 20 in the CRM.
 
@@ -2379,7 +2381,7 @@ Week 22 · Product · Weekly growth task (about 1 hour) · This month: June: sup
 Done when: Results shared with Summith.
 
 Week 22 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Results shared with Summith.', '2027-06-01', 3.5, 2),
-(N'QA', N'MKT', N'Product: List 20 eye hospitals and optical chains in Telangana', N'What to do: For VisionCare later.
+(N'QA', N'VC', N'Product: List 20 eye hospitals and optical chains in Telangana', N'What to do: For VisionCare later.
 
 Done when: 20 in the CRM.
 
@@ -2449,7 +2451,7 @@ Week 23 · Test · This month: June: support the client, share the story, plan t
 Done when: Passes.
 
 Week 23 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Passes.', '2027-06-07', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Advertise: Plan a free 30-minute online demo session', N'What to do: Topic: "Connect your lab or clinic data in weeks, not months". Pick a date in US morning hours.
+(N'FOUNDER', N'CC', N'Advertise: Plan a free 30-minute online demo session', N'What to do: Topic: "Connect your lab or clinic data in weeks, not months". Pick a date in US morning hours.
 
 Done when: Date and sign-up page ready.
 
@@ -2459,7 +2461,7 @@ Week 23 · Advertise · Weekly growth task (about 1 hour) · This month: June: s
 Done when: Follow-ups sent.
 
 Week 23 · Sales · This month: June: support the client, share the story, plan the next 6 months', N'Follow-ups sent.', '2027-06-08', 3.0, 3),
-(N'INTERN1', N'MKT', N'Advertise: Prepare the live demo for the session', N'What to do: Demo runs smoothly with made-up data.
+(N'INTERN1', N'CC', N'Advertise: Prepare the live demo for the session', N'What to do: Demo runs smoothly with made-up data.
 
 Done when: Demo ready.
 
@@ -2469,7 +2471,7 @@ Week 23 · Advertise · Weekly growth task (about 1 hour) · This month: June: s
 Done when: Weekly check note shared.
 
 Week 23 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Weekly check note shared.', '2027-06-08', 3.5, 2),
-(N'INTERN2', N'MKT', N'Advertise: Invite 25 leads to the session', N'What to do: Personal invites from the CRM.
+(N'INTERN2', N'CC', N'Advertise: Invite 25 leads to the session', N'What to do: Personal invites from the CRM.
 
 Done when: 25 invites sent.
 
@@ -2479,7 +2481,7 @@ Week 23 · Advertise · Weekly growth task (about 1 hour) · This month: June: s
 Done when: Note shared.
 
 Week 23 · Test · This month: June: support the client, share the story, plan the next 6 months', N'Note shared.', '2027-06-08', 3.5, 2),
-(N'QA', N'MKT', N'Advertise: Make the invite post and email', N'What to do: Picture and text for the session.
+(N'QA', N'CC', N'Advertise: Make the invite post and email', N'What to do: Picture and text for the session.
 
 Done when: Invite ready.
 
@@ -2571,7 +2573,7 @@ Week 24 · Test · This month: June: support the client, share the story, plan t
 Done when: Review notes ready for Upender.
 
 Week 24 · Team · This month: June: support the client, share the story, plan the next 6 months', N'Review notes ready for Upender.', '2027-06-14', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Sales: Run the online demo session', N'What to do: Present, answer questions, offer a follow-up call.
+(N'FOUNDER', N'CC', N'Sales: Run the online demo session', N'What to do: Present, answer questions, offer a follow-up call.
 
 Done when: Session done; follow-ups booked.
 
@@ -2581,7 +2583,7 @@ Week 24 · Sales · Weekly growth task (about 1 hour) · This month: June: suppo
 Done when: Simple money plan written.
 
 Week 24 · Money · This month: June: support the client, share the story, plan the next 6 months', N'Simple money plan written.', '2027-06-15', 3.0, 3),
-(N'INTERN1', N'MKT', N'Sales: Answer technical questions in the session', N'What to do: Help Upender with technical questions.
+(N'INTERN1', N'CC', N'Sales: Answer technical questions in the session', N'What to do: Help Upender with technical questions.
 
 Done when: Done.
 
@@ -2591,7 +2593,7 @@ Week 24 · Sales · Weekly growth task (about 1 hour) · This month: June: suppo
 Done when: Docs up to date.
 
 Week 24 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Docs up to date.', '2027-06-15', 3.5, 2),
-(N'INTERN2', N'MKT', N'Sales: Invite 25 more leads and track sign-ups', N'What to do: Track who signed up and who came.
+(N'INTERN2', N'CC', N'Sales: Invite 25 more leads and track sign-ups', N'What to do: Track who signed up and who came.
 
 Done when: List in the CRM.
 
@@ -2601,7 +2603,7 @@ Week 24 · Sales · Weekly growth task (about 1 hour) · This month: June: suppo
 Done when: CRM clean.
 
 Week 24 · Market · This month: June: support the client, share the story, plan the next 6 months', N'CRM clean.', '2027-06-15', 3.5, 2),
-(N'QA', N'MKT', N'Sales: Follow up everyone who joined', N'What to do: Thank-you note and a call link.
+(N'QA', N'CC', N'Sales: Follow up everyone who joined', N'What to do: Thank-you note and a call link.
 
 Done when: Follow-ups sent.
 
@@ -2671,7 +2673,7 @@ Week 25 · Market · This month: June: support the client, share the story, plan
 Done when: Both practised.
 
 Week 25 · Team · This month: June: support the client, share the story, plan the next 6 months', N'Both practised.', '2027-06-21', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Market: Write what worked in marketing', N'What to do: Which posts, ads and messages brought leads.
+(N'FOUNDER', N'CC', N'Market: Write what worked in marketing', N'What to do: Which posts, ads and messages brought leads.
 
 Done when: One page.
 
@@ -2681,7 +2683,7 @@ Week 25 · Market · Weekly growth task (about 1 hour) · This month: June: supp
 Done when: Notes in the CRM.
 
 Week 25 · Sales · This month: June: support the client, share the story, plan the next 6 months', N'Notes in the CRM.', '2027-06-22', 3.0, 3),
-(N'INTERN1', N'MKT', N'Market: Write your top marketing lesson', N'What to do: One paragraph.
+(N'INTERN1', N'CC', N'Market: Write your top marketing lesson', N'What to do: One paragraph.
 
 Done when: Shared.
 
@@ -2691,7 +2693,7 @@ Week 25 · Market · Weekly growth task (about 1 hour) · This month: June: supp
 Done when: Learning story shared.
 
 Week 25 · Learn · This month: June: support the client, share the story, plan the next 6 months', N'Learning story shared.', '2027-06-22', 3.5, 2),
-(N'INTERN2', N'MKT', N'Market: Write your top marketing lesson', N'What to do: One paragraph.
+(N'INTERN2', N'CC', N'Market: Write your top marketing lesson', N'What to do: One paragraph.
 
 Done when: Shared.
 
@@ -2701,7 +2703,7 @@ Week 25 · Market · Weekly growth task (about 1 hour) · This month: June: supp
 Done when: Story shared.
 
 Week 25 · Learn · This month: June: support the client, share the story, plan the next 6 months', N'Story shared.', '2027-06-22', 3.5, 2),
-(N'QA', N'MKT', N'Market: Add the numbers', N'What to do: Followers, leads, calls, ad cost per lead.
+(N'QA', N'CC', N'Market: Add the numbers', N'What to do: Followers, leads, calls, ad cost per lead.
 
 Done when: Numbers added.
 
@@ -2791,7 +2793,7 @@ Week 26 · Market · This month: June: support the client, share the story, plan
 Done when: Done.
 
 Week 26 · Team · This month: June: support the client, share the story, plan the next 6 months', N'Done.', '2027-06-28', 3.0, 2),
-(N'FOUNDER', N'MKT', N'Sales: Plan the next 6 months of marketing and sales', N'What to do: Goals, channels and who does what.
+(N'FOUNDER', N'CC', N'Sales: Plan the next 6 months of marketing and sales', N'What to do: Goals, channels and who does what.
 
 Done when: Plan shared.
 
@@ -2801,7 +2803,7 @@ Week 26 · Sales · Weekly growth task (about 1 hour) · This month: June: suppo
 Done when: Reviews done; certificates given.
 
 Week 26 · Team · This month: June: support the client, share the story, plan the next 6 months', N'Reviews done; certificates given.', '2027-06-29', 3.0, 2),
-(N'INTERN1', N'MKT', N'Sales: Hand over your leads with notes', N'What to do: Every lead you found has a status and next step.
+(N'INTERN1', N'CC', N'Sales: Hand over your leads with notes', N'What to do: Every lead you found has a status and next step.
 
 Done when: Handed over.
 
@@ -2811,7 +2813,7 @@ Week 26 · Sales · Weekly growth task (about 1 hour) · This month: June: suppo
 Done when: Review notes saved in the ERP.
 
 Week 26 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Review notes saved in the ERP.', '2027-06-29', 3.5, 2),
-(N'INTERN2', N'MKT', N'Sales: Hand over your leads with notes', N'What to do: Every lead you found has a status and next step.
+(N'INTERN2', N'CC', N'Sales: Hand over your leads with notes', N'What to do: Every lead you found has a status and next step.
 
 Done when: Handed over.
 
@@ -2821,7 +2823,7 @@ Week 26 · Sales · Weekly growth task (about 1 hour) · This month: June: suppo
 Done when: Review notes saved in the ERP.
 
 Week 26 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Review notes saved in the ERP.', '2027-06-29', 3.5, 2),
-(N'QA', N'MKT', N'Sales: Agree the marketing calendar for July', N'What to do: Posts, ads and events for July.
+(N'QA', N'CC', N'Sales: Agree the marketing calendar for July', N'What to do: Posts, ads and events for July.
 
 Done when: Calendar ready.
 
@@ -2906,7 +2908,7 @@ IF @CompanyId IS NULL THROW 50001, 'No company found. Finish the ERP setup wizar
 /* ---------- 1. delete the tasks of earlier task-plan scripts ---------- */
 DECLARE @Old TABLE (Id bigint PRIMARY KEY);
 INSERT @Old SELECT Id FROM Projects.WorkItems
-WHERE CompanyId = @CompanyId AND CreatedBy IN (N'sql:team-task-plan-2027', N'sql:team-task-plan-2027-v2');
+WHERE CompanyId = @CompanyId AND CreatedBy IN (N'sql:team-task-plan-2027', N'sql:team-task-plan-2027-v2', N'sql:team-task-plan-2027-v3');
 
 UPDATE Projects.TimesheetEntrys SET WorkItemId = NULL WHERE WorkItemId IN (SELECT Id FROM @Old);
 UPDATE Projects.WorkItems SET ParentId = NULL WHERE ParentId IN (SELECT Id FROM @Old) AND Id NOT IN (SELECT Id FROM @Old);
@@ -2914,6 +2916,17 @@ DELETE FROM Projects.WorkItemComments WHERE WorkItemId IN (SELECT Id FROM @Old);
 DELETE FROM Projects.WorkItems WHERE Id IN (SELECT Id FROM @Old);
 DECLARE @Deleted int = @@ROWCOUNT;
 PRINT N'Deleted ' + CAST(@Deleted AS nvarchar(10)) + N' tasks from the earlier plan.';
+
+/* the old stand-alone "Marketing and sales" project (MKT) made by an earlier plan is retired:
+   marketing now lives inside each product project. It is only removed when nothing else uses it. */
+UPDATE p SET IsDeleted = 1
+FROM Projects.Projects p
+WHERE p.CompanyId = @CompanyId AND p.IsDeleted = 0 AND p.Code = N'MKT' AND p.CreatedBy LIKE N'sql:team-task-plan-2027%'
+  AND NOT EXISTS (SELECT 1 FROM Projects.WorkItems w WHERE w.ProjectId = p.Id)
+  AND NOT EXISTS (SELECT 1 FROM Projects.TimesheetEntrys t WHERE t.ProjectId = p.Id);
+UPDATE m SET IsDeleted = 1
+FROM Projects.ProjectMembers m JOIN Projects.Projects p ON p.Id = m.ProjectId
+WHERE p.CompanyId = @CompanyId AND p.Code = N'MKT' AND p.IsDeleted = 1 AND m.IsDeleted = 0 AND m.CreatedBy LIKE N'sql:team-task-plan-2027%';
 
 /* task keys: start again after the highest key still in use */
 UPDATE s SET [Next] = x.NextFree
@@ -2965,9 +2978,10 @@ DECLARE @Projects TABLE (Code nvarchar(20), Name nvarchar(200), Category int, De
 INSERT @Projects VALUES
   (N'CC',  N'CareConnect',        1, N'Healthcare integration product (HL7 and FHIR) for US clinics, labs and health apps.'),
   (N'OPS', N'Company operations', 3, N'Founders'' money, team and review work.'),
-  (N'MKT', N'Marketing and sales', 3, N'Weekly growth work for the whole team: learn our products, marketing, sales and advertising.');
+  (N'VC',  N'VisionCare',         1, N'Eye clinic and optical shop product. Development paused; product learning and India leads only.'),
+  (N'AMS', N'Government AMS',     1, N'Government asset and advertisement management product. Founders only; interns only when the QA manager assigns.');
 INSERT Projects.Projects (Code, Name, Description, Category, ProjectManagerId, StartDate, ExpectedEndDate, Status, Priority, Methodology, CreatedBy, CreatedAtUtc, CompanyId, IsDeleted)
-SELECT p.Code, p.Name, p.Descr, p.Category, @Founder, '2027-01-04', '2027-07-05', 2 /*Active*/, 3 /*High*/, CASE WHEN p.Code IN (N'OPS', N'MKT') THEN 2 ELSE 1 END, @By, @Now, @CompanyId, 0
+SELECT p.Code, p.Name, p.Descr, p.Category, @Founder, '2027-01-04', '2027-07-05', 2 /*Active*/, 3 /*High*/, CASE WHEN p.Code = N'OPS' THEN 2 ELSE 1 END, @By, @Now, @CompanyId, 0
 FROM @Projects p
 WHERE NOT EXISTS (SELECT 1 FROM Projects.Projects x WHERE x.CompanyId = @CompanyId AND x.IsDeleted = 0 AND x.Code = p.Code);
 
@@ -2977,8 +2991,9 @@ INSERT @Members VALUES
   (N'OPS', 'FOUNDER', 1, '2027-01-04'), (N'OPS', 'QA', 4, '2027-01-04'),
   (N'CC', 'FOUNDER', 1, '2027-01-04'), (N'CC', 'QA', 4, '2027-01-04'),
   (N'CC', 'INTERN1', 6, '2027-01-04'), (N'CC', 'INTERN2', 6, '2027-01-06'),
-  (N'MKT', 'FOUNDER', 1, '2027-01-04'), (N'MKT', 'QA', 3, '2027-01-04'),
-  (N'MKT', 'INTERN1', 6, '2027-01-04'), (N'MKT', 'INTERN2', 6, '2027-01-06');
+  (N'VC', 'FOUNDER', 1, '2027-01-04'), (N'VC', 'QA', 4, '2027-01-04'),
+  (N'VC', 'INTERN1', 6, '2027-01-04'), (N'VC', 'INTERN2', 6, '2027-01-06'),
+  (N'AMS', 'FOUNDER', 1, '2027-01-04'), (N'AMS', 'QA', 4, '2027-01-04');  -- no interns on AMS unless the QA manager adds them
 INSERT Projects.ProjectMembers (ProjectId, EmployeeId, Role, AllocationPercent, FromDate, Billable, CreatedBy, CreatedAtUtc, CompanyId, IsDeleted)
 SELECT pr.Id, pe.EmployeeId, m.Role, 100, m.FromDate, 0, @By, @Now, @CompanyId, 0
 FROM @Members m
