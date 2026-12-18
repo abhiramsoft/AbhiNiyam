@@ -17,12 +17,14 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration["KeyVault:Uri"]))
     builder.Configuration.AddAzureKeyVault(new Uri(builder.Configuration["KeyVault:Uri"]!), new Azure.Identity.DefaultAzureCredential());
 
 builder.Services.AddErpInfrastructure(builder.Configuration);
-builder.Services.AddControllersWithViews(o =>
+var mvc = builder.Services.AddControllersWithViews(o =>
 {
     o.Filters.Add(new AuthorizeFilter(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build()));
     o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     o.Filters.Add<BusinessExceptionFilter>();
 });
+// In development, read .cshtml views from disk so a pulled change shows even if the app was not rebuilt.
+if (builder.Environment.IsDevelopment()) mvc.AddRazorRuntimeCompilation();
 builder.Services.ConfigureApplicationCookie(o =>
 {
     o.LoginPath = "/Account/Login";
