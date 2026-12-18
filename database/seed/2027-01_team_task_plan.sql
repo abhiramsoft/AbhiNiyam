@@ -1,16 +1,18 @@
 /* =====================================================================================
-   Setu: team task plan, 4 Jan to 5 Jul 2027 (version 2, simple startup plan)
+   Setu: team task plan, 4 Jan to 5 Jul 2027 (version 4: sell from month one)
 
-   One goal for the whole team for six months:
-     understand CareConnect -> find US leads -> win the first US client -> connect CareConnect
-     to that client and go live.
+   January is a sales sprint: after about 10 hours (2 to 3 days at the office) of getting to know the company and products,
+   the whole team tests the CareConnect demo, markets it and goes after clients, with one goal:
+   at least ONE signed paying client by 29 January (a CareConnect pilot in the US, or a
+   VisionCare trial in India). From February: start that client, find more, and connect
+   CareConnect to each client and go live.
 
    Who does what (one main task per working day, Mon to Fri, Telangana holidays skipped,
-   plus one weekly growth task of about 1 hour in the product it is about):
-     * Upender (founder)        142 tasks: product, US sales and leads, money, the interns
-     * QA manager (2nd founder) 142 tasks: testing, guiding the interns, LinkedIn and demo content
-     * Summith (Intern 1)       142 tasks: CareConnect development (4 to 5 hours a day)
-     * Sricharan (Intern 2)     141 tasks: CareConnect testing, US lead research, small coding
+   plus from February one weekly growth task of about 1 hour in the product it is about):
+     * Upender (founder)        138 tasks: selling, the pilot offer, calls and demos, money
+     * QA manager (2nd founder) 138 tasks: testing the demo, call script, LinkedIn and video
+     * Summith (Intern 1)       139 tasks: making the demo solid, then CareConnect development
+     * Sricharan (Intern 2)     137 tasks: CareConnect testing, US and India lead research
    All four people also do marketing, learn our products, sell and advertise: every week each
    person gets one growth task (Product, Market, Sales or Advertise) inside the product's own project, for example
    learning VisionCare, LinkedIn posts, finding US leads, a small paid ad test and a free
@@ -51,7 +53,7 @@ DECLARE @FounderFirstName nvarchar(100) = N'Upender';
 DECLARE @QaFirstName      nvarchar(100) = NULL;        -- first name of the QA manager; NULL = the other founder on file
 DECLARE @Intern1FirstName nvarchar(100) = N'Summith';  -- CareConnect development, joins 4 Jan 2027
 DECLARE @Intern2FirstName nvarchar(100) = N'Sricharan';-- CareConnect testing and leads, joins 6 Jan 2027
-DECLARE @By nvarchar(100) = N'sql:team-task-plan-2027-v3';
+DECLARE @By nvarchar(100) = N'sql:team-task-plan-2027-v4';
 DECLARE @Now datetime2 = SYSUTCDATETIME();
 
 IF OBJECT_ID('tempdb..#Plan') IS NOT NULL DROP TABLE #Plan;
@@ -61,896 +63,821 @@ CREATE TABLE #Plan (
     TaskDate date NOT NULL, EstimatedHours decimal(18,4) NOT NULL, Priority int NOT NULL);
 
 INSERT INTO #Plan (Person, ProjectCode, Title, Description, AcceptanceCriteria, TaskDate, EstimatedHours, Priority) VALUES
-(N'FOUNDER', N'OPS', N'Team: Welcome Summith and set up logins', N'What to do: Give Summith email, GitHub, ERP logins and the agreement and NDA. Explain the company and CareConnect in plain words.
+(N'FOUNDER', N'OPS', N'Team: Start the January sprint: 1 signed client by 29 Jan', N'What to do: Welcome Summith. Tell the team the one goal for January: at least one signed paying client (CareConnect pilot in the US, or VisionCare in India). Create a simple scoreboard in the CRM: people contacted, replies, calls, demos, offers, signed.
 
-Done when: Summith has every login and signed papers.
+Done when: Goal shared and scoreboard set up in the CRM.
 
-Week 1 · Team · This month: January: understand CareConnect and who our US buyers are', N'Summith has every login and signed papers.', '2027-01-04', 3.0, 2),
-(N'INTERN1', N'CC', N'Setup: Day 1: Meet the team and get your logins', N'What to do: Meet Upender and the QA founder. Hear in plain words what we do: CareConnect helps US clinics, labs and health apps send patient data to each other. Get your email, GitHub and ERP logins. Read the working hours and leave rules. Sign the internship agreement and NDA.
+Week 1 · Team · This month: January: test CareConnect, market it and sign the first client', N'Goal shared and scoreboard set up in the CRM.', '2027-01-04', 3.0, 3),
+(N'INTERN1', N'CC', N'Setup: Day 1: meet the team and get your logins', N'What to do: Meet the team at the office, get your email, Setu and GitHub logins. Hear what Abhi Ram does, our three products and the January goal: one paying client.
 
-Done when: You can log in to email, GitHub and the ERP, the papers are signed, and today''s hours are in your timesheet.
+Done when: All logins work.
 
-Week 1 · Setup · This month: January: understand CareConnect and who our US buyers are', N'You can log in to email, GitHub and the ERP, the papers are signed, and today''s hours are in your timesheet.', '2027-01-04', 4.5, 2),
-(N'QA', N'OPS', N'Team: Run Summith''s first day with Upender', N'What to do: Help with setup and tools. Agree a daily 15-minute check-in time.
+Week 1 · Setup · This month: January: test CareConnect, market it and sign the first client', N'All logins work.', '2027-01-04', 4.5, 2),
+(N'QA', N'OPS', N'Team: Run Summith''s first day and set up the bug list', N'What to do: Help Summith get logins and run CareConnect. Set up the bug list and the test plan for the demo in Setu.
 
-Done when: Summith set up and the check-in time fixed.
+Done when: Bug list ready in Setu.
 
-Week 1 · Team · This month: January: understand CareConnect and who our US buyers are', N'Summith set up and the check-in time fixed.', '2027-01-04', 3.0, 2),
-(N'FOUNDER', N'CC', N'Product: Teach the team our 3 products', N'What to do: Give a 30-minute talk to the whole team: CareConnect, VisionCare and Government AMS. What each one does, who buys it, why it matters.
+Week 1 · Team · This month: January: test CareConnect, market it and sign the first client', N'Bug list ready in Setu.', '2027-01-04', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Write the pilot offer', N'What to do: One page: a 30-day CareConnect pilot for one US clinic, lab or health app. What we connect, what they get, a small fixed price, start in a week, cancel any time. Same for a VisionCare 30-day trial at a launch price for Indian eye clinics.
 
-Done when: Talk done; everyone has the notes.
+Done when: Two one-page offers saved in Documents.
 
-Week 1 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Talk done; everyone has the notes.', '2027-01-05', 1.0, 2),
-(N'FOUNDER', N'CC', N'Learn: Write CareConnect in one line', N'What to do: Finish this line: "CareConnect helps [who] in the US to [do what] so that [result]." Try 5 versions, pick one with the QA founder.
+Week 1 · Sales · This month: January: test CareConnect, market it and sign the first client', N'Two one-page offers saved in Documents.', '2027-01-05', 3.0, 3),
+(N'INTERN1', N'CC', N'Setup: Install your tools and run CareConnect', N'What to do: Install Visual Studio or VS Code, .NET, SQL Server and Git. Run CareConnect on your laptop.
 
-Done when: One line chosen and pinned in the ERP.
+Done when: CareConnect runs on your laptop.
 
-Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'One line chosen and pinned in the ERP.', '2027-01-05', 3.0, 2),
-(N'INTERN1', N'CC', N'Product: Write your 30-second CareConnect pitch', N'What to do: Write how you would explain CareConnect to a friend in 30 seconds. Practise it once with the team.
+Week 1 · Setup · This month: January: test CareConnect, market it and sign the first client', N'CareConnect runs on your laptop.', '2027-01-05', 4.5, 2),
+(N'QA', N'CC', N'Test: Write the demo test checklist', N'What to do: List the 10 things a buyer sees in the CareConnect demo. For each: steps, expected result.
 
-Done when: Pitch written and practised.
+Done when: Checklist saved in Setu.
 
-Week 1 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Pitch written and practised.', '2027-01-05', 1.0, 2),
-(N'INTERN1', N'CC', N'Setup: Install your tools and run a small app', N'What to do: Install Visual Studio, the .NET SDK, SQL Server with SSMS, Git, VS Code and Postman. Make a tiny "Hello" web app and run it. Ask for help if you are stuck for more than 30 minutes.
+Week 1 · Test · This month: January: test CareConnect, market it and sign the first client', N'Checklist saved in Setu.', '2027-01-05', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Team: Welcome Sricharan and explain his role', N'What to do: Welcome Sricharan. His January work is testing CareConnect and finding leads. Show him the scoreboard and the lead sheet.
 
-Done when: The Hello app runs and you sent a screenshot to the QA founder.
+Done when: Sricharan has logins and knows his first week.
 
-Week 1 · Setup · This month: January: understand CareConnect and who our US buyers are', N'The Hello app runs and you sent a screenshot to the QA founder.', '2027-01-05', 3.5, 2),
-(N'QA', N'CC', N'Product: Write your 30-second CareConnect pitch', N'What to do: Write how you would explain CareConnect to a stranger in 30 seconds. Say it out loud to Upender.
+Week 1 · Team · This month: January: test CareConnect, market it and sign the first client', N'Sricharan has logins and knows his first week.', '2027-01-06', 3.0, 2),
+(N'INTERN1', N'CC', N'Learn: Use CareConnect like a buyer and write your pitch', N'What to do: About 1 hour. Click through every screen as if you were buying it. Write a 30-second pitch. This ends your learning time (about 10 hours in all).
 
-Done when: Pitch written and practised.
+Done when: Pitch written and screens noted.
 
-Week 1 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Pitch written and practised.', '2027-01-05', 1.0, 2),
-(N'QA', N'CC', N'Learn: Learn CareConnect yourself', N'What to do: Click through every screen. Send a sample message through it. Write what each part does.
+Week 1 · Learn · This month: January: test CareConnect, market it and sign the first client', N'Pitch written and screens noted.', '2027-01-06', 1.0, 2),
+(N'INTERN1', N'CC', N'Test: Quick check of sign-in and the main screens', N'What to do: Open every main CareConnect screen, try sign-in, search and one message from start to end. Log anything broken or confusing as a bug.
 
-Done when: Your own notes saved.
+Done when: Main screens checked; bugs logged.
 
-Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Your own notes saved.', '2027-01-05', 3.0, 2),
-(N'FOUNDER', N'OPS', N'Team: Welcome Sricharan', N'What to do: Same as Summith: logins, papers, a simple intro.
+Week 1 · Test · This month: January: test CareConnect, market it and sign the first client', N'Main screens checked; bugs logged.', '2027-01-06', 3.5, 3),
+(N'INTERN2', N'CC', N'Setup: Day 1: meet the team and get your logins', N'What to do: Meet the team at the office, get your email and Setu logins. Hear what Abhi Ram does, our three products and the January goal: one paying client.
 
-Done when: Sricharan has every login and signed papers.
+Done when: All logins work.
 
-Week 1 · Team · This month: January: understand CareConnect and who our US buyers are', N'Sricharan has every login and signed papers.', '2027-01-06', 3.0, 2),
-(N'INTERN1', N'CC', N'Learn: Why do hospitals need "integration"?', N'What to do: Watch 2 or 3 short videos on healthcare data integration (search "what is HL7", "what is FHIR"). In the US, a clinic, a lab and a hospital all use different software. They must share patient details, lab orders and results. CareConnect is the bridge. Write half a page in your own words.
+Week 1 · Setup · This month: January: test CareConnect, market it and sign the first client', N'All logins work.', '2027-01-06', 4.5, 2),
+(N'QA', N'OPS', N'Team: Run Sricharan''s first day', N'What to do: Help Sricharan get logins and show him the demo checklist and bug list.
 
-Done when: Half-page note shared; Upender says it is right.
+Done when: Sricharan can log a bug.
 
-Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Half-page note shared; Upender says it is right.', '2027-01-06', 4.5, 2),
-(N'INTERN2', N'CC', N'Setup: Day 1: Meet the team and get your logins', N'What to do: Meet Upender, the QA founder and Summith. Hear in plain words what we do: CareConnect helps US clinics, labs and health apps send patient data to each other. Get your email, GitHub and ERP logins. Sign the internship agreement and NDA.
+Week 1 · Team · This month: January: test CareConnect, market it and sign the first client', N'Sricharan can log a bug.', '2027-01-06', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Make your 30-name hot list', N'What to do: From your own network: LinkedIn contacts, friends and old colleagues in US healthcare IT, clinic owners, lab managers. Add each to the CRM with how you know them.
 
-Done when: Logins work and the papers are signed.
+Done when: 30 people in the CRM.
 
-Week 1 · Setup · This month: January: understand CareConnect and who our US buyers are', N'Logins work and the papers are signed.', '2027-01-06', 4.5, 2),
-(N'QA', N'OPS', N'Team: Run Sricharan''s first day', N'What to do: Same as Summith.
+Week 1 · Sales · This month: January: test CareConnect, market it and sign the first client', N'30 people in the CRM.', '2027-01-07', 3.0, 3),
+(N'INTERN1', N'CC', N'Test: Run the demo checklist', N'What to do: Run the QA manager''s checklist. Log every bug you find.
 
-Done when: Sricharan set up.
+Done when: Checklist run; bugs logged.
 
-Week 1 · Team · This month: January: understand CareConnect and who our US buyers are', N'Sricharan set up.', '2027-01-06', 3.0, 2),
-(N'FOUNDER', N'CC', N'Learn: Pick our first US buyer type', N'What to do: Choose one starting group (example: small labs that send results to clinics, or health-tech startups that need EHR data). Write why.
-
-Done when: Choice written down, agreed with the QA founder.
-
-Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Choice written down, agreed with the QA founder.', '2027-01-07', 3.0, 2),
-(N'INTERN1', N'CC', N'Learn: Click through CareConnect', N'What to do: Open the CareConnect code or running app with Upender. List every screen and what it is for. Write down every word you do not understand.
-
-Done when: Screen list and a "words I don''t know" list shared.
-
-Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Screen list and a "words I don''t know" list shared.', '2027-01-07', 4.5, 2),
-(N'INTERN2', N'CC', N'Product: Write your 30-second CareConnect pitch', N'What to do: Same as Summith: explain CareConnect in 30 seconds and practise it once.
-
-Done when: Pitch written and practised.
-
-Week 1 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Pitch written and practised.', '2027-01-07', 1.0, 2),
-(N'INTERN2', N'CC', N'Setup: Install your tools', N'What to do: Install Visual Studio, the .NET SDK, SQL Server with SSMS, Git, VS Code and Postman. Summith did this on Tuesday and can help.
-
-Done when: Tools installed; a "Hello" app runs.
-
-Week 1 · Setup · This month: January: understand CareConnect and who our US buyers are', N'Tools installed; a "Hello" app runs.', '2027-01-07', 3.5, 2),
-(N'QA', N'CC', N'Learn: What does a US buyer expect from quality?', N'What to do: Read about how US healthcare companies check a vendor''s testing (test evidence, sign-off sheets). One page.
-
-Done when: Notes shared.
-
-Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Notes shared.', '2027-01-07', 3.0, 2),
-(N'FOUNDER', N'OPS', N'Money: Friday: money check and December books', N'What to do: Record December bank entries in the ERP and check cash in hand.
-
-Done when: December books done; cash checked.
-
-Week 1 · Money · This month: January: understand CareConnect and who our US buyers are', N'December books done; cash checked.', '2027-01-08', 3.0, 3),
-(N'INTERN1', N'CC', N'Review: Friday: show what you learned', N'What to do: Explain to the team in 10 minutes what CareConnect does. Write 3 things you learned and 3 questions.
-
-Done when: Weekly note posted in the ERP.
-
-Week 1 · Review · This month: January: understand CareConnect and who our US buyers are', N'Weekly note posted in the ERP.', '2027-01-08', 4.5, 2),
-(N'INTERN2', N'CC', N'Learn: Friday: why do hospitals need integration?', N'What to do: Watch 2 or 3 short videos ("what is HL7", "what is FHIR"). Write half a page in your own words on what CareConnect does. Show the team what you learned this week.
-
-Done when: Half-page note shared and weekly note posted.
-
-Week 1 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Half-page note shared and weekly note posted.', '2027-01-08', 4.5, 2),
-(N'QA', N'OPS', N'Review: Friday: first weekly review with the interns', N'What to do: 30 minutes: each intern shows the week; you give 1 good point and 1 thing to improve.
-
-Done when: Weekly notes saved.
-
-Week 1 · Review · This month: January: understand CareConnect and who our US buyers are', N'Weekly notes saved.', '2027-01-08', 3.0, 2),
-(N'FOUNDER', N'CC', N'Market: Make the LinkedIn company page and fix your own profile', N'What to do: Company page with logo, one line and the website link. Update your profile to say what you help US healthcare do.
-
-Done when: Both pages live.
-
-Week 2 · Market · This month: January: understand CareConnect and who our US buyers are', N'Both pages live.', '2027-01-11', 3.0, 2),
-(N'INTERN1', N'CC', N'Build: Run CareConnect on your laptop', N'What to do: Get CareConnect building and running with a local database. Write down every problem and how you fixed it. This becomes our setup guide.
-
-Done when: CareConnect runs locally and your setup notes are saved in the repo.
-
-Week 2 · Build · This month: January: understand CareConnect and who our US buyers are', N'CareConnect runs locally and your setup notes are saved in the repo.', '2027-01-11', 4.5, 2),
-(N'INTERN2', N'CC', N'Learn: Click through CareConnect', N'What to do: Open CareConnect with Summith. List every screen and what it is for. Write every word you do not understand.
-
-Done when: Screen list and word list shared.
-
-Week 2 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Screen list and word list shared.', '2027-01-11', 4.5, 2),
-(N'QA', N'CC', N'Test: Set up the bug list in the ERP', N'What to do: Decide how bugs are logged (title, steps, expected, actual, severity). Show the interns.
-
-Done when: Bug rules shared; first bug logged.
-
-Week 2 · Test · This month: January: understand CareConnect and who our US buyers are', N'Bug rules shared; first bug logged.', '2027-01-11', 3.0, 2),
-(N'FOUNDER', N'VC', N'Product: Explain VisionCare to the team', N'What to do: 20 minutes: what VisionCare does, who uses it (eye clinics, optical shops), what is built.
-
-Done when: Talk done.
-
-Week 2 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Talk done.', '2027-01-12', 1.0, 2),
-(N'FOUNDER', N'OPS', N'Money: Set up how US clients will pay us', N'What to do: Check with the bank how foreign payments come in (SWIFT, or Wise, Payoneer, Skydo). Compare fees. Pick one.
-
-Done when: One way chosen and the account opened or applied for.
-
-Week 2 · Money · This month: January: understand CareConnect and who our US buyers are', N'One way chosen and the account opened or applied for.', '2027-01-12', 3.0, 3),
-(N'INTERN1', N'VC', N'Product: Learn VisionCare and write its 30-second pitch', N'What to do: After Upender''s talk, write a 30-second pitch for VisionCare.
+Week 1 · Test · This month: January: test CareConnect, market it and sign the first client', N'Checklist run; bugs logged.', '2027-01-07', 4.5, 3),
+(N'INTERN2', N'CC', N'Learn: Use CareConnect like a buyer and write your pitch', N'What to do: Click through every screen as if you were buying it, ask Summith anything unclear, and write a 30-second pitch. This ends your learning time (about 10 hours in all); testing starts tomorrow.
 
 Done when: Pitch written.
 
-Week 2 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Pitch written.', '2027-01-12', 1.0, 2),
-(N'INTERN1', N'CC', N'Learn: Read your first HL7 message', N'What to do: An HL7 message is a text block with lines like MSH, PID, PV1. Take 3 sample messages (made-up data) and mark what each part means: who sent it, patient name, date of birth, visit.
+Week 1 · Learn · This month: January: test CareConnect, market it and sign the first client', N'Pitch written.', '2027-01-07', 4.5, 2),
+(N'QA', N'CC', N'Test: Run the checklist and log every bug', N'What to do: Run the full checklist yourself. Log each problem with severity and a screenshot.
 
-Done when: 3 messages explained line by line, shared with Upender.
+Done when: Every problem logged.
 
-Week 2 · Learn · This month: January: understand CareConnect and who our US buyers are', N'3 messages explained line by line, shared with Upender.', '2027-01-12', 3.5, 2),
-(N'INTERN2', N'VC', N'Product: Learn VisionCare and write its 30-second pitch', N'What to do: After Upender''s talk, write a 30-second pitch for VisionCare.
+Week 1 · Test · This month: January: test CareConnect, market it and sign the first client', N'Every problem logged.', '2027-01-07', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Money: Friday: money check and scoreboard', N'What to do: Check the bank balance and spending. Update the scoreboard numbers and share them with the team.
 
-Done when: Pitch written.
+Done when: Money and scoreboard numbers shared.
 
-Week 2 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Pitch written.', '2027-01-12', 1.0, 2),
-(N'INTERN2', N'CC', N'Learn: Read your first HL7 message', N'What to do: Take 3 made-up sample messages and mark what each line means.
+Week 1 · Money · This month: January: test CareConnect, market it and sign the first client', N'Money and scoreboard numbers shared.', '2027-01-08', 3.0, 2),
+(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show what you found and what you would fix first.
 
-Done when: 3 messages explained, shared with Upender.
+Done when: Shown to the team.
 
-Week 2 · Learn · This month: January: understand CareConnect and who our US buyers are', N'3 messages explained, shared with Upender.', '2027-01-12', 3.5, 2),
-(N'QA', N'VC', N'Product: Learn VisionCare and write its 30-second pitch', N'What to do: Listen to Upender''s talk and write a 30-second pitch for VisionCare.
-
-Done when: Pitch written.
-
-Week 2 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Pitch written.', '2027-01-12', 1.0, 2),
-(N'QA', N'CC', N'Learn: Learn HL7 and FHIR basics alongside the interns', N'What to do: Same videos and samples. You need this to test well.
-
-Done when: You can read a simple HL7 message.
-
-Week 2 · Learn · This month: January: understand CareConnect and who our US buyers are', N'You can read a simple HL7 message.', '2027-01-12', 3.0, 2),
-(N'FOUNDER', N'OPS', N'Review: Short week: founders'' check-in', N'What to do: 30 minutes with the QA founder: what went well, what to change.
-
-Done when: Notes saved.
-
-Week 2 · Review · This month: January: understand CareConnect and who our US buyers are', N'Notes saved.', '2027-01-13', 3.0, 2),
-(N'INTERN1', N'CC', N'Review: Short week: show and tell', N'What to do: Show your setup notes and the explained messages.
-
-Done when: Weekly note posted.
-
-Week 2 · Review · This month: January: understand CareConnect and who our US buyers are', N'Weekly note posted.', '2027-01-13', 4.5, 2),
-(N'INTERN2', N'CC', N'Review: Short week: show and tell', N'What to do: Show what you learned.
-
-Done when: Weekly note posted.
-
-Week 2 · Review · This month: January: understand CareConnect and who our US buyers are', N'Weekly note posted.', '2027-01-13', 4.5, 2),
-(N'QA', N'OPS', N'Review: Short week: weekly review with the interns', N'What to do: Show and tell.
-
-Done when: Notes saved.
-
-Week 2 · Review · This month: January: understand CareConnect and who our US buyers are', N'Notes saved.', '2027-01-13', 3.0, 2),
-(N'FOUNDER', N'OPS', N'Money: File the LUT for export of services on the GST portal', N'What to do: Selling to US clients is "export of services". With an LUT you do not charge GST on those invoices. File it (a tax helper can do it for a small fee).
-
-Done when: LUT filed and acknowledgement saved.
-
-Week 3 · Money · This month: January: understand CareConnect and who our US buyers are', N'LUT filed and acknowledgement saved.', '2027-01-18', 3.0, 3),
-(N'INTERN1', N'CC', N'Learn: Git the way our team uses it', N'What to do: Practise branch, commit, push, pull request and answering review comments in a practice repo.
-
-Done when: One practice pull request merged.
-
-Week 3 · Learn · This month: January: understand CareConnect and who our US buyers are', N'One practice pull request merged.', '2027-01-18', 4.5, 2),
-(N'INTERN2', N'CC', N'Learn: Your role: testing and finding leads', N'What to do: Sit with both founders. You will test CareConnect and help find US leads, plus some coding. Agree how you will log bugs and leads in the ERP.
-
-Done when: You know where bugs and leads go in the ERP.
-
-Week 3 · Learn · This month: January: understand CareConnect and who our US buyers are', N'You know where bugs and leads go in the ERP.', '2027-01-18', 4.5, 2),
-(N'QA', N'CC', N'Test: Write the first CareConnect test checklist', N'What to do: 15 checks for receiving, viewing and sending a message.
-
-Done when: Checklist saved.
-
-Week 3 · Test · This month: January: understand CareConnect and who our US buyers are', N'Checklist saved.', '2027-01-18', 3.0, 2),
-(N'FOUNDER', N'AMS', N'Product: Explain Government AMS to the team', N'What to do: 20 minutes: what AMS does (government asset and advertisement management), who buys it, how government buying works (GeM, tenders).
-
-Done when: Talk done.
-
-Week 3 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Talk done.', '2027-01-19', 1.0, 2),
-(N'FOUNDER', N'CC', N'Market: Website: one simple page for CareConnect', N'What to do: One page: problem, what CareConnect does, 3 screenshots, "Book a call" button. Keep it simple; better live than perfect.
-
-Done when: Page live.
-
-Week 3 · Market · This month: January: understand CareConnect and who our US buyers are', N'Page live.', '2027-01-19', 3.0, 2),
-(N'INTERN1', N'CC', N'Market: Find 3 CareConnect competitors and how they sell', N'What to do: Find 3 companies that sell HL7/FHIR integration to US clinics. Note their price (if shown), who they target and one thing we do better.
-
-Done when: 3 competitors noted in a shared doc.
-
-Week 3 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'3 competitors noted in a shared doc.', '2027-01-19', 1.0, 2),
-(N'INTERN1', N'CC', N'Learn: FHIR in one day', N'What to do: FHIR is the newer, web-style way to share health data (JSON). Use Postman to read a Patient and an Observation from a free public FHIR test server.
-
-Done when: Postman collection with 5 working requests shared.
-
-Week 3 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Postman collection with 5 working requests shared.', '2027-01-19', 3.5, 2),
-(N'INTERN2', N'CC', N'Market: Find 3 CareConnect competitors and how they sell', N'What to do: Find 3 companies that sell HL7/FHIR integration to US clinics. Note their price (if shown), who they target and one thing we do better.
-
-Done when: 3 competitors noted in a shared doc.
-
-Week 3 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'3 competitors noted in a shared doc.', '2027-01-19', 1.0, 2),
-(N'INTERN2', N'CC', N'Test: Testing basics', N'What to do: Learn the basics: test case, expected vs actual, steps to repeat, severity. Write 10 test cases for receiving a message.
+Week 1 · Review · This month: January: test CareConnect, market it and sign the first client', N'Shown to the team.', '2027-01-08', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Testing basics: write 10 test cases', N'What to do: Learn test case, expected vs actual, steps to repeat, severity. Write 10 test cases for the demo.
 
 Done when: 10 test cases saved.
 
-Week 3 · Test · This month: January: understand CareConnect and who our US buyers are', N'10 test cases saved.', '2027-01-19', 3.5, 2),
-(N'QA', N'AMS', N'Product: Learn Government AMS and write its 30-second pitch', N'What to do: Write a 30-second pitch for AMS.
+Week 1 · Test · This month: January: test CareConnect, market it and sign the first client', N'10 test cases saved.', '2027-01-08', 4.5, 2),
+(N'QA', N'OPS', N'Review: Friday review: bugs and leads', N'What to do: With both interns: bugs found and fixed, leads found. Agree next week''s top 3 fixes.
 
-Done when: Pitch written.
+Done when: Review notes saved.
 
-Week 3 · Product · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Pitch written.', '2027-01-19', 1.0, 2),
-(N'QA', N'CC', N'Market: Plan our LinkedIn posts', N'What to do: A simple plan: 1 post a week for 3 months, with topics.
+Week 1 · Review · This month: January: test CareConnect, market it and sign the first client', N'Review notes saved.', '2027-01-08', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Send 15 personal messages', N'What to do: Write to 15 people from the hot list. Short, personal: what problem we fix and a request for a 20-minute call. No mass messages.
 
-Done when: Topic list agreed with Upender.
+Done when: 15 messages sent and logged.
 
-Week 3 · Market · This month: January: understand CareConnect and who our US buyers are', N'Topic list agreed with Upender.', '2027-01-19', 3.0, 2),
-(N'FOUNDER', N'CC', N'Learn: Learn how US healthcare buys software', N'What to do: Read about how small US labs and clinics choose vendors, what they ask (HIPAA, BAA, security questions). One page of notes.
+Week 2 · Sales · This month: January: test CareConnect, market it and sign the first client', N'15 messages sent and logged.', '2027-01-11', 3.0, 3),
+(N'INTERN1', N'CC', N'Build: Fix the top 2 demo bugs', N'What to do: Fix the two bugs the QA manager marked most important. Small, tested changes.
 
-Done when: Notes shared with the team.
+Done when: 2 bugs fixed and retested.
 
-Week 3 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Notes shared with the team.', '2027-01-20', 3.0, 2),
-(N'INTERN1', N'CC', N'Learn: Follow one message through CareConnect', N'What to do: Send a sample HL7 message into CareConnect and follow it: where it is received, stored, changed and sent out. Draw the path.
+Week 2 · Build · This month: January: test CareConnect, market it and sign the first client', N'2 bugs fixed and retested.', '2027-01-11', 4.5, 3),
+(N'INTERN2', N'CC', N'Test: Run the demo checklist', N'What to do: Run the checklist and log every bug with a screenshot.
 
-Done when: A simple drawing of the message path shared with Upender.
+Done when: Checklist run; bugs logged.
 
-Week 3 · Learn · This month: January: understand CareConnect and who our US buyers are', N'A simple drawing of the message path shared with Upender.', '2027-01-20', 4.5, 2),
-(N'INTERN2', N'CC', N'Test: Try to break CareConnect', N'What to do: Send odd messages: missing fields, wrong dates, very long names, empty message. Log each problem with steps.
+Week 2 · Test · This month: January: test CareConnect, market it and sign the first client', N'Checklist run; bugs logged.', '2027-01-11', 4.5, 3),
+(N'QA', N'CC', N'Market: Write the call script and 5 standard answers', N'What to do: A short call script for Upender, and ready answers on: security and HIPAA, price, timeline, support, what happens after the pilot.
 
-Done when: Problems logged as bugs in the ERP.
+Done when: Script and answers saved in Documents.
 
-Week 3 · Test · This month: January: understand CareConnect and who our US buyers are', N'Problems logged as bugs in the ERP.', '2027-01-20', 4.5, 2),
-(N'QA', N'CC', N'Test: Set up a clean test environment', N'What to do: A separate database and copy of CareConnect only for testing.
+Week 2 · Market · This month: January: test CareConnect, market it and sign the first client', N'Script and answers saved in Documents.', '2027-01-11', 3.0, 3),
+(N'FOUNDER', N'VC', N'Sales: India: visit 5 eye clinics or optical shops', N'What to do: Use Sricharan''s list later; for now pick 5 near you in Hyderabad. Show VisionCare on your laptop and offer the 30-day trial at the launch price.
 
-Done when: Test environment ready.
+Done when: 5 visits logged in the CRM with next steps.
 
-Week 3 · Test · This month: January: understand CareConnect and who our US buyers are', N'Test environment ready.', '2027-01-20', 3.0, 2),
-(N'FOUNDER', N'CC', N'Sales: Book a calendar link for US calls', N'What to do: Make a free calendar link with slots in US mornings (our evening, about 7:30 to 10:30 pm IST).
+Week 2 · Sales · This month: January: test CareConnect, market it and sign the first client', N'5 visits logged in the CRM with next steps.', '2027-01-12', 3.0, 3),
+(N'INTERN1', N'CC', N'Build: Load realistic demo data', N'What to do: Add sample HL7 and FHIR messages that look like a real US clinic, so the demo tells a story.
 
-Done when: Link on the website and LinkedIn.
+Done when: Demo data loads in one step.
 
-Week 3 · Sales · This month: January: understand CareConnect and who our US buyers are', N'Link on the website and LinkedIn.', '2027-01-21', 3.0, 3),
-(N'INTERN1', N'CC', N'Build: Your first small fix', N'What to do: Take a small task from the QA founder (a label, a validation message, a log line). Fix it on a branch and open a pull request.
+Week 2 · Build · This month: January: test CareConnect, market it and sign the first client', N'Demo data loads in one step.', '2027-01-12', 4.5, 3),
+(N'INTERN2', N'CC', N'Sales: Find 25 US leads', N'What to do: Small US clinics, labs and health apps that need data connections. Name, size, systems they use, and a contact person. Add to the CRM.
 
-Done when: First real pull request merged.
+Done when: 25 leads in the CRM.
 
-Week 3 · Build · This month: January: understand CareConnect and who our US buyers are', N'First real pull request merged.', '2027-01-21', 4.5, 2),
-(N'INTERN2', N'CC', N'Market: Who would buy CareConnect in the US?', N'What to do: With Upender, list 5 kinds of buyers: small labs, imaging centres, clinics, telehealth apps, health-tech startups. For each: what data they need to share.
+Week 2 · Sales · This month: January: test CareConnect, market it and sign the first client', N'25 leads in the CRM.', '2027-01-12', 4.5, 3),
+(N'QA', N'CC', N'Market: Plan 3 LinkedIn posts for January', N'What to do: The problem we solve, a short demo clip, and the pilot offer. Write them and pick the dates.
 
-Done when: One-page buyer list shared.
+Done when: 3 posts written.
 
-Week 3 · Market · This month: January: understand CareConnect and who our US buyers are', N'One-page buyer list shared.', '2027-01-21', 4.5, 2),
-(N'QA', N'OPS', N'Team: Check Sricharan''s first bugs', N'What to do: Review the bugs logged; teach how to write them better.
+Week 2 · Market · This month: January: test CareConnect, market it and sign the first client', N'3 posts written.', '2027-01-12', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Follow up and book calls', N'What to do: Follow up everyone who has not answered. Book every call you can into your calendar link.
 
-Done when: Feedback given.
+Done when: Calls booked and logged.
 
-Week 3 · Team · This month: January: understand CareConnect and who our US buyers are', N'Feedback given.', '2027-01-21', 3.0, 2),
-(N'FOUNDER', N'OPS', N'Money: Friday: weekly money check', N'What to do: Record bank entries; check spend against ₹35,000 a month.
+Week 2 · Sales · This month: January: test CareConnect, market it and sign the first client', N'Calls booked and logged.', '2027-01-13', 3.0, 3),
+(N'INTERN1', N'CC', N'Review: Short week: show and tell', N'What to do: Show the demo with the new data.
 
-Done when: Books up to date.
+Done when: Shown to the team.
 
-Week 3 · Money · This month: January: understand CareConnect and who our US buyers are', N'Books up to date.', '2027-01-22', 3.0, 3),
-(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show the message path drawing and your first fix.
+Week 2 · Review · This month: January: test CareConnect, market it and sign the first client', N'Shown to the team.', '2027-01-13', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Short week: show and tell', N'What to do: Show your leads and bugs.
 
-Done when: Weekly note posted.
+Done when: Shown to the team.
 
-Week 3 · Review · This month: January: understand CareConnect and who our US buyers are', N'Weekly note posted.', '2027-01-22', 4.5, 2),
-(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Show your bugs and buyer list.
+Week 2 · Review · This month: January: test CareConnect, market it and sign the first client', N'Shown to the team.', '2027-01-13', 4.5, 2),
+(N'QA', N'OPS', N'Review: Short-week review', N'What to do: Bugs fixed this week, leads found, calls booked.
 
-Done when: Weekly note posted.
+Done when: Review notes saved.
 
-Week 3 · Review · This month: January: understand CareConnect and who our US buyers are', N'Weekly note posted.', '2027-01-22', 4.5, 2),
-(N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
+Week 2 · Review · This month: January: test CareConnect, market it and sign the first client', N'Review notes saved.', '2027-01-13', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: First discovery calls', N'What to do: Use the call script from the QA manager. Ask about their pain before showing anything. Note budget, timeline and who decides.
 
-Done when: Notes saved.
+Done when: Notes for every call in the CRM.
 
-Week 3 · Review · This month: January: understand CareConnect and who our US buyers are', N'Notes saved.', '2027-01-22', 3.0, 2),
-(N'FOUNDER', N'CC', N'Learn: Make a simple security and HIPAA sheet for buyers', N'What to do: One page: how we keep data safe, where it is stored, who can see it, that we sign a BAA.
+Week 3 · Sales · This month: January: test CareConnect, market it and sign the first client', N'Notes for every call in the CRM.', '2027-01-18', 3.0, 3),
+(N'INTERN1', N'CC', N'Build: Fix the bugs from the dry run', N'What to do: Fix every blocker from the dry run.
 
-Done when: Sheet ready to send to leads.
+Done when: No blocker left open.
 
-Week 4 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Sheet ready to send to leads.', '2027-01-25', 3.0, 2),
-(N'INTERN1', N'CC', N'Learn: Words list: healthcare integration glossary', N'What to do: Make a glossary of 30 words with one simple line each: HL7, FHIR, ADT, ORU, ORM, ACK, MLLP, EHR, EMR, LIS, PHI, HIPAA and so on.
+Week 3 · Build · This month: January: test CareConnect, market it and sign the first client', N'No blocker left open.', '2027-01-18', 4.5, 3),
+(N'INTERN2', N'CC', N'Sales: Find 25 more leads and the decision makers', N'What to do: 25 more leads. For each, find the person who decides on LinkedIn.
 
-Done when: Glossary saved in the shared folder for the whole team.
+Done when: 50 leads with a named contact.
 
-Week 4 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Glossary saved in the shared folder for the whole team.', '2027-01-25', 4.5, 2),
-(N'INTERN2', N'CC', N'Learn: Healthcare integration glossary (with Summith)', N'What to do: Add 15 words to the team glossary, focusing on business words: EHR, LIS, RIS, PHI, HIPAA, BAA, interface, go-live.
+Week 3 · Sales · This month: January: test CareConnect, market it and sign the first client', N'50 leads with a named contact.', '2027-01-18', 4.5, 3),
+(N'QA', N'CC', N'Test: Full demo dry run', N'What to do: Run the whole demo with both interns as the buyer. It must pass with no blocker.
 
-Done when: Glossary updated.
+Done when: Dry run passes or blockers logged.
 
-Week 4 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Glossary updated.', '2027-01-25', 4.5, 2),
-(N'QA', N'CC', N'Market: Help Upender with the website page', N'What to do: Screenshots, simple words, check it on a phone.
+Week 3 · Test · This month: January: test CareConnect, market it and sign the first client', N'Dry run passes or blockers logged.', '2027-01-18', 3.0, 3),
+(N'FOUNDER', N'CC', N'Market: Launch CareConnect on LinkedIn', N'What to do: Publish the one-page website and a launch post: the problem, a demo clip, the pilot offer. Ask the team to share it.
 
-Done when: Page checked and fixed.
+Done when: Website live and post published.
 
-Week 4 · Market · This month: January: understand CareConnect and who our US buyers are', N'Page checked and fixed.', '2027-01-25', 3.0, 2),
-(N'FOUNDER', N'CC', N'Market: Fix your LinkedIn profile for US healthcare buyers', N'What to do: Headline that says what we help with, a clear photo, company page linked, a short "about".
+Week 3 · Market · This month: January: test CareConnect, market it and sign the first client', N'Website live and post published.', '2027-01-19', 3.0, 3),
+(N'INTERN1', N'CC', N'Market: Help record the demo video', N'What to do: Prepare the screens and data for the 2-minute video.
 
-Done when: Profile updated.
+Done when: Video recorded.
 
-Week 4 · Market · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Profile updated.', '2027-01-27', 1.0, 2),
-(N'FOUNDER', N'CC', N'Sales: Write the first outreach messages', N'What to do: 3 short LinkedIn messages and 1 email. Friendly, about their problem, no hard selling.
+Week 3 · Market · This month: January: test CareConnect, market it and sign the first client', N'Video recorded.', '2027-01-19', 4.5, 2),
+(N'INTERN2', N'VC', N'Sales: List 20 eye clinics and optical shops in Hyderabad', N'What to do: For Upender''s VisionCare visits: name, area, phone, owner''s name.
 
-Done when: Messages ready, saved in the shared folder.
+Done when: 20 in the CRM.
 
-Week 4 · Sales · This month: January: understand CareConnect and who our US buyers are', N'Messages ready, saved in the shared folder.', '2027-01-27', 3.0, 3),
-(N'INTERN1', N'CC', N'Market: Make or fix your LinkedIn profile', N'What to do: Add your internship, a photo, and follow the company page.
+Week 3 · Sales · This month: January: test CareConnect, market it and sign the first client', N'20 in the CRM.', '2027-01-19', 4.5, 3),
+(N'QA', N'CC', N'Market: Record a 2-minute demo video', N'What to do: Record the demo flow with Summith. Keep it to 2 minutes with a clear end: the pilot offer.
 
-Done when: Profile updated.
+Done when: Video saved and shared with Upender.
 
-Week 4 · Market · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Profile updated.', '2027-01-27', 1.0, 2),
-(N'INTERN1', N'CC', N'Build: Fix 2 bugs from the bug list', N'What to do: Pick 2 bugs the QA founder or Sricharan logged. Fix and test them.
+Week 3 · Market · This month: January: test CareConnect, market it and sign the first client', N'Video saved and shared with Upender.', '2027-01-19', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Run demos and send offers the same day', N'What to do: Show the demo to everyone who said yes. Send the pilot offer within the same day.
 
-Done when: 2 pull requests merged; bugs closed in the ERP.
+Done when: Demos done and offers sent.
 
-Week 4 · Build · This month: January: understand CareConnect and who our US buyers are', N'2 pull requests merged; bugs closed in the ERP.', '2027-01-27', 3.5, 2),
-(N'INTERN2', N'CC', N'Market: Make or fix your LinkedIn profile', N'What to do: Add your internship, a photo, and follow the company page.
+Week 3 · Sales · This month: January: test CareConnect, market it and sign the first client', N'Demos done and offers sent.', '2027-01-20', 3.0, 3),
+(N'INTERN1', N'CC', N'Build: Make a one-click demo reset', N'What to do: A script that puts the demo back to a clean start before every call.
 
-Done when: Profile updated.
+Done when: Reset works in one step.
 
-Week 4 · Market · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Profile updated.', '2027-01-27', 1.0, 2),
-(N'INTERN2', N'CC', N'Market: Find 25 US leads', N'What to do: Use LinkedIn and Google to find 25 small US labs, clinics or health-tech startups. Note name, website, city, size, the person to contact and why they may need us.
+Week 3 · Build · This month: January: test CareConnect, market it and sign the first client', N'Reset works in one step.', '2027-01-20', 4.5, 3),
+(N'INTERN2', N'CC', N'Test: Help with the demo sign-off', N'What to do: Run the checklist again on the demo build with the QA manager.
 
-Done when: 25 leads entered in the ERP CRM.
+Done when: Checklist passes.
 
-Week 4 · Market · This month: January: understand CareConnect and who our US buyers are', N'25 leads entered in the ERP CRM.', '2027-01-27', 3.5, 2),
-(N'QA', N'CC', N'Market: Fix your LinkedIn profile', N'What to do: Headline with your role at Abhi Ram Software Solutions, photo, company page linked.
+Week 3 · Test · This month: January: test CareConnect, market it and sign the first client', N'Checklist passes.', '2027-01-20', 4.5, 3),
+(N'QA', N'CC', N'Test: Retest fixes and sign off the demo build', N'What to do: Retest every fixed bug. When the checklist passes, mark this build as the demo build.
 
-Done when: Profile updated.
+Done when: Demo build signed off.
 
-Week 4 · Market · Weekly growth task (about 1 hour) · This month: January: understand CareConnect and who our US buyers are', N'Profile updated.', '2027-01-27', 1.0, 2),
-(N'QA', N'CC', N'Test: Test the website and calendar link', N'What to do: Book a test call; check forms work.
+Week 3 · Test · This month: January: test CareConnect, market it and sign the first client', N'Demo build signed off.', '2027-01-20', 3.0, 3),
+(N'FOUNDER', N'VC', N'Sales: India: second round of VisionCare visits', N'What to do: Go back to the clinics that were interested and to 5 new ones from Sricharan''s list. Ask for a yes to the paid trial.
 
-Done when: All links and forms work.
+Done when: Visits logged; at least one trial agreed or a clear no.
 
-Week 4 · Test · This month: January: understand CareConnect and who our US buyers are', N'All links and forms work.', '2027-01-27', 3.0, 2),
-(N'FOUNDER', N'CC', N'Sales: Check Sricharan''s first 25 leads', N'What to do: Are they the right buyer type? Pick the 10 best to contact first.
+Week 3 · Sales · This month: January: test CareConnect, market it and sign the first client', N'Visits logged; at least one trial agreed or a clear no.', '2027-01-21', 3.0, 3),
+(N'INTERN1', N'CC', N'Test: Test the demo on a fresh machine', N'What to do: Install and run the demo on another laptop or browser. Fix what breaks.
 
-Done when: Top 10 marked in the CRM.
+Done when: Demo runs on a fresh machine.
 
-Week 4 · Sales · This month: January: understand CareConnect and who our US buyers are', N'Top 10 marked in the CRM.', '2027-01-28', 3.0, 3),
-(N'INTERN1', N'CC', N'Learn: Learn what US clients worry about: HIPAA in simple words', N'What to do: Read a beginner guide to HIPAA. Write 10 do and don''t rules for our team (example: never use real patient data on laptops).
+Week 3 · Test · This month: January: test CareConnect, market it and sign the first client', N'Demo runs on a fresh machine.', '2027-01-21', 4.5, 3),
+(N'INTERN2', N'CC', N'Sales: Send 20 connection requests', N'What to do: Send Upender''s short message to 20 decision makers from your list.
 
-Done when: 10 rules shared and agreed with Upender.
+Done when: 20 requests sent and logged.
 
-Week 4 · Learn · This month: January: understand CareConnect and who our US buyers are', N'10 rules shared and agreed with Upender.', '2027-01-28', 4.5, 2),
-(N'INTERN2', N'CC', N'Learn: HIPAA in simple words', N'What to do: Read a beginner guide. Note what a BAA is and why US clients ask for it.
+Week 3 · Sales · This month: January: test CareConnect, market it and sign the first client', N'20 requests sent and logged.', '2027-01-21', 4.5, 3),
+(N'QA', N'CC', N'Market: Post and comment on LinkedIn', N'What to do: Publish the next post. Leave 10 useful comments in US health IT groups.
 
-Done when: Short note shared with Upender.
+Done when: Post live and 10 comments.
 
-Week 4 · Learn · This month: January: understand CareConnect and who our US buyers are', N'Short note shared with Upender.', '2027-01-28', 4.5, 2),
-(N'QA', N'CC', N'Test: Log every open problem from month 1', N'What to do: Go through notes and make sure every known problem is a bug in the ERP with an owner.
+Week 3 · Market · This month: January: test CareConnect, market it and sign the first client', N'Post live and 10 comments.', '2027-01-21', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Money: Friday: get ready to take payment', N'What to do: Check the LUT for export of services is filed. Set up how a US client pays (bank transfer or a payment service). Prepare an invoice template.
 
-Done when: Bug list complete.
+Done when: Payment route ready and invoice template saved.
 
-Week 4 · Test · This month: January: understand CareConnect and who our US buyers are', N'Bug list complete.', '2027-01-28', 3.0, 2),
-(N'FOUNDER', N'OPS', N'Team: Month 1 reviews with both interns', N'What to do: 20 minutes each: what they learned, what was hard, what to change.
+Week 3 · Money · This month: January: test CareConnect, market it and sign the first client', N'Payment route ready and invoice template saved.', '2027-01-22', 3.0, 3),
+(N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show the reset script and fixes.
 
-Done when: Notes saved in the ERP.
+Done when: Shown to the team.
 
-Week 4 · Team · This month: January: understand CareConnect and who our US buyers are', N'Notes saved in the ERP.', '2027-01-29', 3.0, 2),
-(N'INTERN1', N'CC', N'Review: Month 1 review: explain CareConnect without notes', N'What to do: Explain CareConnect end to end to both founders in 15 minutes. Talk about what was hard.
+Week 3 · Review · This month: January: test CareConnect, market it and sign the first client', N'Shown to the team.', '2027-01-22', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Scoreboard numbers and bugs.
 
-Done when: Month 1 review notes saved in the ERP.
+Done when: Shown to the team.
 
-Week 4 · Review · This month: January: understand CareConnect and who our US buyers are', N'Month 1 review notes saved in the ERP.', '2027-01-29', 4.5, 2),
-(N'INTERN2', N'CC', N'Review: Month 1 review', N'What to do: Explain CareConnect and our buyers to both founders without notes.
+Week 3 · Review · This month: January: test CareConnect, market it and sign the first client', N'Shown to the team.', '2027-01-22', 4.5, 2),
+(N'QA', N'OPS', N'Review: Friday review', N'What to do: Scoreboard and bug list check with the interns.
 
-Done when: Month 1 review notes saved.
+Done when: Review notes saved.
 
-Week 4 · Review · This month: January: understand CareConnect and who our US buyers are', N'Month 1 review notes saved.', '2027-01-29', 4.5, 2),
-(N'QA', N'OPS', N'Team: Month 1 reviews with both interns (with Upender)', N'What to do: 20 minutes each.
+Week 3 · Review · This month: January: test CareConnect, market it and sign the first client', N'Review notes saved.', '2027-01-22', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Follow up every open offer', N'What to do: Call or message every lead with an open offer. Answer their questions on security, price and timeline using the standard answers.
 
-Done when: Notes saved.
+Done when: Every open offer has a next step.
 
-Week 4 · Team · This month: January: understand CareConnect and who our US buyers are', N'Notes saved.', '2027-01-29', 3.0, 2),
+Week 4 · Sales · This month: January: test CareConnect, market it and sign the first client', N'Every open offer has a next step.', '2027-01-25', 3.0, 3),
+(N'INTERN1', N'CC', N'Build: Get ready for a client''s sample messages', N'What to do: Make it easy to load a prospect''s own sample messages into the demo.
+
+Done when: A sample file loads without code changes.
+
+Week 4 · Build · This month: January: test CareConnect, market it and sign the first client', N'A sample file loads without code changes.', '2027-01-25', 4.5, 3),
+(N'INTERN2', N'CC', N'Test: Retest fixes and keep a regression list', N'What to do: Retest every fixed bug and add it to a regression list.
+
+Done when: Regression list saved.
+
+Week 4 · Test · This month: January: test CareConnect, market it and sign the first client', N'Regression list saved.', '2027-01-25', 4.5, 3),
+(N'QA', N'CC', N'Sales: Take notes on Upender''s calls', N'What to do: Join the calls, take notes and update the CRM straight after.
+
+Done when: CRM updated after every call.
+
+Week 4 · Sales · This month: January: test CareConnect, market it and sign the first client', N'CRM updated after every call.', '2027-01-25', 3.0, 3),
+(N'FOUNDER', N'CC', N'Sales: Close day: get the first signature', N'What to do: Push the warmest lead (CareConnect or VisionCare) to a yes: agree the start date and get the order or agreement signed.
+
+Done when: At least one signed client, or the reason it did not happen written down.
+
+Week 4 · Sales · This month: January: test CareConnect, market it and sign the first client', N'At least one signed client, or the reason it did not happen written down.', '2027-01-27', 3.0, 3),
+(N'INTERN1', N'CC', N'Test: Test with a prospect''s samples', N'What to do: Run the prospect''s samples (or public US samples) and note any gaps.
+
+Done when: Gap list shared with Upender.
+
+Week 4 · Test · This month: January: test CareConnect, market it and sign the first client', N'Gap list shared with Upender.', '2027-01-27', 4.5, 3),
+(N'INTERN2', N'CC', N'Sales: Follow up and log replies', N'What to do: Follow up your connections and log every reply in the CRM.
+
+Done when: Replies logged.
+
+Week 4 · Sales · This month: January: test CareConnect, market it and sign the first client', N'Replies logged.', '2027-01-27', 4.5, 3),
+(N'QA', N'CC', N'Test: Prepare the client test plan', N'What to do: Write how we will test the first client''s messages or data in week 1 of the pilot.
+
+Done when: Client test plan saved.
+
+Week 4 · Test · This month: January: test CareConnect, market it and sign the first client', N'Client test plan saved.', '2027-01-27', 3.0, 3),
+(N'FOUNDER', N'OPS', N'Money: Invoice the first client and plan the start', N'What to do: Raise the first invoice. Plan the first two weeks of the client''s work with the QA manager.
+
+Done when: Invoice sent and start plan shared.
+
+Week 4 · Money · This month: January: test CareConnect, market it and sign the first client', N'Invoice sent and start plan shared.', '2027-01-28', 3.0, 3),
+(N'INTERN1', N'CC', N'Market: Write a LinkedIn post about what you built', N'What to do: A short post about making the demo. Upender checks it before you post.
+
+Done when: Post published.
+
+Week 4 · Market · This month: January: test CareConnect, market it and sign the first client', N'Post published.', '2027-01-28', 4.5, 2),
+(N'INTERN2', N'CC', N'Test: Test the client start steps', N'What to do: Walk through what a new client does in week 1 and note anything confusing.
+
+Done when: Notes shared with the QA manager.
+
+Week 4 · Test · This month: January: test CareConnect, market it and sign the first client', N'Notes shared with the QA manager.', '2027-01-28', 4.5, 3),
+(N'QA', N'CC', N'Market: Write a case study template', N'What to do: One page: client problem, what we did, result. Ready to fill in after the pilot.
+
+Done when: Template saved.
+
+Week 4 · Market · This month: January: test CareConnect, market it and sign the first client', N'Template saved.', '2027-01-28', 3.0, 2),
+(N'FOUNDER', N'OPS', N'Review: Month 1 review', N'What to do: Review the scoreboard: contacted, calls, demos, offers, signed. Decide what to change in February.
+
+Done when: Review notes saved.
+
+Week 4 · Review · This month: January: test CareConnect, market it and sign the first client', N'Review notes saved.', '2027-01-29', 3.0, 2),
+(N'INTERN1', N'CC', N'Review: Month 1 review: give the demo yourself', N'What to do: Give the full demo to the founders without notes.
+
+Done when: Demo given.
+
+Week 4 · Review · This month: January: test CareConnect, market it and sign the first client', N'Demo given.', '2027-01-29', 4.5, 2),
+(N'INTERN2', N'CC', N'Review: Month 1 review', N'What to do: What you tested, leads found, replies received.
+
+Done when: Review done.
+
+Week 4 · Review · This month: January: test CareConnect, market it and sign the first client', N'Review done.', '2027-01-29', 4.5, 2),
+(N'QA', N'OPS', N'Team: Month 1 reviews with both interns', N'What to do: With Upender: what each intern did, what went well, next month''s focus.
+
+Done when: Notes saved for each intern.
+
+Week 4 · Team · This month: January: test CareConnect, market it and sign the first client', N'Notes saved for each intern.', '2027-01-29', 3.0, 2),
 (N'FOUNDER', N'OPS', N'Money: Pay January stipends and file the GST return', N'What to do: Pay both interns ₹10,000 by the 5th and record it in the ERP. File the GST return (nil if no sales) with the tax helper.
 
 Done when: Stipends paid and recorded; GST filed.
 
-Week 5 · Money · This month: February: make the demo and start finding US leads', N'Stipends paid and recorded; GST filed.', '2027-02-01', 3.0, 3),
+Week 5 · Money · This month: February: start the first client and find more US leads', N'Stipends paid and recorded; GST filed.', '2027-02-01', 3.0, 3),
 (N'INTERN1', N'CC', N'Learn: Agree the demo with Upender', N'What to do: We need a demo for US leads by March. Agree the demo story: a lab sends results (HL7), CareConnect turns them into FHIR and sends them to a clinic app. List what works and what is missing.
 
 Done when: Missing pieces added as tasks in the ERP.
 
-Week 5 · Learn · This month: February: make the demo and start finding US leads', N'Missing pieces added as tasks in the ERP.', '2027-02-01', 4.5, 2),
+Week 5 · Learn · This month: February: start the first client and find more US leads', N'Missing pieces added as tasks in the ERP.', '2027-02-01', 4.5, 2),
 (N'INTERN2', N'CC', N'Test: Make a test plan for the demo', N'What to do: List every step of the demo story and what should happen.
 
 Done when: Demo test plan saved.
 
-Week 5 · Test · This month: February: make the demo and start finding US leads', N'Demo test plan saved.', '2027-02-01', 4.5, 2),
+Week 5 · Test · This month: February: start the first client and find more US leads', N'Demo test plan saved.', '2027-02-01', 4.5, 2),
 (N'QA', N'CC', N'Test: Review the demo task list', N'What to do: Add "done when" to every demo task.
 
 Done when: Every demo task has a clear done line.
 
-Week 5 · Test · This month: February: make the demo and start finding US leads', N'Every demo task has a clear done line.', '2027-02-01', 3.0, 2),
+Week 5 · Test · This month: February: start the first client and find more US leads', N'Every demo task has a clear done line.', '2027-02-01', 3.0, 2),
 (N'FOUNDER', N'CC', N'Advertise: Decide our look and words', N'What to do: One page: logo, 2 colours, one line, and 5 words we always use. Share with everyone.
 
 Done when: Brand page shared.
 
-Week 5 · Advertise · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'Brand page shared.', '2027-02-02', 1.0, 2),
+Week 5 · Advertise · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'Brand page shared.', '2027-02-02', 1.0, 2),
 (N'FOUNDER', N'CC', N'Product: Agree the demo story with Summith', N'What to do: Demo: a lab sends results (HL7), CareConnect turns them into FHIR and sends them to a clinic app. List what''s missing.
 
 Done when: Demo task list in the ERP.
 
-Week 5 · Product · This month: February: make the demo and start finding US leads', N'Demo task list in the ERP.', '2027-02-02', 3.0, 2),
+Week 5 · Product · This month: February: start the first client and find more US leads', N'Demo task list in the ERP.', '2027-02-02', 3.0, 2),
 (N'INTERN1', N'CC', N'Advertise: Share the company page with your network', N'What to do: Invite 30 friends, classmates and teachers to follow the company page.
 
 Done when: 30 invites sent.
 
-Week 5 · Advertise · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'30 invites sent.', '2027-02-02', 1.0, 2),
+Week 5 · Advertise · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'30 invites sent.', '2027-02-02', 1.0, 2),
 (N'INTERN1', N'CC', N'Build: Demo piece 1: receive an HL7 message and show it nicely', N'What to do: A screen that shows the received message as a readable table, not raw text.
 
 Done when: Works with 5 sample messages; merged.
 
-Week 5 · Build · This month: February: make the demo and start finding US leads', N'Works with 5 sample messages; merged.', '2027-02-02', 3.5, 2),
+Week 5 · Build · This month: February: start the first client and find more US leads', N'Works with 5 sample messages; merged.', '2027-02-02', 3.5, 2),
 (N'INTERN2', N'CC', N'Advertise: Share the company page with your network', N'What to do: Invite 30 friends, classmates and teachers to follow the company page.
 
 Done when: 30 invites sent.
 
-Week 5 · Advertise · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'30 invites sent.', '2027-02-02', 1.0, 2),
+Week 5 · Advertise · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'30 invites sent.', '2027-02-02', 1.0, 2),
 (N'INTERN2', N'CC', N'Market: Find 25 more US leads', N'What to do: Focus on one type (example: small labs in Texas). Same details as before.
 
 Done when: 50 leads total in the CRM.
 
-Week 5 · Market · This month: February: make the demo and start finding US leads', N'50 leads total in the CRM.', '2027-02-02', 3.5, 2),
+Week 5 · Market · This month: February: start the first client and find more US leads', N'50 leads total in the CRM.', '2027-02-02', 3.5, 2),
 (N'QA', N'CC', N'Advertise: Make 3 post templates in Canva', N'What to do: Simple templates with our logo and colours for tips, product screens and news.
 
 Done when: 3 templates ready.
 
-Week 5 · Advertise · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'3 templates ready.', '2027-02-02', 1.0, 2),
+Week 5 · Advertise · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'3 templates ready.', '2027-02-02', 1.0, 2),
 (N'QA', N'CC', N'Market: Make the first LinkedIn post graphic', N'What to do: Simple image with our one line. Free tools (Canva) are fine.
 
 Done when: Graphic ready.
 
-Week 5 · Market · This month: February: make the demo and start finding US leads', N'Graphic ready.', '2027-02-02', 3.0, 2),
+Week 5 · Market · This month: February: start the first client and find more US leads', N'Graphic ready.', '2027-02-02', 3.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Send 10 LinkedIn connection requests to leads', N'What to do: Use Sricharan''s lead list. Personal note, no selling.
 
 Done when: 10 sent; logged in the CRM.
 
-Week 5 · Sales · This month: February: make the demo and start finding US leads', N'10 sent; logged in the CRM.', '2027-02-03', 3.0, 3),
+Week 5 · Sales · This month: February: start the first client and find more US leads', N'10 sent; logged in the CRM.', '2027-02-03', 3.0, 3),
 (N'INTERN1', N'CC', N'Build: Demo piece 2: send back an ACK', N'What to do: When a message arrives, CareConnect replies "got it" (ACK) or "error" with a reason.
 
 Done when: ACK and error replies work; merged.
 
-Week 5 · Build · This month: February: make the demo and start finding US leads', N'ACK and error replies work; merged.', '2027-02-03', 4.5, 2),
+Week 5 · Build · This month: February: start the first client and find more US leads', N'ACK and error replies work; merged.', '2027-02-03', 4.5, 2),
 (N'INTERN2', N'CC', N'Build: Small coding task: sample message tool', N'What to do: Write a small tool or script that sends a folder of sample messages to CareConnect.
 
 Done when: Tool saved in the repo; Summith can use it.
 
-Week 5 · Build · This month: February: make the demo and start finding US leads', N'Tool saved in the repo; Summith can use it.', '2027-02-03', 4.5, 2),
+Week 5 · Build · This month: February: start the first client and find more US leads', N'Tool saved in the repo; Summith can use it.', '2027-02-03', 4.5, 2),
 (N'QA', N'CC', N'Test: Test Summith''s demo pieces', N'What to do: Run them; log bugs.
 
 Done when: Bugs logged.
 
-Week 5 · Test · This month: February: make the demo and start finding US leads', N'Bugs logged.', '2027-02-03', 3.0, 2),
+Week 5 · Test · This month: February: start the first client and find more US leads', N'Bugs logged.', '2027-02-03', 3.0, 2),
 (N'FOUNDER', N'CC', N'Market: Write your first LinkedIn post', N'What to do: Simple post: why healthcare data still moves by fax and files, and what we are building.
 
 Done when: Post published.
 
-Week 5 · Market · This month: February: make the demo and start finding US leads', N'Post published.', '2027-02-04', 3.0, 2),
+Week 5 · Market · This month: February: start the first client and find more US leads', N'Post published.', '2027-02-04', 3.0, 2),
 (N'INTERN1', N'CC', N'Test: Make a set of 20 sample messages', N'What to do: Make 20 made-up HL7 messages (patients, visits, lab results), including 5 with mistakes on purpose.
 
 Done when: Sample set saved in the repo for testing and demos.
 
-Week 5 · Test · This month: February: make the demo and start finding US leads', N'Sample set saved in the repo for testing and demos.', '2027-02-04', 4.5, 2),
+Week 5 · Test · This month: February: start the first client and find more US leads', N'Sample set saved in the repo for testing and demos.', '2027-02-04', 4.5, 2),
 (N'INTERN2', N'CC', N'Test: Test Summith''s new screens', N'What to do: Test the message view and ACK replies. Log problems.
 
 Done when: Bugs logged.
 
-Week 5 · Test · This month: February: make the demo and start finding US leads', N'Bugs logged.', '2027-02-04', 4.5, 2),
+Week 5 · Test · This month: February: start the first client and find more US leads', N'Bugs logged.', '2027-02-04', 4.5, 2),
 (N'QA', N'OPS', N'Team: Check Sricharan''s lead list quality', N'What to do: Are the leads real and the right type? Give feedback.
 
 Done when: Feedback given.
 
-Week 5 · Team · This month: February: make the demo and start finding US leads', N'Feedback given.', '2027-02-04', 3.0, 2),
+Week 5 · Team · This month: February: start the first client and find more US leads', N'Feedback given.', '2027-02-04', 3.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Friday: lead review', N'What to do: Look at the CRM: who replied, who to follow up.
 
 Done when: Next steps noted for each lead.
 
-Week 5 · Sales · This month: February: make the demo and start finding US leads', N'Next steps noted for each lead.', '2027-02-05', 3.0, 3),
+Week 5 · Sales · This month: February: start the first client and find more US leads', N'Next steps noted for each lead.', '2027-02-05', 3.0, 3),
 (N'INTERN1', N'CC', N'Review: Friday: demo what works', N'What to do: Show the demo pieces.
 
 Done when: Weekly note posted.
 
-Week 5 · Review · This month: February: make the demo and start finding US leads', N'Weekly note posted.', '2027-02-05', 4.5, 2),
+Week 5 · Review · This month: February: start the first client and find more US leads', N'Weekly note posted.', '2027-02-05', 4.5, 2),
 (N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Show the test plan and leads.
 
 Done when: Weekly note posted.
 
-Week 5 · Review · This month: February: make the demo and start finding US leads', N'Weekly note posted.', '2027-02-05', 4.5, 2),
+Week 5 · Review · This month: February: start the first client and find more US leads', N'Weekly note posted.', '2027-02-05', 4.5, 2),
 (N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
 Done when: Notes saved.
 
-Week 5 · Review · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-05', 3.0, 2),
+Week 5 · Review · This month: February: start the first client and find more US leads', N'Notes saved.', '2027-02-05', 3.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Make a free Upwork profile for integration work', N'What to do: Many US healthcare companies hire HL7 and FHIR help on Upwork. Set up a profile for the company with CareConnect as proof.
 
 Done when: Profile live.
 
-Week 6 · Sales · This month: February: make the demo and start finding US leads', N'Profile live.', '2027-02-08', 3.0, 3),
+Week 6 · Sales · This month: February: start the first client and find more US leads', N'Profile live.', '2027-02-08', 3.0, 3),
 (N'INTERN1', N'CC', N'Build: Demo piece 3: HL7 patient to FHIR Patient', N'What to do: Turn the PID part of an HL7 message into a FHIR Patient (name, birth date, gender, phone, address).
 
 Done when: Output checked on a FHIR validator; merged.
 
-Week 6 · Build · This month: February: make the demo and start finding US leads', N'Output checked on a FHIR validator; merged.', '2027-02-08', 4.5, 2),
+Week 6 · Build · This month: February: start the first client and find more US leads', N'Output checked on a FHIR validator; merged.', '2027-02-08', 4.5, 2),
 (N'INTERN2', N'CC', N'Test: Test HL7 to FHIR conversion', N'What to do: Check each converted field against the sample message. Use a free FHIR validator.
 
 Done when: Results sheet shared; bugs logged.
 
-Week 6 · Test · This month: February: make the demo and start finding US leads', N'Results sheet shared; bugs logged.', '2027-02-08', 4.5, 2),
+Week 6 · Test · This month: February: start the first client and find more US leads', N'Results sheet shared; bugs logged.', '2027-02-08', 4.5, 2),
 (N'QA', N'CC', N'Test: Test HL7 to FHIR conversion with Sricharan', N'What to do: Field by field check.
 
 Done when: Results sheet; bugs logged.
 
-Week 6 · Test · This month: February: make the demo and start finding US leads', N'Results sheet; bugs logged.', '2027-02-08', 3.0, 2),
+Week 6 · Test · This month: February: start the first client and find more US leads', N'Results sheet; bugs logged.', '2027-02-08', 3.0, 2),
 (N'FOUNDER', N'CC', N'Market: Write a LinkedIn post: why we started', N'What to do: A short honest post on why we started the company.
 
 Done when: Post published.
 
-Week 6 · Market · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'Post published.', '2027-02-09', 1.0, 2),
+Week 6 · Market · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'Post published.', '2027-02-09', 1.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Send 10 more LinkedIn requests', N'What to do: Same as last week.
 
 Done when: 10 sent; logged.
 
-Week 6 · Sales · This month: February: make the demo and start finding US leads', N'10 sent; logged.', '2027-02-09', 3.0, 3),
+Week 6 · Sales · This month: February: start the first client and find more US leads', N'10 sent; logged.', '2027-02-09', 3.0, 3),
 (N'INTERN1', N'CC', N'Market: Write a LinkedIn post: my first month as an intern', N'What to do: What you learned about healthcare data. Upender checks before posting.
 
 Done when: Post published.
 
-Week 6 · Market · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'Post published.', '2027-02-09', 1.0, 2),
+Week 6 · Market · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'Post published.', '2027-02-09', 1.0, 2),
 (N'INTERN1', N'CC', N'Build: Demo piece 4: lab result to FHIR Observation', N'What to do: Turn a lab result (ORU message) into FHIR Observations with value and unit.
 
 Done when: Works with 5 sample results; merged.
 
-Week 6 · Build · This month: February: make the demo and start finding US leads', N'Works with 5 sample results; merged.', '2027-02-09', 3.5, 2),
+Week 6 · Build · This month: February: start the first client and find more US leads', N'Works with 5 sample results; merged.', '2027-02-09', 3.5, 2),
 (N'INTERN2', N'CC', N'Market: Write a LinkedIn post: my first month as an intern', N'What to do: What you learned about testing and US healthcare. Upender checks before posting.
 
 Done when: Post published.
 
-Week 6 · Market · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'Post published.', '2027-02-09', 1.0, 2),
+Week 6 · Market · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'Post published.', '2027-02-09', 1.0, 2),
 (N'INTERN2', N'CC', N'Market: Study 5 competitors', N'What to do: Find 5 integration products (example: Mirth Connect, Redox, Health Gorilla and others). Note price if shown, who they sell to, what they do well.
 
 Done when: Comparison table shared.
 
-Week 6 · Market · This month: February: make the demo and start finding US leads', N'Comparison table shared.', '2027-02-09', 3.5, 2),
+Week 6 · Market · This month: February: start the first client and find more US leads', N'Comparison table shared.', '2027-02-09', 3.5, 2),
 (N'QA', N'CC', N'Market: Write a LinkedIn post: how we test', N'What to do: A short post on how a small team checks quality.
 
 Done when: Post published.
 
-Week 6 · Market · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'Post published.', '2027-02-09', 1.0, 2),
+Week 6 · Market · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'Post published.', '2027-02-09', 1.0, 2),
 (N'QA', N'CC', N'Market: Write the second LinkedIn post with Upender', N'What to do: Plain words, one idea.
 
 Done when: Post ready.
 
-Week 6 · Market · This month: February: make the demo and start finding US leads', N'Post ready.', '2027-02-09', 3.0, 2),
+Week 6 · Market · This month: February: start the first client and find more US leads', N'Post ready.', '2027-02-09', 3.0, 2),
 (N'FOUNDER', N'CC', N'Product: Review Summith''s HL7 to FHIR code', N'What to do: Review pull requests; explain one thing to learn.
 
 Done when: Reviews done.
 
-Week 6 · Product · This month: February: make the demo and start finding US leads', N'Reviews done.', '2027-02-10', 3.0, 2),
+Week 6 · Product · This month: February: start the first client and find more US leads', N'Reviews done.', '2027-02-10', 3.0, 2),
 (N'INTERN1', N'CC', N'Build: Send the FHIR result to a test server', N'What to do: Post the converted data to a free public FHIR test server and show it came through.
 
 Done when: End-to-end works once on screen; merged.
 
-Week 6 · Build · This month: February: make the demo and start finding US leads', N'End-to-end works once on screen; merged.', '2027-02-10', 4.5, 2),
+Week 6 · Build · This month: February: start the first client and find more US leads', N'End-to-end works once on screen; merged.', '2027-02-10', 4.5, 2),
 (N'INTERN2', N'CC', N'Market: Find 25 more US leads', N'What to do: Same details. Mark the 10 best ones.
 
 Done when: 75 leads in the CRM; top 10 marked.
 
-Week 6 · Market · This month: February: make the demo and start finding US leads', N'75 leads in the CRM; top 10 marked.', '2027-02-10', 4.5, 2),
+Week 6 · Market · This month: February: start the first client and find more US leads', N'75 leads in the CRM; top 10 marked.', '2027-02-10', 4.5, 2),
 (N'QA', N'CC', N'Test: Bad message tests', N'What to do: Make sure broken messages give clear errors.
 
 Done when: Results logged.
 
-Week 6 · Test · This month: February: make the demo and start finding US leads', N'Results logged.', '2027-02-10', 3.0, 2),
+Week 6 · Test · This month: February: start the first client and find more US leads', N'Results logged.', '2027-02-10', 3.0, 2),
 (N'FOUNDER', N'CC', N'Market: Second LinkedIn post', N'What to do: Share one thing we learned about HL7 or FHIR, in plain words.
 
 Done when: Post published.
 
-Week 6 · Market · This month: February: make the demo and start finding US leads', N'Post published.', '2027-02-11', 3.0, 2),
+Week 6 · Market · This month: February: start the first client and find more US leads', N'Post published.', '2027-02-11', 3.0, 2),
 (N'INTERN1', N'CC', N'Test: Test the conversion with the bad messages', N'What to do: Run the 5 broken messages. CareConnect must show a clear error, not crash.
 
 Done when: No crashes; problems logged.
 
-Week 6 · Test · This month: February: make the demo and start finding US leads', N'No crashes; problems logged.', '2027-02-11', 4.5, 2),
+Week 6 · Test · This month: February: start the first client and find more US leads', N'No crashes; problems logged.', '2027-02-11', 4.5, 2),
 (N'INTERN2', N'CC', N'Test: Re-test fixed bugs', N'What to do: Check bugs marked fixed are really fixed.
 
 Done when: Bugs closed or reopened with notes.
 
-Week 6 · Test · This month: February: make the demo and start finding US leads', N'Bugs closed or reopened with notes.', '2027-02-11', 4.5, 2),
+Week 6 · Test · This month: February: start the first client and find more US leads', N'Bugs closed or reopened with notes.', '2027-02-11', 4.5, 2),
 (N'QA', N'OPS', N'Team: One-on-one with each intern', N'What to do: 15 minutes each: how is it going, any blockers?
 
 Done when: Notes saved.
 
-Week 6 · Team · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-11', 3.0, 2),
+Week 6 · Team · This month: February: start the first client and find more US leads', N'Notes saved.', '2027-02-11', 3.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Friday: lead review', N'What to do: Update every lead in the CRM.
 
 Done when: CRM up to date.
 
-Week 6 · Sales · This month: February: make the demo and start finding US leads', N'CRM up to date.', '2027-02-12', 3.0, 3),
+Week 6 · Sales · This month: February: start the first client and find more US leads', N'CRM up to date.', '2027-02-12', 3.0, 3),
 (N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show HL7 in, FHIR out.
 
 Done when: Weekly note posted.
 
-Week 6 · Review · This month: February: make the demo and start finding US leads', N'Weekly note posted.', '2027-02-12', 4.5, 2),
+Week 6 · Review · This month: February: start the first client and find more US leads', N'Weekly note posted.', '2027-02-12', 4.5, 2),
 (N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Show the competitor table.
 
 Done when: Weekly note posted.
 
-Week 6 · Review · This month: February: make the demo and start finding US leads', N'Weekly note posted.', '2027-02-12', 4.5, 2),
+Week 6 · Review · This month: February: start the first client and find more US leads', N'Weekly note posted.', '2027-02-12', 4.5, 2),
 (N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
 Done when: Notes saved.
 
-Week 6 · Review · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-12', 3.0, 2),
+Week 6 · Review · This month: February: start the first client and find more US leads', N'Notes saved.', '2027-02-12', 3.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Apply to 5 Upwork integration jobs', N'What to do: Use Sricharan''s job list. Short, specific proposals.
 
 Done when: 5 proposals sent.
 
-Week 7 · Sales · This month: February: make the demo and start finding US leads', N'5 proposals sent.', '2027-02-15', 3.0, 3),
+Week 7 · Sales · This month: February: start the first client and find more US leads', N'5 proposals sent.', '2027-02-15', 3.0, 3),
 (N'INTERN1', N'CC', N'Build: Message dashboard: received, done, failed', N'What to do: One screen with counts for today: received, sent, failed, and a list of failed ones with the reason.
 
 Done when: Dashboard shows correct counts; merged.
 
-Week 7 · Build · This month: February: make the demo and start finding US leads', N'Dashboard shows correct counts; merged.', '2027-02-15', 4.5, 2),
+Week 7 · Build · This month: February: start the first client and find more US leads', N'Dashboard shows correct counts; merged.', '2027-02-15', 4.5, 2),
 (N'INTERN2', N'CC', N'Test: Test the dashboard and resend', N'What to do: Check counts are right and resend works.
 
 Done when: Bugs logged.
 
-Week 7 · Test · This month: February: make the demo and start finding US leads', N'Bugs logged.', '2027-02-15', 4.5, 2),
+Week 7 · Test · This month: February: start the first client and find more US leads', N'Bugs logged.', '2027-02-15', 4.5, 2),
 (N'QA', N'CC', N'Market: Make the one-page CareConnect sheet', N'What to do: With Sricharan: what it does, who it is for, screenshots, contact.
 
 Done when: PDF ready.
 
-Week 7 · Market · This month: February: make the demo and start finding US leads', N'PDF ready.', '2027-02-15', 3.0, 2),
+Week 7 · Market · This month: February: start the first client and find more US leads', N'PDF ready.', '2027-02-15', 3.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Find 10 US leads yourself', N'What to do: Small labs, clinics or health-tech startups. Add them to the CRM.
 
 Done when: 10 leads in the CRM.
 
-Week 7 · Sales · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'10 leads in the CRM.', '2027-02-16', 1.0, 3),
+Week 7 · Sales · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'10 leads in the CRM.', '2027-02-16', 1.0, 3),
 (N'FOUNDER', N'CC', N'Sales: Send 10 more LinkedIn requests and follow up replies', N'What to do: Reply within a day to anyone who responds.
 
 Done when: 10 sent; replies answered.
 
-Week 7 · Sales · This month: February: make the demo and start finding US leads', N'10 sent; replies answered.', '2027-02-16', 3.0, 3),
+Week 7 · Sales · This month: February: start the first client and find more US leads', N'10 sent; replies answered.', '2027-02-16', 3.0, 3),
 (N'INTERN1', N'CC', N'Sales: Find 10 US leads', N'What to do: Search LinkedIn and Google. Add them to the CRM with the reason they may need us.
 
 Done when: 10 leads in the CRM.
 
-Week 7 · Sales · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'10 leads in the CRM.', '2027-02-16', 1.0, 3),
+Week 7 · Sales · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'10 leads in the CRM.', '2027-02-16', 1.0, 3),
 (N'INTERN1', N'CC', N'Build: Resend a failed message', N'What to do: Button to fix and resend a failed message, with a note of who did it.
 
 Done when: Resend works and is recorded; merged.
 
-Week 7 · Build · This month: February: make the demo and start finding US leads', N'Resend works and is recorded; merged.', '2027-02-16', 3.5, 2),
+Week 7 · Build · This month: February: start the first client and find more US leads', N'Resend works and is recorded; merged.', '2027-02-16', 3.5, 2),
 (N'INTERN2', N'CC', N'Sales: Find 10 US leads in a new area', N'What to do: A type of buyer nobody has tried yet.
 
 Done when: 10 leads in the CRM.
 
-Week 7 · Sales · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'10 leads in the CRM.', '2027-02-16', 1.0, 3),
+Week 7 · Sales · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'10 leads in the CRM.', '2027-02-16', 1.0, 3),
 (N'INTERN2', N'CC', N'Market: Write simple LinkedIn messages for leads', N'What to do: With the QA founder, write 3 short, friendly connect messages. No hard selling.
 
 Done when: 3 message drafts approved by Upender.
 
-Week 7 · Market · This month: February: make the demo and start finding US leads', N'3 message drafts approved by Upender.', '2027-02-16', 3.5, 2),
+Week 7 · Market · This month: February: start the first client and find more US leads', N'3 message drafts approved by Upender.', '2027-02-16', 3.5, 2),
 (N'QA', N'CC', N'Sales: Find 10 US leads', N'What to do: Same as Upender. Add to the CRM.
 
 Done when: 10 leads in the CRM.
 
-Week 7 · Sales · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'10 leads in the CRM.', '2027-02-16', 1.0, 3),
+Week 7 · Sales · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'10 leads in the CRM.', '2027-02-16', 1.0, 3),
 (N'QA', N'CC', N'Test: Test the dashboard and resend', N'What to do: Log bugs.
 
 Done when: Bugs logged.
 
-Week 7 · Test · This month: February: make the demo and start finding US leads', N'Bugs logged.', '2027-02-16', 3.0, 2),
+Week 7 · Test · This month: February: start the first client and find more US leads', N'Bugs logged.', '2027-02-16', 3.0, 2),
 (N'FOUNDER', N'CC', N'Learn: Practise a 15-minute discovery call', N'What to do: Write 8 questions to ask a lead about their data problem (what systems, what is painful, who decides, budget). Practise with the QA founder.
 
 Done when: Question list ready; practised once.
 
-Week 7 · Learn · This month: February: make the demo and start finding US leads', N'Question list ready; practised once.', '2027-02-17', 3.0, 2),
+Week 7 · Learn · This month: February: start the first client and find more US leads', N'Question list ready; practised once.', '2027-02-17', 3.0, 2),
 (N'INTERN1', N'CC', N'Build: Simple login with roles', N'What to do: Admin can change settings; Viewer can only look.
 
 Done when: Roles work; merged.
 
-Week 7 · Build · This month: February: make the demo and start finding US leads', N'Roles work; merged.', '2027-02-17', 4.5, 2),
+Week 7 · Build · This month: February: start the first client and find more US leads', N'Roles work; merged.', '2027-02-17', 4.5, 2),
 (N'INTERN2', N'CC', N'Build: Small coding task: fix 1 or 2 easy bugs', N'What to do: Pick easy bugs and fix them with Summith''s help.
 
 Done when: Fixes merged.
 
-Week 7 · Build · This month: February: make the demo and start finding US leads', N'Fixes merged.', '2027-02-17', 4.5, 2),
+Week 7 · Build · This month: February: start the first client and find more US leads', N'Fixes merged.', '2027-02-17', 4.5, 2),
 (N'QA', N'CC', N'Learn: Learn to run a demo', N'What to do: Practise the demo story yourself so either founder can demo.
 
 Done when: You can run the demo alone.
 
-Week 7 · Learn · This month: February: make the demo and start finding US leads', N'You can run the demo alone.', '2027-02-17', 3.0, 2),
+Week 7 · Learn · This month: February: start the first client and find more US leads', N'You can run the demo alone.', '2027-02-17', 3.0, 2),
 (N'FOUNDER', N'CC', N'Market: Third LinkedIn post', N'What to do: A short screen video of the demo in progress.
 
 Done when: Post published.
 
-Week 7 · Market · This month: February: make the demo and start finding US leads', N'Post published.', '2027-02-18', 3.0, 2),
+Week 7 · Market · This month: February: start the first client and find more US leads', N'Post published.', '2027-02-18', 3.0, 2),
 (N'INTERN1', N'CC', N'Test: Fix bugs found by Sricharan this week', N'What to do: Clear the bugs Sricharan logged on the demo.
 
 Done when: Bugs fixed and closed.
 
-Week 7 · Test · This month: February: make the demo and start finding US leads', N'Bugs fixed and closed.', '2027-02-18', 4.5, 2),
+Week 7 · Test · This month: February: start the first client and find more US leads', N'Bugs fixed and closed.', '2027-02-18', 4.5, 2),
 (N'INTERN2', N'CC', N'Market: Find 25 more US leads', N'What to do: Same details.
 
 Done when: 100 leads in the CRM.
 
-Week 7 · Market · This month: February: make the demo and start finding US leads', N'100 leads in the CRM.', '2027-02-18', 4.5, 2),
+Week 7 · Market · This month: February: start the first client and find more US leads', N'100 leads in the CRM.', '2027-02-18', 4.5, 2),
 (N'QA', N'CC', N'Market: Prepare 4 weeks of LinkedIn posts', N'What to do: Draft 4 posts for Upender to approve.
 
 Done when: 4 drafts ready.
 
-Week 7 · Market · This month: February: make the demo and start finding US leads', N'4 drafts ready.', '2027-02-18', 3.0, 2),
+Week 7 · Market · This month: February: start the first client and find more US leads', N'4 drafts ready.', '2027-02-18', 3.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Friday: lead review', N'What to do: Count: contacted, replied, calls booked.
 
 Done when: Numbers in the weekly note.
 
-Week 7 · Sales · This month: February: make the demo and start finding US leads', N'Numbers in the weekly note.', '2027-02-19', 3.0, 3),
+Week 7 · Sales · This month: February: start the first client and find more US leads', N'Numbers in the weekly note.', '2027-02-19', 3.0, 3),
 (N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show the dashboard.
 
 Done when: Weekly note posted.
 
-Week 7 · Review · This month: February: make the demo and start finding US leads', N'Weekly note posted.', '2027-02-19', 4.5, 2),
+Week 7 · Review · This month: February: start the first client and find more US leads', N'Weekly note posted.', '2027-02-19', 4.5, 2),
 (N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Show what you did.
 
 Done when: Weekly note posted.
 
-Week 7 · Review · This month: February: make the demo and start finding US leads', N'Weekly note posted.', '2027-02-19', 4.5, 2),
+Week 7 · Review · This month: February: start the first client and find more US leads', N'Weekly note posted.', '2027-02-19', 4.5, 2),
 (N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
 Done when: Notes saved.
 
-Week 7 · Review · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-19', 3.0, 2),
+Week 7 · Review · This month: February: start the first client and find more US leads', N'Notes saved.', '2027-02-19', 3.0, 2),
 (N'FOUNDER', N'CC', N'Product: Approve the demo', N'What to do: Run the full demo story. Note last fixes.
 
 Done when: Demo approved for leads.
 
-Week 8 · Product · This month: February: make the demo and start finding US leads', N'Demo approved for leads.', '2027-02-22', 3.0, 2),
+Week 8 · Product · This month: February: start the first client and find more US leads', N'Demo approved for leads.', '2027-02-22', 3.0, 2),
 (N'INTERN1', N'CC', N'Build: Make the demo look clean', N'What to do: Clear labels, our logo, tidy pages, no debug text. Use only made-up data.
 
 Done when: Upender approves the look.
 
-Week 8 · Build · This month: February: make the demo and start finding US leads', N'Upender approves the look.', '2027-02-22', 4.5, 2),
+Week 8 · Build · This month: February: start the first client and find more US leads', N'Upender approves the look.', '2027-02-22', 4.5, 2),
 (N'INTERN2', N'CC', N'Test: Full demo test, 3 times', N'What to do: Run the demo test plan 3 times.
 
 Done when: All steps pass or bugs logged.
 
-Week 8 · Test · This month: February: make the demo and start finding US leads', N'All steps pass or bugs logged.', '2027-02-22', 4.5, 2),
+Week 8 · Test · This month: February: start the first client and find more US leads', N'All steps pass or bugs logged.', '2027-02-22', 4.5, 2),
 (N'QA', N'CC', N'Test: Full demo test before leads see it', N'What to do: Run the demo story 3 times end to end.
 
 Done when: Demo passes.
 
-Week 8 · Test · This month: February: make the demo and start finding US leads', N'Demo passes.', '2027-02-22', 3.0, 2),
+Week 8 · Test · This month: February: start the first client and find more US leads', N'Demo passes.', '2027-02-22', 3.0, 2),
 (N'FOUNDER', N'CC', N'Advertise: Share the demo video everywhere', N'What to do: Company page, your profile, and 3 groups where US health-tech people talk.
 
 Done when: Shared in 5 places.
 
-Week 8 · Advertise · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'Shared in 5 places.', '2027-02-23', 1.0, 2),
+Week 8 · Advertise · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'Shared in 5 places.', '2027-02-23', 1.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Send 10 more LinkedIn requests', N'What to do: Same as before.
 
 Done when: 10 sent; logged.
 
-Week 8 · Sales · This month: February: make the demo and start finding US leads', N'10 sent; logged.', '2027-02-23', 3.0, 3),
+Week 8 · Sales · This month: February: start the first client and find more US leads', N'10 sent; logged.', '2027-02-23', 3.0, 3),
 (N'INTERN1', N'CC', N'Advertise: Share the demo video', N'What to do: Share on your profile with 2 lines about what you built.
 
 Done when: Shared.
 
-Week 8 · Advertise · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'Shared.', '2027-02-23', 1.0, 2),
+Week 8 · Advertise · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'Shared.', '2027-02-23', 1.0, 2),
 (N'INTERN1', N'CC', N'Build: Demo data in one click', N'What to do: A script that loads the 20 sample messages and resets the demo.
 
 Done when: Demo resets in one step.
 
-Week 8 · Build · This month: February: make the demo and start finding US leads', N'Demo resets in one step.', '2027-02-23', 3.5, 2),
+Week 8 · Build · This month: February: start the first client and find more US leads', N'Demo resets in one step.', '2027-02-23', 3.5, 2),
 (N'INTERN2', N'CC', N'Advertise: Share the demo video', N'What to do: Share on your profile with 2 lines about what you tested.
 
 Done when: Shared.
 
-Week 8 · Advertise · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'Shared.', '2027-02-23', 1.0, 2),
+Week 8 · Advertise · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'Shared.', '2027-02-23', 1.0, 2),
 (N'INTERN2', N'CC', N'Market: Find each top lead''s tech', N'What to do: For the top 20 leads, find which EHR or lab system they use (website, job posts, case studies).
 
 Done when: Tech column filled in the CRM.
 
-Week 8 · Market · This month: February: make the demo and start finding US leads', N'Tech column filled in the CRM.', '2027-02-23', 3.5, 2),
+Week 8 · Market · This month: February: start the first client and find more US leads', N'Tech column filled in the CRM.', '2027-02-23', 3.5, 2),
 (N'QA', N'CC', N'Advertise: Make a 30-second cut of the demo video', N'What to do: Short version for LinkedIn with captions.
 
 Done when: Short video ready.
 
-Week 8 · Advertise · Weekly growth task (about 1 hour) · This month: February: make the demo and start finding US leads', N'Short video ready.', '2027-02-23', 1.0, 2),
+Week 8 · Advertise · Weekly growth task (about 1 hour) · This month: February: start the first client and find more US leads', N'Short video ready.', '2027-02-23', 1.0, 2),
 (N'QA', N'CC', N'Market: Edit the demo video', N'What to do: Trim Summith''s recording, add a title and our logo.
 
 Done when: Final video in the marketing folder.
 
-Week 8 · Market · This month: February: make the demo and start finding US leads', N'Final video in the marketing folder.', '2027-02-23', 3.0, 2),
+Week 8 · Market · This month: February: start the first client and find more US leads', N'Final video in the marketing folder.', '2027-02-23', 3.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Email 10 top leads with the demo video', N'What to do: Short email with the 3-minute video and calendar link.
 
 Done when: 10 emails sent.
 
-Week 8 · Sales · This month: February: make the demo and start finding US leads', N'10 emails sent.', '2027-02-24', 3.0, 3),
+Week 8 · Sales · This month: February: start the first client and find more US leads', N'10 emails sent.', '2027-02-24', 3.0, 3),
 (N'INTERN1', N'CC', N'Test: Run the demo end to end 5 times', N'What to do: Run the full demo story 5 times. Note anything slow or broken.
 
 Done when: Demo runs 5 times without a problem.
 
-Week 8 · Test · This month: February: make the demo and start finding US leads', N'Demo runs 5 times without a problem.', '2027-02-24', 4.5, 2),
+Week 8 · Test · This month: February: start the first client and find more US leads', N'Demo runs 5 times without a problem.', '2027-02-24', 4.5, 2),
 (N'INTERN2', N'CC', N'Market: Help make a one-page CareConnect sheet', N'What to do: With the QA founder: what it does, who it is for, 3 screenshots, contact.
 
 Done when: One-page PDF in the marketing folder.
 
-Week 8 · Market · This month: February: make the demo and start finding US leads', N'One-page PDF in the marketing folder.', '2027-02-24', 4.5, 2),
+Week 8 · Market · This month: February: start the first client and find more US leads', N'One-page PDF in the marketing folder.', '2027-02-24', 4.5, 2),
 (N'QA', N'CC', N'Test: Write the release checklist', N'What to do: What must pass before any version goes to a lead or client.
 
 Done when: Release checklist saved.
 
-Week 8 · Test · This month: February: make the demo and start finding US leads', N'Release checklist saved.', '2027-02-24', 3.0, 2),
+Week 8 · Test · This month: February: start the first client and find more US leads', N'Release checklist saved.', '2027-02-24', 3.0, 2),
 (N'FOUNDER', N'OPS', N'Money: Month-end: close February books and check cash', N'What to do: Record all bank entries; compare spend with budget.
 
 Done when: February books done.
 
-Week 8 · Money · This month: February: make the demo and start finding US leads', N'February books done.', '2027-02-25', 3.0, 3),
+Week 8 · Money · This month: February: start the first client and find more US leads', N'February books done.', '2027-02-25', 3.0, 3),
 (N'INTERN1', N'CC', N'Market: Record a 3-minute demo video', N'What to do: Record the screen while you walk through the demo story. Speak slowly and simply in English.
 
 Done when: Video in the marketing folder.
 
-Week 8 · Market · This month: February: make the demo and start finding US leads', N'Video in the marketing folder.', '2027-02-25', 4.5, 2),
+Week 8 · Market · This month: February: start the first client and find more US leads', N'Video in the marketing folder.', '2027-02-25', 4.5, 2),
 (N'INTERN2', N'CC', N'Test: Re-test fixed bugs', N'What to do: Close or reopen bugs.
 
 Done when: Bug list up to date.
 
-Week 8 · Test · This month: February: make the demo and start finding US leads', N'Bug list up to date.', '2027-02-25', 4.5, 2),
+Week 8 · Test · This month: February: start the first client and find more US leads', N'Bug list up to date.', '2027-02-25', 4.5, 2),
 (N'QA', N'OPS', N'Team: Month 2 reviews with both interns (with Upender)', N'What to do: 20 minutes each.
 
 Done when: Notes saved.
 
-Week 8 · Team · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-25', 3.0, 2),
+Week 8 · Team · This month: February: start the first client and find more US leads', N'Notes saved.', '2027-02-25', 3.0, 2),
 (N'FOUNDER', N'OPS', N'Team: Month 2 reviews with both interns', N'What to do: 20 minutes each.
 
 Done when: Notes saved.
 
-Week 8 · Team · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-26', 3.0, 2),
+Week 8 · Team · This month: February: start the first client and find more US leads', N'Notes saved.', '2027-02-26', 3.0, 2),
 (N'INTERN1', N'CC', N'Review: Month 2 review: the demo works', N'What to do: Show the demo to both founders.
 
 Done when: Month 2 review notes saved.
 
-Week 8 · Review · This month: February: make the demo and start finding US leads', N'Month 2 review notes saved.', '2027-02-26', 4.5, 2),
+Week 8 · Review · This month: February: start the first client and find more US leads', N'Month 2 review notes saved.', '2027-02-26', 4.5, 2),
 (N'INTERN2', N'CC', N'Review: Month 2 review', N'What to do: Show the leads and testing work.
 
 Done when: Month 2 review notes saved.
 
-Week 8 · Review · This month: February: make the demo and start finding US leads', N'Month 2 review notes saved.', '2027-02-26', 4.5, 2),
+Week 8 · Review · This month: February: start the first client and find more US leads', N'Month 2 review notes saved.', '2027-02-26', 4.5, 2),
 (N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
 Done when: Notes saved.
 
-Week 8 · Review · This month: February: make the demo and start finding US leads', N'Notes saved.', '2027-02-26', 3.0, 2),
+Week 8 · Review · This month: February: start the first client and find more US leads', N'Notes saved.', '2027-02-26', 3.0, 2),
 (N'FOUNDER', N'OPS', N'Money: Pay February stipends and file GST', N'What to do: Pay by the 5th, record in the ERP; file GST with the tax helper.
 
 Done when: Done and recorded.
@@ -1435,442 +1362,442 @@ Week 13 · Test · This month: March: talk to US leads and offer a small paid pi
 
 Done when: 5 sent.
 
-Week 13 · Sales · This month: April: win the first US client and start the integration', N'5 sent.', '2027-04-01', 3.0, 3),
+Week 13 · Sales · This month: April: win the next US client and start the integration', N'5 sent.', '2027-04-01', 3.0, 3),
 (N'INTERN1', N'CC', N'Learn: Write the CareConnect handbook', N'What to do: How the code is organised, how to run, test and deploy. Plain words.
 
 Done when: Handbook saved in the repo.
 
-Week 13 · Learn · This month: April: win the first US client and start the integration', N'Handbook saved in the repo.', '2027-04-01', 4.5, 2),
+Week 13 · Learn · This month: April: win the next US client and start the integration', N'Handbook saved in the repo.', '2027-04-01', 4.5, 2),
 (N'INTERN2', N'CC', N'Market: Weekly lead report', N'What to do: Leads contacted, replies, calls.
 
 Done when: Report shared.
 
-Week 13 · Market · This month: April: win the first US client and start the integration', N'Report shared.', '2027-04-01', 4.5, 2),
+Week 13 · Market · This month: April: win the next US client and start the integration', N'Report shared.', '2027-04-01', 4.5, 2),
 (N'QA', N'CC', N'Market: Post this week''s LinkedIn post', N'What to do: From the drafts.
 
 Done when: Post published.
 
-Week 13 · Market · This month: April: win the first US client and start the integration', N'Post published.', '2027-04-01', 3.0, 2),
+Week 13 · Market · This month: April: win the next US client and start the integration', N'Post published.', '2027-04-01', 3.0, 2),
 (N'FOUNDER', N'OPS', N'Team: Month 3 reviews with both interns', N'What to do: 20 minutes each.
 
 Done when: Notes saved.
 
-Week 13 · Team · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-02', 3.0, 2),
+Week 13 · Team · This month: April: win the next US client and start the integration', N'Notes saved.', '2027-04-02', 3.0, 2),
 (N'INTERN1', N'CC', N'Review: Month 3 review', N'What to do: Show what changed this month and what leads said.
 
 Done when: Month 3 review notes saved.
 
-Week 13 · Review · This month: April: win the first US client and start the integration', N'Month 3 review notes saved.', '2027-04-02', 4.5, 2),
+Week 13 · Review · This month: April: win the next US client and start the integration', N'Month 3 review notes saved.', '2027-04-02', 4.5, 2),
 (N'INTERN2', N'CC', N'Review: Month 3 review', N'What to do: Show your testing and leads work.
 
 Done when: Month 3 review notes saved.
 
-Week 13 · Review · This month: April: win the first US client and start the integration', N'Month 3 review notes saved.', '2027-04-02', 4.5, 2),
+Week 13 · Review · This month: April: win the next US client and start the integration', N'Month 3 review notes saved.', '2027-04-02', 4.5, 2),
 (N'QA', N'OPS', N'Team: Month 3 reviews with both interns (with Upender)', N'What to do: 20 minutes each.
 
 Done when: Notes saved.
 
-Week 13 · Team · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-02', 3.0, 2),
-(N'FOUNDER', N'CC', N'Sales: Close the first US client', N'What to do: Push the best lead to a yes: answer last questions, send contract and BAA, agree start date. If no yes yet, keep the top 3 warm and pick the best lead as a "design partner" for free.
+Week 13 · Team · This month: April: win the next US client and start the integration', N'Notes saved.', '2027-04-02', 3.0, 2),
+(N'FOUNDER', N'CC', N'Sales: Close the next US client', N'What to do: Push the best lead to a yes: answer last questions, send contract and BAA, agree start date. If no yes yet, keep the top 3 warm and pick the best lead as a "design partner" for free.
 
 Done when: Signed client, or design partner agreed.
 
-Week 14 · Sales · This month: April: win the first US client and start the integration', N'Signed client, or design partner agreed.', '2027-04-06', 3.0, 3),
+Week 14 · Sales · This month: April: win the next US client and start the integration', N'Signed client, or design partner agreed.', '2027-04-06', 3.0, 3),
 (N'INTERN1', N'CC', N'Learn: Client kick-off: listen and take notes', N'What to do: Join the first call with the US client (or the closest lead, if not signed yet). Note their systems, message types, how they send data, and deadlines.
 
 Done when: Notes shared; Upender confirms.
 
-Week 14 · Learn · This month: April: win the first US client and start the integration', N'Notes shared; Upender confirms.', '2027-04-06', 4.5, 2),
+Week 14 · Learn · This month: April: win the next US client and start the integration', N'Notes shared; Upender confirms.', '2027-04-06', 4.5, 2),
 (N'INTERN2', N'CC', N'Learn: Client kick-off: listen and take notes', N'What to do: Join the client call (or closest lead). Note their message samples and how they will test.
 
 Done when: Notes shared.
 
-Week 14 · Learn · This month: April: win the first US client and start the integration', N'Notes shared.', '2027-04-06', 4.5, 2),
+Week 14 · Learn · This month: April: win the next US client and start the integration', N'Notes shared.', '2027-04-06', 4.5, 2),
 (N'QA', N'CC', N'Test: Join the client kick-off', N'What to do: Note how the client will test and sign off.
 
 Done when: Notes shared.
 
-Week 14 · Test · This month: April: win the first US client and start the integration', N'Notes shared.', '2027-04-06', 3.0, 2),
+Week 14 · Test · This month: April: win the next US client and start the integration', N'Notes shared.', '2027-04-06', 3.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Follow up 10 leads', N'What to do: One friendly follow-up each.
 
 Done when: 10 follow-ups logged.
 
-Week 14 · Sales · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'10 follow-ups logged.', '2027-04-08', 1.0, 3),
+Week 14 · Sales · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'10 follow-ups logged.', '2027-04-08', 1.0, 3),
 (N'FOUNDER', N'OPS', N'Money: Pay March stipends and file GST', N'What to do: Pay by the 5th, record in the ERP; file GST.
 
 Done when: Done and recorded.
 
-Week 14 · Money · This month: April: win the first US client and start the integration', N'Done and recorded.', '2027-04-08', 3.0, 3),
+Week 14 · Money · This month: April: win the next US client and start the integration', N'Done and recorded.', '2027-04-08', 3.0, 3),
 (N'INTERN1', N'CC', N'Sales: Follow up 10 of your leads', N'What to do: Use the approved message.
 
 Done when: 10 follow-ups logged.
 
-Week 14 · Sales · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'10 follow-ups logged.', '2027-04-08', 1.0, 3),
+Week 14 · Sales · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'10 follow-ups logged.', '2027-04-08', 1.0, 3),
 (N'INTERN1', N'CC', N'Build: List what the client integration needs', N'What to do: From the notes, list each piece of work: which messages, which fields, which way, how sent. Add each as an ERP task.
 
 Done when: Integration task list in the ERP.
 
-Week 14 · Build · This month: April: win the first US client and start the integration', N'Integration task list in the ERP.', '2027-04-08', 3.5, 2),
+Week 14 · Build · This month: April: win the next US client and start the integration', N'Integration task list in the ERP.', '2027-04-08', 3.5, 2),
 (N'INTERN2', N'CC', N'Sales: Follow up 10 of your leads', N'What to do: Use the approved message.
 
 Done when: 10 follow-ups logged.
 
-Week 14 · Sales · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'10 follow-ups logged.', '2027-04-08', 1.0, 3),
+Week 14 · Sales · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'10 follow-ups logged.', '2027-04-08', 1.0, 3),
 (N'INTERN2', N'CC', N'Test: Write test cases for the client integration', N'What to do: From the client''s spec, write test cases for each message type.
 
 Done when: Test cases saved.
 
-Week 14 · Test · This month: April: win the first US client and start the integration', N'Test cases saved.', '2027-04-08', 3.5, 2),
+Week 14 · Test · This month: April: win the next US client and start the integration', N'Test cases saved.', '2027-04-08', 3.5, 2),
 (N'QA', N'CC', N'Sales: Follow up 10 leads', N'What to do: One friendly follow-up each.
 
 Done when: 10 follow-ups logged.
 
-Week 14 · Sales · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'10 follow-ups logged.', '2027-04-08', 1.0, 3),
+Week 14 · Sales · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'10 follow-ups logged.', '2027-04-08', 1.0, 3),
 (N'QA', N'CC', N'Test: Plan the client testing', N'What to do: What we test before the client sees it, and the sign-off sheet.
 
 Done when: Test plan agreed with Upender.
 
-Week 14 · Test · This month: April: win the first US client and start the integration', N'Test plan agreed with Upender.', '2027-04-08', 3.0, 2),
+Week 14 · Test · This month: April: win the next US client and start the integration', N'Test plan agreed with Upender.', '2027-04-08', 3.0, 2),
 (N'FOUNDER', N'OPS', N'Review: Short week: founders'' check-in', N'What to do: Plan the integration work.
 
 Done when: Notes saved.
 
-Week 14 · Review · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-09', 3.0, 2),
+Week 14 · Review · This month: April: win the next US client and start the integration', N'Notes saved.', '2027-04-09', 3.0, 2),
 (N'INTERN1', N'CC', N'Review: Short week: show and tell', N'What to do: Explain the client''s setup in simple words.
 
 Done when: Weekly note posted.
 
-Week 14 · Review · This month: April: win the first US client and start the integration', N'Weekly note posted.', '2027-04-09', 4.5, 2),
+Week 14 · Review · This month: April: win the next US client and start the integration', N'Weekly note posted.', '2027-04-09', 4.5, 2),
 (N'INTERN2', N'CC', N'Review: Short week: show and tell', N'What to do: Show the test cases.
 
 Done when: Weekly note posted.
 
-Week 14 · Review · This month: April: win the first US client and start the integration', N'Weekly note posted.', '2027-04-09', 4.5, 2),
+Week 14 · Review · This month: April: win the next US client and start the integration', N'Weekly note posted.', '2027-04-09', 4.5, 2),
 (N'QA', N'OPS', N'Review: Short week: weekly review with the interns', N'What to do: Show and tell.
 
 Done when: Notes saved.
 
-Week 14 · Review · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-09', 3.0, 2),
+Week 14 · Review · This month: April: win the next US client and start the integration', N'Notes saved.', '2027-04-09', 3.0, 2),
 (N'FOUNDER', N'CC', N'Product: Client kick-off call', N'What to do: With the client: their systems, message types, how data moves, test system access, deadlines. Interns listen in.
 
 Done when: Kick-off notes and the integration task list in the ERP.
 
-Week 15 · Product · This month: April: win the first US client and start the integration', N'Kick-off notes and the integration task list in the ERP.', '2027-04-12', 3.0, 2),
+Week 15 · Product · This month: April: win the next US client and start the integration', N'Kick-off notes and the integration task list in the ERP.', '2027-04-12', 3.0, 2),
 (N'INTERN1', N'CC', N'Build: Set up a separate space for the client', N'What to do: Create the client''s own account, channel and settings in CareConnect test.
 
 Done when: Client space ready.
 
-Week 15 · Build · This month: April: win the first US client and start the integration', N'Client space ready.', '2027-04-12', 4.5, 2),
+Week 15 · Build · This month: April: win the next US client and start the integration', N'Client space ready.', '2027-04-12', 4.5, 2),
 (N'INTERN2', N'CC', N'Test: Prepare client test data', N'What to do: Make made-up test messages that look like the client''s (never real patient data).
 
 Done when: Client test set saved.
 
-Week 15 · Test · This month: April: win the first US client and start the integration', N'Client test set saved.', '2027-04-12', 4.5, 2),
+Week 15 · Test · This month: April: win the next US client and start the integration', N'Client test set saved.', '2027-04-12', 4.5, 2),
 (N'QA', N'CC', N'Test: Review Sricharan''s client test cases', N'What to do: Add missing cases.
 
 Done when: Test cases approved.
 
-Week 15 · Test · This month: April: win the first US client and start the integration', N'Test cases approved.', '2027-04-12', 3.0, 2),
+Week 15 · Test · This month: April: win the next US client and start the integration', N'Test cases approved.', '2027-04-12', 3.0, 2),
 (N'FOUNDER', N'CC', N'Market: Join 2 online US health-tech communities', N'What to do: Join and answer one question in each. Be helpful, don''t sell.
 
 Done when: Joined and answered.
 
-Week 15 · Market · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'Joined and answered.', '2027-04-13', 1.0, 2),
+Week 15 · Market · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'Joined and answered.', '2027-04-13', 1.0, 2),
 (N'FOUNDER', N'OPS', N'Money: Send the first invoice (if signed)', N'What to do: Export invoice with LUT wording, in USD. Record it in the ERP.
 
 Done when: Invoice sent and recorded.
 
-Week 15 · Money · This month: April: win the first US client and start the integration', N'Invoice sent and recorded.', '2027-04-13', 3.0, 3),
+Week 15 · Money · This month: April: win the next US client and start the integration', N'Invoice sent and recorded.', '2027-04-13', 3.0, 3),
 (N'INTERN1', N'CC', N'Market: Answer one HL7 or FHIR question online', N'What to do: On a forum or community. Be helpful.
 
 Done when: One answer posted.
 
-Week 15 · Market · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'One answer posted.', '2027-04-13', 1.0, 2),
+Week 15 · Market · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'One answer posted.', '2027-04-13', 1.0, 2),
 (N'INTERN1', N'CC', N'Build: First client message type: receive and check', N'What to do: Receive the client''s first sample message type (made-up or de-identified data only) and check it parses.
 
 Done when: Their samples parse without errors.
 
-Week 15 · Build · This month: April: win the first US client and start the integration', N'Their samples parse without errors.', '2027-04-13', 3.5, 2),
+Week 15 · Build · This month: April: win the next US client and start the integration', N'Their samples parse without errors.', '2027-04-13', 3.5, 2),
 (N'INTERN2', N'CC', N'Market: Answer one question online', N'What to do: On a forum or community. Be helpful.
 
 Done when: One answer posted.
 
-Week 15 · Market · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'One answer posted.', '2027-04-13', 1.0, 2),
+Week 15 · Market · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'One answer posted.', '2027-04-13', 1.0, 2),
 (N'INTERN2', N'CC', N'Market: Weekly lead report and follow-ups', N'What to do: Keep other leads warm; update the CRM.
 
 Done when: Report shared.
 
-Week 15 · Market · This month: April: win the first US client and start the integration', N'Report shared.', '2027-04-13', 3.5, 2),
+Week 15 · Market · This month: April: win the next US client and start the integration', N'Report shared.', '2027-04-13', 3.5, 2),
 (N'QA', N'CC', N'Market: Join 1 US health-tech community', N'What to do: Answer one testing or quality question.
 
 Done when: Joined and answered.
 
-Week 15 · Market · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'Joined and answered.', '2027-04-13', 1.0, 2),
+Week 15 · Market · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'Joined and answered.', '2027-04-13', 1.0, 2),
 (N'QA', N'CC', N'Test: Check client test data is made-up only', N'What to do: No real patient data anywhere on our laptops.
 
 Done when: Checked and confirmed.
 
-Week 15 · Test · This month: April: win the first US client and start the integration', N'Checked and confirmed.', '2027-04-13', 3.0, 2),
+Week 15 · Test · This month: April: win the next US client and start the integration', N'Checked and confirmed.', '2027-04-13', 3.0, 2),
 (N'FOUNDER', N'OPS', N'Review: Short week: founders'' check-in', N'What to do: Check the plan for the integration.
 
 Done when: Notes saved.
 
-Week 15 · Review · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-16', 3.0, 2),
+Week 15 · Review · This month: April: win the next US client and start the integration', N'Notes saved.', '2027-04-16', 3.0, 2),
 (N'INTERN1', N'CC', N'Review: Short week: show and tell', N'What to do: Show the first client message working.
 
 Done when: Weekly note posted.
 
-Week 15 · Review · This month: April: win the first US client and start the integration', N'Weekly note posted.', '2027-04-16', 4.5, 2),
+Week 15 · Review · This month: April: win the next US client and start the integration', N'Weekly note posted.', '2027-04-16', 4.5, 2),
 (N'INTERN2', N'CC', N'Review: Short week: show and tell', N'What to do: Share progress.
 
 Done when: Weekly note posted.
 
-Week 15 · Review · This month: April: win the first US client and start the integration', N'Weekly note posted.', '2027-04-16', 4.5, 2),
+Week 15 · Review · This month: April: win the next US client and start the integration', N'Weekly note posted.', '2027-04-16', 4.5, 2),
 (N'QA', N'OPS', N'Review: Short week: weekly review with the interns', N'What to do: Show and tell.
 
 Done when: Notes saved.
 
-Week 15 · Review · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-16', 3.0, 2),
+Week 15 · Review · This month: April: win the next US client and start the integration', N'Notes saved.', '2027-04-16', 3.0, 2),
 (N'FOUNDER', N'CC', N'Product: Get test access from the client', N'What to do: VPN, SFTP or API keys to their test system. Store passwords safely, never in code.
 
 Done when: Test access working.
 
-Week 16 · Product · This month: April: win the first US client and start the integration', N'Test access working.', '2027-04-19', 3.0, 2),
+Week 16 · Product · This month: April: win the next US client and start the integration', N'Test access working.', '2027-04-19', 3.0, 2),
 (N'INTERN1', N'CC', N'Build: Client mapping: patient details', N'What to do: Map the client''s patient fields to what their target system needs.
 
 Done when: Mapping matches the client''s spec for all samples.
 
-Week 16 · Build · This month: April: win the first US client and start the integration', N'Mapping matches the client''s spec for all samples.', '2027-04-19', 4.5, 2),
+Week 16 · Build · This month: April: win the next US client and start the integration', N'Mapping matches the client''s spec for all samples.', '2027-04-19', 4.5, 2),
 (N'INTERN2', N'CC', N'Test: Test the client mappings', N'What to do: Compare outputs with the client''s spec, field by field.
 
 Done when: Results sheet; bugs logged.
 
-Week 16 · Test · This month: April: win the first US client and start the integration', N'Results sheet; bugs logged.', '2027-04-19', 4.5, 2),
+Week 16 · Test · This month: April: win the next US client and start the integration', N'Results sheet; bugs logged.', '2027-04-19', 4.5, 2),
 (N'QA', N'CC', N'Test: Test client mappings with Sricharan', N'What to do: Field by field against the spec.
 
 Done when: Results sheet complete.
 
-Week 16 · Test · This month: April: win the first US client and start the integration', N'Results sheet complete.', '2027-04-19', 3.0, 2),
+Week 16 · Test · This month: April: win the next US client and start the integration', N'Results sheet complete.', '2027-04-19', 3.0, 2),
 (N'FOUNDER', N'CC', N'Advertise: Review the ad results', N'What to do: Cost, clicks, bookings. Stop, change or keep the ad.
 
 Done when: Decision noted.
 
-Week 16 · Advertise · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'Decision noted.', '2027-04-20', 1.0, 2),
+Week 16 · Advertise · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'Decision noted.', '2027-04-20', 1.0, 2),
 (N'FOUNDER', N'CC', N'Product: Review the client mapping work', N'What to do: Check Summith''s mappings against the client''s spec.
 
 Done when: Review done; issues added.
 
-Week 16 · Product · This month: April: win the first US client and start the integration', N'Review done; issues added.', '2027-04-20', 3.0, 2),
+Week 16 · Product · This month: April: win the next US client and start the integration', N'Review done; issues added.', '2027-04-20', 3.0, 2),
 (N'INTERN1', N'CC', N'Advertise: Write 3 new ad headlines', N'What to do: Based on what worked.
 
 Done when: 3 headlines shared.
 
-Week 16 · Advertise · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'3 headlines shared.', '2027-04-20', 1.0, 2),
+Week 16 · Advertise · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'3 headlines shared.', '2027-04-20', 1.0, 2),
 (N'INTERN1', N'CC', N'Build: Client mapping: orders or results', N'What to do: Map their main message (lab order, result or visit) to the target format.
 
 Done when: Mapping matches the spec; merged.
 
-Week 16 · Build · This month: April: win the first US client and start the integration', N'Mapping matches the spec; merged.', '2027-04-20', 3.5, 2),
+Week 16 · Build · This month: April: win the next US client and start the integration', N'Mapping matches the spec; merged.', '2027-04-20', 3.5, 2),
 (N'INTERN2', N'CC', N'Advertise: Update the ad tracking sheet', N'What to do: Fill in this month''s numbers.
 
 Done when: Sheet up to date.
 
-Week 16 · Advertise · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'Sheet up to date.', '2027-04-20', 1.0, 2),
+Week 16 · Advertise · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'Sheet up to date.', '2027-04-20', 1.0, 2),
 (N'INTERN2', N'CC', N'Test: Test the special fields', N'What to do: Check the client''s custom fields come through.
 
 Done when: Bugs logged.
 
-Week 16 · Test · This month: April: win the first US client and start the integration', N'Bugs logged.', '2027-04-20', 3.5, 2),
+Week 16 · Test · This month: April: win the next US client and start the integration', N'Bugs logged.', '2027-04-20', 3.5, 2),
 (N'QA', N'CC', N'Advertise: Make a new ad version', N'What to do: Based on the results.
 
 Done when: New version ready.
 
-Week 16 · Advertise · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'New version ready.', '2027-04-20', 1.0, 2),
+Week 16 · Advertise · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'New version ready.', '2027-04-20', 1.0, 2),
 (N'QA', N'CC', N'Market: Post this week''s LinkedIn post', N'What to do: From the drafts.
 
 Done when: Post published.
 
-Week 16 · Market · This month: April: win the first US client and start the integration', N'Post published.', '2027-04-20', 3.0, 2),
+Week 16 · Market · This month: April: win the next US client and start the integration', N'Post published.', '2027-04-20', 3.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Keep 10 other leads warm', N'What to do: One useful message or update to each.
 
 Done when: 10 touches logged.
 
-Week 16 · Sales · This month: April: win the first US client and start the integration', N'10 touches logged.', '2027-04-21', 3.0, 3),
+Week 16 · Sales · This month: April: win the next US client and start the integration', N'10 touches logged.', '2027-04-21', 3.0, 3),
 (N'INTERN1', N'CC', N'Build: Handle the client''s special fields', N'What to do: Most clients have custom fields (Z-segments or extensions). Handle them.
 
 Done when: Special fields come through correctly.
 
-Week 16 · Build · This month: April: win the first US client and start the integration', N'Special fields come through correctly.', '2027-04-21', 4.5, 2),
+Week 16 · Build · This month: April: win the next US client and start the integration', N'Special fields come through correctly.', '2027-04-21', 4.5, 2),
 (N'INTERN2', N'CC', N'Market: Follow up on Upwork and LinkedIn leads', N'What to do: Update every lead''s status.
 
 Done when: CRM up to date.
 
-Week 16 · Market · This month: April: win the first US client and start the integration', N'CRM up to date.', '2027-04-21', 4.5, 2),
+Week 16 · Market · This month: April: win the next US client and start the integration', N'CRM up to date.', '2027-04-21', 4.5, 2),
 (N'QA', N'CC', N'Test: Daily bug check on client work', N'What to do: Make sure every bug has an owner and a date.
 
 Done when: Bug list clean.
 
-Week 16 · Test · This month: April: win the first US client and start the integration', N'Bug list clean.', '2027-04-21', 3.0, 2),
+Week 16 · Test · This month: April: win the next US client and start the integration', N'Bug list clean.', '2027-04-21', 3.0, 2),
 (N'FOUNDER', N'CC', N'Market: LinkedIn post: we started our first US integration', N'What to do: Keep client name out unless allowed.
 
 Done when: Post published.
 
-Week 16 · Market · This month: April: win the first US client and start the integration', N'Post published.', '2027-04-22', 3.0, 2),
+Week 16 · Market · This month: April: win the next US client and start the integration', N'Post published.', '2027-04-22', 3.0, 2),
 (N'INTERN1', N'CC', N'Test: Fix issues from Sricharan''s client testing', N'What to do: Clear the bugs Sricharan logged on the client work.
 
 Done when: Bugs closed.
 
-Week 16 · Test · This month: April: win the first US client and start the integration', N'Bugs closed.', '2027-04-22', 4.5, 2),
+Week 16 · Test · This month: April: win the next US client and start the integration', N'Bugs closed.', '2027-04-22', 4.5, 2),
 (N'INTERN2', N'CC', N'Test: Re-test fixed bugs', N'What to do: Close or reopen bugs.
 
 Done when: Bug list up to date.
 
-Week 16 · Test · This month: April: win the first US client and start the integration', N'Bug list up to date.', '2027-04-22', 4.5, 2),
+Week 16 · Test · This month: April: win the next US client and start the integration', N'Bug list up to date.', '2027-04-22', 4.5, 2),
 (N'QA', N'OPS', N'Team: One-on-one with each intern', N'What to do: Blockers and growth.
 
 Done when: Notes saved.
 
-Week 16 · Team · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-22', 3.0, 2),
+Week 16 · Team · This month: April: win the next US client and start the integration', N'Notes saved.', '2027-04-22', 3.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Friday: weekly client update', N'What to do: Short email to the client: done, next, any blockers.
 
 Done when: Update sent.
 
-Week 16 · Sales · This month: April: win the first US client and start the integration', N'Update sent.', '2027-04-23', 3.0, 3),
+Week 16 · Sales · This month: April: win the next US client and start the integration', N'Update sent.', '2027-04-23', 3.0, 3),
 (N'INTERN1', N'CC', N'Review: Friday: demo to the QA founder', N'What to do: Show the client flow end to end.
 
 Done when: Weekly note posted.
 
-Week 16 · Review · This month: April: win the first US client and start the integration', N'Weekly note posted.', '2027-04-23', 4.5, 2),
+Week 16 · Review · This month: April: win the next US client and start the integration', N'Weekly note posted.', '2027-04-23', 4.5, 2),
 (N'INTERN2', N'CC', N'Review: Friday: show and tell', N'What to do: Share test results.
 
 Done when: Weekly note posted.
 
-Week 16 · Review · This month: April: win the first US client and start the integration', N'Weekly note posted.', '2027-04-23', 4.5, 2),
+Week 16 · Review · This month: April: win the next US client and start the integration', N'Weekly note posted.', '2027-04-23', 4.5, 2),
 (N'QA', N'OPS', N'Review: Friday: weekly review with the interns', N'What to do: Show and tell.
 
 Done when: Notes saved.
 
-Week 16 · Review · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-23', 3.0, 2),
+Week 16 · Review · This month: April: win the next US client and start the integration', N'Notes saved.', '2027-04-23', 3.0, 2),
 (N'FOUNDER', N'CC', N'Product: First message accepted by the client''s test system', N'What to do: Work with Summith until one message goes through.
 
 Done when: Message accepted.
 
-Week 17 · Product · This month: April: win the first US client and start the integration', N'Message accepted.', '2027-04-26', 3.0, 2),
+Week 17 · Product · This month: April: win the next US client and start the integration', N'Message accepted.', '2027-04-26', 3.0, 2),
 (N'INTERN1', N'CC', N'Build: Connect to the client''s test system', N'What to do: With Upender, connect CareConnect to the client''s test endpoint (VPN, SFTP or API as agreed).
 
 Done when: One message sent and accepted by their test system.
 
-Week 17 · Build · This month: April: win the first US client and start the integration', N'One message sent and accepted by their test system.', '2027-04-26', 4.5, 2),
+Week 17 · Build · This month: April: win the next US client and start the integration', N'One message sent and accepted by their test system.', '2027-04-26', 4.5, 2),
 (N'INTERN2', N'CC', N'Test: Test against the client''s test system', N'What to do: Check every sample is accepted by the client''s test system.
 
 Done when: Results logged.
 
-Week 17 · Test · This month: April: win the first US client and start the integration', N'Results logged.', '2027-04-26', 4.5, 2),
+Week 17 · Test · This month: April: win the next US client and start the integration', N'Results logged.', '2027-04-26', 4.5, 2),
 (N'QA', N'CC', N'Test: Test against the client''s test system', N'What to do: All samples accepted.
 
 Done when: Results logged.
 
-Week 17 · Test · This month: April: win the first US client and start the integration', N'Results logged.', '2027-04-26', 3.0, 2),
+Week 17 · Test · This month: April: win the next US client and start the integration', N'Results logged.', '2027-04-26', 3.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Find 10 look-alike leads', N'What to do: Companies like our first client or best lead.
 
 Done when: 10 in the CRM.
 
-Week 17 · Sales · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'10 in the CRM.', '2027-04-27', 1.0, 3),
+Week 17 · Sales · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'10 in the CRM.', '2027-04-27', 1.0, 3),
 (N'FOUNDER', N'CC', N'Sales: Weekly client update', N'What to do: Done, next, blockers.
 
 Done when: Update sent.
 
-Week 17 · Sales · This month: April: win the first US client and start the integration', N'Update sent.', '2027-04-27', 3.0, 3),
+Week 17 · Sales · This month: April: win the next US client and start the integration', N'Update sent.', '2027-04-27', 3.0, 3),
 (N'INTERN1', N'CC', N'Sales: Find 10 look-alike leads', N'What to do: Same.
 
 Done when: 10 in the CRM.
 
-Week 17 · Sales · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'10 in the CRM.', '2027-04-27', 1.0, 3),
+Week 17 · Sales · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'10 in the CRM.', '2027-04-27', 1.0, 3),
 (N'INTERN1', N'CC', N'Build: Fix what the client''s test system rejects', N'What to do: Read their error replies and fix the mapping.
 
 Done when: All sample messages accepted.
 
-Week 17 · Build · This month: April: win the first US client and start the integration', N'All sample messages accepted.', '2027-04-27', 3.5, 2),
+Week 17 · Build · This month: April: win the next US client and start the integration', N'All sample messages accepted.', '2027-04-27', 3.5, 2),
 (N'INTERN2', N'CC', N'Sales: Find 10 look-alike leads', N'What to do: Same.
 
 Done when: 10 in the CRM.
 
-Week 17 · Sales · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'10 in the CRM.', '2027-04-27', 1.0, 3),
+Week 17 · Sales · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'10 in the CRM.', '2027-04-27', 1.0, 3),
 (N'INTERN2', N'CC', N'Test: Test alerts', N'What to do: Force failures and check the alert fires.
 
 Done when: Result logged.
 
-Week 17 · Test · This month: April: win the first US client and start the integration', N'Result logged.', '2027-04-27', 3.5, 2),
+Week 17 · Test · This month: April: win the next US client and start the integration', N'Result logged.', '2027-04-27', 3.5, 2),
 (N'QA', N'CC', N'Sales: Find 10 look-alike leads', N'What to do: Same.
 
 Done when: 10 in the CRM.
 
-Week 17 · Sales · Weekly growth task (about 1 hour) · This month: April: win the first US client and start the integration', N'10 in the CRM.', '2027-04-27', 1.0, 3),
+Week 17 · Sales · Weekly growth task (about 1 hour) · This month: April: win the next US client and start the integration', N'10 in the CRM.', '2027-04-27', 1.0, 3),
 (N'QA', N'CC', N'Test: Test alerts', N'What to do: Force failures and check alerts.
 
 Done when: Result logged.
 
-Week 17 · Test · This month: April: win the first US client and start the integration', N'Result logged.', '2027-04-27', 3.0, 2),
+Week 17 · Test · This month: April: win the next US client and start the integration', N'Result logged.', '2027-04-27', 3.0, 2),
 (N'FOUNDER', N'CC', N'Sales: Apply to 5 Upwork jobs', N'What to do: Same as before.
 
 Done when: 5 sent.
 
-Week 17 · Sales · This month: April: win the first US client and start the integration', N'5 sent.', '2027-04-28', 3.0, 3),
+Week 17 · Sales · This month: April: win the next US client and start the integration', N'5 sent.', '2027-04-28', 3.0, 3),
 (N'INTERN1', N'CC', N'Build: Alerts when messages fail', N'What to do: Send an email alert (or a dashboard warning) when failures go above a limit.
 
 Done when: Alert shows in a test.
 
-Week 17 · Build · This month: April: win the first US client and start the integration', N'Alert shows in a test.', '2027-04-28', 4.5, 2),
+Week 17 · Build · This month: April: win the next US client and start the integration', N'Alert shows in a test.', '2027-04-28', 4.5, 2),
 (N'INTERN2', N'CC', N'Market: Weekly lead report', N'What to do: Numbers and next steps.
 
 Done when: Report shared.
 
-Week 17 · Market · This month: April: win the first US client and start the integration', N'Report shared.', '2027-04-28', 4.5, 2),
+Week 17 · Market · This month: April: win the next US client and start the integration', N'Report shared.', '2027-04-28', 4.5, 2),
 (N'QA', N'CC', N'Market: Post this week''s LinkedIn post', N'What to do: From the drafts.
 
 Done when: Post published.
 
-Week 17 · Market · This month: April: win the first US client and start the integration', N'Post published.', '2027-04-28', 3.0, 2),
+Week 17 · Market · This month: April: win the next US client and start the integration', N'Post published.', '2027-04-28', 3.0, 2),
 (N'FOUNDER', N'OPS', N'Money: Close April books', N'What to do: Record entries; check cash.
 
 Done when: April books done.
 
-Week 17 · Money · This month: April: win the first US client and start the integration', N'April books done.', '2027-04-29', 3.0, 3),
+Week 17 · Money · This month: April: win the next US client and start the integration', N'April books done.', '2027-04-29', 3.0, 3),
 (N'INTERN1', N'CC', N'Test: Re-run the full checklist on the client space', N'What to do: Run the checklist on the client setup.
 
 Done when: Checklist passes.
 
-Week 17 · Test · This month: April: win the first US client and start the integration', N'Checklist passes.', '2027-04-29', 4.5, 2),
+Week 17 · Test · This month: April: win the next US client and start the integration', N'Checklist passes.', '2027-04-29', 4.5, 2),
 (N'INTERN2', N'CC', N'Build: Small coding task', N'What to do: Take a small task from the client work list.
 
 Done when: Merged.
 
-Week 17 · Build · This month: April: win the first US client and start the integration', N'Merged.', '2027-04-29', 4.5, 2),
+Week 17 · Build · This month: April: win the next US client and start the integration', N'Merged.', '2027-04-29', 4.5, 2),
 (N'QA', N'CC', N'Test: Run the release checklist on the client build', N'What to do: Before the client tests.
 
 Done when: Checklist passes.
 
-Week 17 · Test · This month: April: win the first US client and start the integration', N'Checklist passes.', '2027-04-29', 3.0, 2),
+Week 17 · Test · This month: April: win the next US client and start the integration', N'Checklist passes.', '2027-04-29', 3.0, 2),
 (N'FOUNDER', N'OPS', N'Team: Month 4 reviews with both interns', N'What to do: 20 minutes each.
 
 Done when: Notes saved.
 
-Week 17 · Team · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-30', 3.0, 2),
+Week 17 · Team · This month: April: win the next US client and start the integration', N'Notes saved.', '2027-04-30', 3.0, 2),
 (N'INTERN1', N'CC', N'Review: Month 4 review', N'What to do: Talk about the client work so far.
 
 Done when: Month 4 review notes saved.
 
-Week 17 · Review · This month: April: win the first US client and start the integration', N'Month 4 review notes saved.', '2027-04-30', 4.5, 2),
+Week 17 · Review · This month: April: win the next US client and start the integration', N'Month 4 review notes saved.', '2027-04-30', 4.5, 2),
 (N'INTERN2', N'CC', N'Review: Month 4 review', N'What to do: Talk about client testing.
 
 Done when: Month 4 review notes saved.
 
-Week 17 · Review · This month: April: win the first US client and start the integration', N'Month 4 review notes saved.', '2027-04-30', 4.5, 2),
+Week 17 · Review · This month: April: win the next US client and start the integration', N'Month 4 review notes saved.', '2027-04-30', 4.5, 2),
 (N'QA', N'OPS', N'Team: Month 4 reviews with both interns (with Upender)', N'What to do: 20 minutes each.
 
 Done when: Notes saved.
 
-Week 17 · Team · This month: April: win the first US client and start the integration', N'Notes saved.', '2027-04-30', 3.0, 2),
+Week 17 · Team · This month: April: win the next US client and start the integration', N'Notes saved.', '2027-04-30', 3.0, 2),
 (N'FOUNDER', N'OPS', N'Money: Pay April stipends and file GST', N'What to do: Pay by the 5th, record; file GST (with export invoices if any).
 
 Done when: Done and recorded.
@@ -2560,9 +2487,7 @@ Week 24 · Team · This month: June: support the client, share the story, plan t
 
 Done when: Your bug list is empty or agreed to move.
 
-Week 24 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Your bug list is empty or agreed to move.', '2027-06-14', 4.5, 2);
-
-INSERT INTO #Plan (Person, ProjectCode, Title, Description, AcceptanceCriteria, TaskDate, EstimatedHours, Priority) VALUES
+Week 24 · Build · This month: June: support the client, share the story, plan the next 6 months', N'Your bug list is empty or agreed to move.', '2027-06-14', 4.5, 2),
 (N'INTERN2', N'CC', N'Test: Clean up the test cases', N'What to do: Remove old ones, update the rest, make them easy to follow.
 
 Done when: Test set tidy and current.
@@ -2637,7 +2562,9 @@ Week 24 · Test · This month: June: support the client, share the story, plan t
 
 Done when: Notes saved.
 
-Week 24 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Notes saved.', '2027-06-18', 3.0, 2),
+Week 24 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Notes saved.', '2027-06-18', 3.0, 2);
+
+INSERT INTO #Plan (Person, ProjectCode, Title, Description, AcceptanceCriteria, TaskDate, EstimatedHours, Priority) VALUES
 (N'INTERN1', N'CC', N'Review: Friday: show and tell', N'What to do: Show this week''s work.
 
 Done when: Weekly note posted.
@@ -2898,7 +2825,6 @@ Week 26 · Review · This month: June: support the client, share the story, plan
 Done when: Certificate given.
 
 Week 27 · Review · This month: June: support the client, share the story, plan the next 6 months', N'Certificate given.', '2027-07-05', 4.5, 2);
-
 BEGIN TRANSACTION;
 
 /* ---------- company ---------- */
@@ -2908,7 +2834,7 @@ IF @CompanyId IS NULL THROW 50001, 'No company found. Finish the ERP setup wizar
 /* ---------- 1. delete the tasks of earlier task-plan scripts ---------- */
 DECLARE @Old TABLE (Id bigint PRIMARY KEY);
 INSERT @Old SELECT Id FROM Projects.WorkItems
-WHERE CompanyId = @CompanyId AND CreatedBy IN (N'sql:team-task-plan-2027', N'sql:team-task-plan-2027-v2', N'sql:team-task-plan-2027-v3');
+WHERE CompanyId = @CompanyId AND CreatedBy IN (N'sql:team-task-plan-2027', N'sql:team-task-plan-2027-v2', N'sql:team-task-plan-2027-v3', N'sql:team-task-plan-2027-v4');
 
 UPDATE Projects.TimesheetEntrys SET WorkItemId = NULL WHERE WorkItemId IN (SELECT Id FROM @Old);
 UPDATE Projects.WorkItems SET ParentId = NULL WHERE ParentId IN (SELECT Id FROM @Old) AND Id NOT IN (SELECT Id FROM @Old);
